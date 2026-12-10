@@ -3423,7 +3423,7 @@
             const mealContainer = document.getElementById('meal-log-list');
             if (mealContainer) {
                 mealContainer.innerHTML = '';
-                (window.appState.meals || []).forEach(m => { const item = document.createElement('div'); item.className = "flex justify-between items-center bg-system-950 p-2 rounded-xl border border-system-border/60 text-xs font-mono"; item.innerHTML = `<span class="font-bold text-slate-200">${m.type}</span><span class="font-extrabold text-system-neon">${m.cals} kcal</span>`; mealContainer.appendChild(item); });
+                (window.appState.meals || []).forEach(m => { const item = document.createElement('div'); item.className = "flex justify-between items-center bg-system-950 p-2 rounded-xl border border-system-border/60 text-xs font-mono"; item.innerHTML = `<span class="font-bold text-slate-200">${m.name ? `${m.name} <span class="text-[9px] text-slate-500 uppercase tracking-wider font-bold ml-1">· ${m.type}</span>` : m.type}</span><span class="font-extrabold text-system-neon">${m.cals} kcal</span>`; mealContainer.appendChild(item); });
             }
         }
 
@@ -10442,6 +10442,222 @@
             #open-timer-btn .fa-clock { display: none; }
         }
     </style>
+
+    <!-- ============================================================
+         SOLO LEVELING — DAILY UX
+         1. "Log Daily Quest Progress" is a sealed (collapsed) panel:
+            tap to unseal, auto-reseals after inactivity or on tab change,
+            so stray taps can't add reps.
+         2. Vitals: time-of-day meal window. The meal-type selector
+            defaults to the current window and a recommended food grid
+            (breakfast / lunch / afternoon snack / dinner / late night)
+            logs foods under the right meal.
+         ============================================================ -->
+    <style id="sl-dailyux-style">
+        /* ---------- sealed quest log ---------- */
+        #quest-controls-card.slql { padding-top: 0 !important; padding-bottom: 0 !important; }
+        #quest-controls-card.slql > .slql-hd {
+            display: flex; align-items: center; gap: 10px; width: 100%; padding: 14px 0; cursor: pointer;
+            background: none; border: 0; text-align: left; -webkit-tap-highlight-color: transparent; margin: 0 !important;
+        }
+        #quest-controls-card.slql > .slql-hd h3 { margin: 0; flex: 1; }
+        .slql-hd .slql-sub { display: block; margin-top: 3px; font-size: 8.5px; font-weight: 800; letter-spacing: .18em; color: #64748b; text-transform: uppercase; }
+        .slql-hd .slql-lock {
+            width: 30px; height: 30px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 8px;
+            color: var(--sl-neon, #38bdf8); font-size: 12px;
+            background: color-mix(in srgb, var(--sl-neon, #38bdf8) 10%, transparent);
+            border: 1px solid color-mix(in srgb, var(--sl-neon, #38bdf8) 35%, transparent);
+            transition: transform .35s ease, background .3s;
+        }
+        .slql-hd .slql-chev { color: #64748b; font-size: 11px; transition: transform .35s ease; }
+        #quest-controls-card.slql.open .slql-chev { transform: rotate(180deg); }
+        #quest-controls-card.slql.open .slql-lock { background: color-mix(in srgb, var(--sl-neon, #38bdf8) 22%, transparent); }
+        #quest-controls-card.slql > .slql-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s ease, opacity .3s ease; opacity: 0; margin: 0 !important; }
+        #quest-controls-card.slql.open > .slql-body { grid-template-rows: 1fr; opacity: 1; }
+        #quest-controls-card.slql > .slql-body > .slql-in { overflow: hidden; min-height: 0; }
+        #quest-controls-card.slql > .slql-body > .slql-in > div:first-child { margin-top: 0; }
+        #quest-controls-card.slql > .slql-body > .slql-in > * + * { margin-top: .75rem; }
+        #quest-controls-card.slql.open > .slql-body > .slql-in { padding-bottom: 14px; }
+        #quest-controls-card.slql:not(.open) .slql-body * { pointer-events: none !important; }
+        .slql-timer { height: 2px; margin-top: 10px; background: rgba(148,163,184,.12); overflow: hidden; }
+        .slql-timer i { display: block; height: 100%; width: 100%; background: var(--sl-neon, #38bdf8); opacity: .55; transform-origin: left; }
+
+        /* ---------- meal window ---------- */
+        #slmt { border-top: 1px solid rgba(59, 73, 97, .6); padding-top: 12px; }
+        #slmt .hd { display: flex; align-items: center; gap: 10px; }
+        #slmt .ico { width: 34px; height: 34px; flex: none; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 14px;
+            color: var(--mt); background: color-mix(in srgb, var(--mt) 14%, transparent); border: 1px solid color-mix(in srgb, var(--mt) 45%, transparent);
+            box-shadow: 0 0 14px color-mix(in srgb, var(--mt) 25%, transparent); }
+        #slmt .ttl { font-size: 9px; font-weight: 900; letter-spacing: .2em; color: var(--mt); text-transform: uppercase; }
+        #slmt .nm { font-size: 13px; font-weight: 900; color: #f1f5f9; letter-spacing: .06em; text-transform: uppercase; }
+        #slmt .clk { margin-left: auto; font-size: 10px; font-weight: 800; color: #94a3b8; letter-spacing: .1em; }
+        #slmt .tip { margin-top: 8px; font-size: 10px; line-height: 1.45; color: #94a3b8; }
+        #slmt .tip b { color: var(--mt); }
+        #slmt .seg { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 10px; }
+        #slmt .seg button { font-size: 8.5px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; padding: 6px 0; border-radius: 7px; cursor: pointer;
+            color: #64748b; background: rgba(8, 12, 19, .55); border: 1px solid rgba(59, 73, 97, .6); position: relative; }
+        #slmt .seg button.on { color: #0b1220; background: var(--mt); border-color: var(--mt); box-shadow: 0 0 12px color-mix(in srgb, var(--mt) 40%, transparent); }
+        #slmt .seg button.now::after { content: ''; position: absolute; top: 3px; right: 3px; width: 4px; height: 4px; border-radius: 50%; background: #34d399; box-shadow: 0 0 4px #34d399; }
+        #slmt .seg button.on.now::after { background: #0b1220; box-shadow: none; }
+        #slmt .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 10px; }
+        #slmt .food { display: flex; align-items: center; gap: 8px; padding: 8px 9px; border-radius: 10px; cursor: pointer; text-align: left;
+            background: rgba(8, 12, 19, .55); border: 1px solid rgba(59, 73, 97, .7); transition: border-color .2s, transform .1s; min-width: 0; }
+        #slmt .food:active { transform: scale(.97); border-color: var(--mt); }
+        #slmt .food .em { font-size: 18px; line-height: 1; flex: none; }
+        #slmt .food .tx { min-width: 0; flex: 1; }
+        #slmt .food .n { display: block; font-size: 10.5px; font-weight: 800; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #slmt .food .q { display: block; font-size: 8.5px; color: #64748b; font-weight: 700; letter-spacing: .04em; }
+        #slmt .food .k { font-size: 10px; font-weight: 900; color: var(--mt); flex: none; }
+        #slmt .food.hit { border-color: var(--mt); box-shadow: 0 0 12px color-mix(in srgb, var(--mt) 35%, transparent); }
+        #slmt-more { font-size: 9px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #64748b; background: none; border: 0; padding: 8px 0 0; cursor: pointer; }
+        #slmt-more i { transition: transform .3s; }
+        .slmt-common-hidden { display: none !important; }
+        #tab-vitals .grid.grid-cols-3:has(> #meal-type) { grid-template-columns: 1.25fr 1fr auto; }
+        #tab-vitals #meal-type { padding-left: 8px; padding-right: 4px; min-width: 0; }
+        #tab-vitals #meal-cals { min-width: 0; }
+        #tab-vitals .grid.grid-cols-3:has(> #meal-type) > button { padding-left: 14px; padding-right: 14px; white-space: nowrap; }
+        #meal-type.slmt-auto { border-color: color-mix(in srgb, var(--mt, #38bdf8) 60%, transparent) !important; }
+    </style>
+    <script>
+    (function () {
+        'use strict';
+        function $(s, r) { return (r || document).querySelector(s); }
+
+        /* =====================================================
+           1. sealed quest log
+           ===================================================== */
+        var IDLE_MS = 45000, idleT = null, barAnim = null;
+        function questCard() { return document.getElementById('quest-controls-card'); }
+        function buildQuestLog() {
+            var card = questCard(); if (!card || card.classList.contains('slql')) return;
+            var h3 = card.querySelector(':scope > h3'); if (!h3) return;
+            var hd = document.createElement('button'); hd.type = 'button'; hd.className = 'slql-hd'; hd.setAttribute('aria-expanded', 'false');
+            var lock = document.createElement('span'); lock.className = 'slql-lock'; lock.innerHTML = '<i class="fa-solid fa-lock"></i>';
+            var txt = document.createElement('span'); txt.style.flex = '1'; txt.style.minWidth = '0';
+            txt.appendChild(h3); var sub = document.createElement('span'); sub.className = 'slql-sub'; txt.appendChild(sub);
+            hd.appendChild(lock); hd.appendChild(txt);
+            var chev = document.createElement('i'); chev.className = 'fa-solid fa-chevron-down slql-chev'; hd.appendChild(chev);
+            var body = document.createElement('div'); body.className = 'slql-body';
+            var inner = document.createElement('div'); inner.className = 'slql-in';
+            while (card.firstChild) inner.appendChild(card.firstChild);
+            var tm = document.createElement('div'); tm.className = 'slql-timer'; tm.innerHTML = '<i></i>'; inner.appendChild(tm);
+            body.appendChild(inner); card.appendChild(hd); card.appendChild(body);
+            card.classList.add('slql');
+            hd.addEventListener('click', function () { setOpen(!card.classList.contains('open')); });
+            // any input inside keeps it unsealed
+            body.addEventListener('click', function () { if (card.classList.contains('open')) armIdle(); }, true);
+            setOpen(false, true);
+        }
+        function setOpen(open, silent) {
+            var card = questCard(); if (!card || !card.classList.contains('slql')) return;
+            card.classList.toggle('open', !!open);
+            var hd = card.querySelector('.slql-hd'); hd.setAttribute('aria-expanded', open ? 'true' : 'false');
+            hd.querySelector('.slql-lock').innerHTML = open ? '<i class="fa-solid fa-lock-open"></i>' : '<i class="fa-solid fa-lock"></i>';
+            hd.querySelector('.slql-sub').textContent = open ? 'Unsealed · auto-locks when idle' : 'Sealed · tap to log reps manually';
+            if (open) armIdle(); else { clearTimeout(idleT); if (barAnim) barAnim.cancel(); }
+        }
+        function armIdle() {
+            clearTimeout(idleT); idleT = setTimeout(function () { setOpen(false); }, IDLE_MS);
+            var bar = document.querySelector('#quest-controls-card .slql-timer i');
+            if (bar && bar.animate) { if (barAnim) barAnim.cancel(); barAnim = bar.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: IDLE_MS, easing: 'linear', fill: 'forwards' }); }
+        }
+
+        /* =====================================================
+           2. meal window
+           ===================================================== */
+        var WIN = {
+            breakfast: { label: 'Breakfast', type: 'Breakfast', short: 'Brkfst', icon: 'fa-sun', c: '#fbbf24',
+                tip: 'Break the fast with <b>protein + slow carbs</b> to fuel today\'s quest.',
+                foods: [['🥣','Oatmeal','1 cup',160],['🍳','2 Eggs','scrambled',140],['🥛','Greek Yogurt','1 cup',130],['🍌','Banana','medium',105],['🍞','Wheat Toast','1 slice',80],['🥤','Protein Shake','1 scoop',150]] },
+            lunch: { label: 'Lunch', type: 'Lunch', short: 'Lunch', icon: 'fa-bowl-food', c: '#fb923c',
+                tip: 'Midday refuel: <b>lean protein, carbs and greens</b> keep stamina up for gates.',
+                foods: [['🍗','Grilled Chicken','4 oz',185],['🍚','Rice','1 cup',205],['🥪','Turkey Sandwich','whole',320],['🥗','Chicken Salad','bowl',350],['🐟','Tuna','1 can',120],['🍎','Apple','medium',95]] },
+            snack: { label: 'Afternoon Snack', type: 'Snack', short: 'Snack', icon: 'fa-cookie-bite', c: '#34d399',
+                tip: 'Pre-raid window: a <b>light snack</b> 60–90 min before training.',
+                foods: [['🥜','Almonds','1 oz',160],['🍫','Protein Bar','1 bar',200],['🧀','String Cheese','1 stick',80],['🍌','Banana','medium',105],['🍎','Apple','medium',95],['🥤','Protein Shake','1 scoop',150]] },
+            dinner: { label: 'Dinner', type: 'Dinner', short: 'Dinner', icon: 'fa-moon', c: '#c084fc',
+                tip: 'Recovery meal: <b>protein + veg</b> rebuilds muscle torn in today\'s raids.',
+                foods: [['🐟','Salmon','5 oz',290],['🥩','Lean Steak','6 oz',310],['🍛','Chicken & Rice','plate',450],['🍝','Pasta','1 cup',220],['🍠','Sweet Potato','medium',115],['🥦','Broccoli','1 cup',55]] },
+            late: { label: 'Late Night', type: 'Snack', short: 'Late', icon: 'fa-star', c: '#818cf8',
+                tip: 'Before rest: <b>slow protein</b> feeds recovery while you sleep. Keep it light.',
+                foods: [['🧀','Cottage Cheese','½ cup',110],['🥛','Greek Yogurt','1 cup',130],['🥤','Casein Shake','1 scoop',120],['🍓','Berries','1 cup',65],['🥚','Boiled Egg','1 egg',70],['🥜','Almonds','1 oz',160]] }
+        };
+        var ORDER = ['breakfast', 'lunch', 'snack', 'dinner', 'late'];
+        function windowFor(d) { var h = d.getHours() + d.getMinutes() / 60; return h >= 4 && h < 11 ? 'breakfast' : h < 15 && h >= 11 ? 'lunch' : h >= 15 && h < 17 ? 'snack' : h >= 17 && h < 21 ? 'dinner' : 'late'; }
+        var picked = null, pickedFor = null, selTouched = 0;
+        function current() { var now = windowFor(new Date()); if (picked && pickedFor === now) return picked; picked = null; return now; }
+        function clock() { var d = new Date(), h = d.getHours(), m = d.getMinutes(); return ((h % 12) || 12) + ':' + (m < 10 ? '0' : '') + m + (h < 12 ? ' AM' : ' PM'); }
+
+        function buildMeals() {
+            if (document.getElementById('slmt')) return true;
+            var sel = document.getElementById('meal-type'); if (!sel) return false;
+            var card = sel.closest('.rounded-2xl') || sel.parentElement.parentElement;
+            var commonLbl = Array.prototype.find.call(card.querySelectorAll('span'), function (s) { return /Quick-Add Common Foods/i.test(s.textContent); });
+            var common = commonLbl ? commonLbl.parentElement : null;
+            var box = document.createElement('div'); box.id = 'slmt';
+            var row = sel.parentElement; row.parentElement.insertBefore(box, row);
+            if (common) {
+                common.classList.add('slmt-common-hidden');
+                var more = document.createElement('button'); more.id = 'slmt-more'; more.type = 'button';
+                more.innerHTML = '<i class="fa-solid fa-chevron-down mr-1"></i> Other quick foods';
+                more.onclick = function () { var hid = common.classList.toggle('slmt-common-hidden'); more.querySelector('i').style.transform = hid ? '' : 'rotate(180deg)'; };
+                common.parentElement.insertBefore(more, common);
+            }
+            var kc = document.getElementById('meal-cals'); if (kc) kc.placeholder = 'kcal';
+            sel.addEventListener('change', function () { selTouched = Date.now(); sel.classList.remove('slmt-auto'); });
+            box.addEventListener('click', function (e) {
+                var s = e.target.closest('[data-w]'); if (s) { picked = s.getAttribute('data-w'); pickedFor = windowFor(new Date()); selTouched = 0; renderMeals(); return; }
+                var f = e.target.closest('[data-f]'); if (f) logFood(f);
+            });
+            return true;
+        }
+        function renderMeals() {
+            if (!buildMeals()) return;
+            var box = document.getElementById('slmt'), key = current(), W = WIN[key], now = windowFor(new Date());
+            box.style.setProperty('--mt', W.c);
+            box.innerHTML =
+                '<div class="hd"><span class="ico"><i class="fa-solid ' + W.icon + '"></i></span><div><div class="ttl">' + (key === now ? '[ Current meal window ]' : '[ Browsing ]') + '</div><div class="nm">' + W.label + '</div></div><span class="clk"><i class="fa-regular fa-clock mr-1"></i>' + clock() + '</span></div>' +
+                '<div class="tip">' + W.tip + '</div>' +
+                '<div class="seg">' + ORDER.map(function (k) { return '<button type="button" data-w="' + k + '" class="' + (k === key ? 'on ' : '') + (k === now ? 'now' : '') + '">' + WIN[k].short + '</button>'; }).join('') + '</div>' +
+                '<div class="grid">' + W.foods.map(function (f, i) { return '<button type="button" class="food" data-f="' + i + '"><span class="em">' + f[0] + '</span><span class="tx"><span class="n">' + f[1] + '</span><span class="q">' + f[2] + '</span></span><span class="k">' + f[3] + '</span></button>'; }).join('') + '</div>';
+            // default the manual selector to this window unless the player picked one recently
+            var sel = document.getElementById('meal-type');
+            if (sel && (!selTouched || Date.now() - selTouched > 20 * 60000)) { sel.value = W.type; sel.classList.add('slmt-auto'); sel.style.setProperty('--mt', W.c); }
+        }
+        function logFood(btn) {
+            var W = WIN[current()], f = W.foods[+btn.getAttribute('data-f')]; if (!f) return;
+            var name = f[0] + ' ' + f[1];
+            if (typeof window.quickAddMeal !== 'function') return;
+            window.quickAddMeal(name, f[3]);
+            var S = window.appState, m = S && S.meals && S.meals[0];
+            if (m && m.type === name) { m.name = name; m.type = W.type; if (typeof saveStateToStorage === 'function') saveStateToStorage(); if (typeof renderNutritionSection === 'function') renderNutritionSection(); }
+            btn.classList.add('hit'); setTimeout(function () { btn.classList.remove('hit'); }, 700);
+        }
+
+        /* =====================================================
+           hooks
+           ===================================================== */
+        function wrapAfter(name, after) {
+            var fn = window[name]; if (typeof fn !== 'function' || fn.__slux) return;
+            var w = function () { var r = fn.apply(this, arguments); try { after.apply(null, arguments); } catch (e) { console.warn('[SL DailyUX]', e); } return r; };
+            Object.keys(fn).forEach(function (k) { w[k] = fn[k]; }); w.__slux = true; window[name] = w;
+        }
+        function init() {
+            buildQuestLog(); renderMeals();
+            wrapAfter('switchTab', function (t) { if (t !== 'quest') setOpen(false, true); if (t === 'vitals') renderMeals(); });
+            wrapAfter('renderDailyQuests', function () { buildQuestLog(); });
+            var last = windowFor(new Date()), lastMin = -1;
+            setInterval(function () {
+                var d = new Date(), w = windowFor(d);
+                if (w !== last) { last = w; picked = null; selTouched = 0; renderMeals(); }
+                else if (d.getMinutes() !== lastMin) { lastMin = d.getMinutes(); var c = document.querySelector('#slmt .clk'); if (c) c.innerHTML = '<i class="fa-regular fa-clock mr-1"></i>' + clock(); }
+            }, 15000);
+            document.addEventListener('visibilitychange', function () { if (document.hidden) setOpen(false, true); else renderMeals(); });
+        }
+        window.SLDailyUX = { setQuestLog: setOpen, windowFor: windowFor, renderMeals: renderMeals };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+    })();
+    </script>
 
 <!-- ===== SL SPLASH: live app background + transmission boot sequence + tap to enter ===== -->
 <style id="sl-splash-css">
