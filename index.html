@@ -1081,7 +1081,7 @@
                 <span class="slset-chip">v0.90</span>
             </div>
             <nav class="slset-nav">
-                <button data-go="profile">Profile</button><button data-go="body">Body</button><button data-go="training">Training</button><button data-go="alerts">Alerts</button><button data-go="data">Data</button><button data-go="about">About</button>
+                <button data-go="profile">Profile</button><button data-go="body">Body</button><button data-go="training">Training</button><button data-go="alerts">Alerts</button><button data-go="codex">Codex</button><button data-go="data">Data</button><button data-go="about">About</button>
             </nav>
             <div class="slset-scroll" id="slset-scroll">
                 <section class="slset-sec" id="slset-profile">
@@ -1138,8 +1138,15 @@
                         <div class="slset-row"><span><i class="fa-solid fa-skull text-rose-500"></i> Dungeon Breaks</span><button onclick="toggleNotification('raid')" id="notif-toggle-raid" class="w-8 h-4 bg-system-900 border border-system-border rounded-full relative cursor-pointer"><div class="w-2.5 h-2.5 bg-slate-500 rounded-full absolute left-1 top-0.5 transition-transform"></div></button></div>
                     </div>
                 </section>
+                <section class="slset-sec" id="slset-codex">
+                    <header class="slset-sec-hd"><span class="slset-ico"><i class="fa-solid fa-book-skull"></i></span><div><h4>Monarch's Codex</h4><p>Bosses, shadows &amp; training lore</p></div><span class="slset-num">05</span></header>
+                    <div class="slset-sec-bd">
+                        <div id="slcx-teaser" class="slcx-teaser"></div>
+                        <button onclick="openCodex()" class="slset-btn"><i class="fa-solid fa-book-open text-purple-400"></i><span>Open the Codex</span><i class="fa-solid fa-chevron-right slset-go"></i></button>
+                    </div>
+                </section>
                 <section class="slset-sec" id="slset-data">
-                    <header class="slset-sec-hd"><span class="slset-ico"><i class="fa-solid fa-database"></i></span><div><h4>Data &amp; Reset</h4><p>Backup, restore &amp; resets</p></div><span class="slset-num">05</span></header>
+                    <header class="slset-sec-hd"><span class="slset-ico"><i class="fa-solid fa-database"></i></span><div><h4>Data &amp; Reset</h4><p>Backup, restore &amp; resets</p></div><span class="slset-num">06</span></header>
                     <div class="slset-sec-bd">
                         <div class="grid grid-cols-2 gap-2">
                             <button onclick="exportData()" class="slset-btn"><i class="fa-solid fa-download text-system-neon"></i><span>Backup</span></button>
@@ -1151,7 +1158,7 @@
                     </div>
                 </section>
                 <section class="slset-sec" id="slset-about">
-                    <header class="slset-sec-hd"><span class="slset-ico"><i class="fa-solid fa-circle-info"></i></span><div><h4>About</h4><p>Build information</p></div><span class="slset-num">06</span></header>
+                    <header class="slset-sec-hd"><span class="slset-ico"><i class="fa-solid fa-circle-info"></i></span><div><h4>About</h4><p>Build information</p></div><span class="slset-num">07</span></header>
                     <div class="slset-sec-bd">
                         <div class="slset-about">
                             <div class="slset-logo"><i class="fa-solid fa-atom"></i></div>
@@ -7558,6 +7565,8 @@
         return L;
     }
     function writeLog(L) { try { localStorage.setItem(KEY, JSON.stringify(L)); } catch (e) {} }
+    function clearLog() { try { localStorage.removeItem(KEY); } catch (e) {} }
+    let lastDay = today();
 
     function computeLoads() {
         const S = window.appState || {}, loads = {};
@@ -7683,11 +7692,14 @@
         wrap('addQuestProgress', () => render());
         wrap('switchTab', (c, a) => { if (a[0] === 'stats') render(true); });
         wrap('renderTutorialsList', () => decorateLibrary());
+        // new day (silent reset) wipes today's gate-set log; a manual quest/vitals reset keeps gate sets
+        // (the app retains dungeon progress there) but the quest reps it zeroes drop out of the scan.
+        wrap('forceMidnightReset', (c, a) => { if (a[0]) clearLog(); render(true); });
         render();
-        // midnight rollover
-        setInterval(() => { if (!document.getElementById('tab-stats').classList.contains('hidden')) render(); }, 60000);
+        // midnight rollover while the app stays open
+        setInterval(() => { if (readLog().date !== lastDay) { lastDay = today(); render(true); } }, 60000);
     }
-    window.SLMuscle = { svg, musclesFor, computeLoads, render, LABEL };
+    window.SLMuscle = { svg, musclesFor, computeLoads, render, clearLog, LABEL };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
@@ -8411,7 +8423,7 @@
     }
 
     /* ================= guided tour ================= */
-    var STEPS = [
+    var ALL_STEPS = [
         { title: 'SYSTEM AWAKENED', hero: true, text: 'Welcome, <b>Hunter</b>. The System has chosen you. This briefing will show you how to grow stronger every day.' },
         { tab: 'quest', sel: 'header [onclick="openProfileDrawer()"]', title: 'HUNTER LICENSE', text: 'Tap your avatar to open the <b>profile pane</b>: level, EXP, HP / MP, lifetime records and System Configuration.' },
         { tab: 'quest', sel: 'header [onclick="openInventoryModal()"]', title: 'INVENTORY', text: 'Potions, <b>Blue &amp; Red Gate Keys</b> and runestones you earn are stored here. Tap an item to use it.' },
@@ -8495,8 +8507,15 @@
     }
     function onResize() { if (el) { var st = STEPS[idx]; place(st, target(st), el.querySelector('.slt-spot'), el.querySelector('.slt-card')); } }
 
+    var STEPS = ALL_STEPS;
+    function shadowsOpen() { try { return !window.SLShadowTab || window.SLShadowTab.unlocked(); } catch (e) { return true; } }
     window.startGuidedTour = function (isReplay) {
         replay = !!isReplay;
+        // the Shadows tab stays hidden until the first shadow is extracted: skip it in the tour until then
+        var sh = shadowsOpen();
+        STEPS = ALL_STEPS.filter(function (st) { return sh || st.tab !== 'shadows'; }).map(function (st) {
+            return (!sh && st.title === 'NAVIGATION') ? Object.assign({}, st, { text: 'Move between <b>Quest, Vitals, Dungeons</b> and <b>Status</b> at any time. A new tab appears when you extract your first <b>shadow</b>.' }) : st;
+        });
         if (el) el.remove();
         idx = 0;
         try { if (typeof closeProfileDrawer === 'function') closeProfileDrawer(); } catch (e) {}
@@ -8749,6 +8768,24 @@
 })();
 </script>
 
+<script>
+/* ===== data hygiene: full reset + day rollover for add-on module state ===== */
+(function () {
+    // "Reset All Data" removes the app's keys and reloads; finish the job for the add-on modules' own day logs.
+    var MODULE_KEYS = ['sl_muscle_log_v1', 'sl_gate_entry_v1', 'sl_companion_v1', 'sl_shadowtab_revealed'];
+    if (!localStorage.getItem('solo_leveling_initialized') && !localStorage.getItem('solo_leveling_v8_data')) {
+        MODULE_KEYS.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+    }
+    // The app only checks for a new day at launch; also roll over at midnight if it is left open.
+    setInterval(function () {
+        var S = window.appState;
+        if (!S || !localStorage.getItem('solo_leveling_initialized') || typeof window.checkDailyMidnightReset !== 'function') return;
+        if (S.lastActiveDate !== new Date().toDateString()) {
+            try { window.checkDailyMidnightReset(); } catch (e) { console.warn('[SL] midnight rollover', e); }
+        }
+    }, 60000);
+})();
+</script>
 <!-- ===== SL FIXES: 7-day calendar + shadow army layout ===== -->
 <style id="sl-fixes-css">
     /* exercise library must open above the full-screen settings page (z 60) */
@@ -8837,6 +8874,45 @@
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
     window.addEventListener('load', function () { setTimeout(function () { try { renderWeeklyCalendar(); renderShadows(); } catch (e) {} }, 80); });
+})();
+</script>
+
+<style id="sl-shadowtab-css">
+    #nav-btn-shadows.slst-new { animation: slst-reveal 1.1s ease-out 4; color: #c084fc !important; }
+    #nav-btn-shadows.slst-new i { filter: drop-shadow(0 0 8px #c084fc); }
+    @keyframes slst-reveal { 0% { transform: scale(.6); opacity: 0; } 40% { transform: scale(1.15); opacity: 1; text-shadow: 0 0 14px #c084fc; } 100% { transform: none; } }
+</style>
+<script>
+/* ===== Shadows tab: hidden until the first shadow is unlocked ===== */
+(function () {
+    function unlocked() {
+        try { var lv = (window.appState && window.appState.playerLevel) || 1; return SHADOWS_DB.some(function (s) { return lv >= s.reqLevel; }); }
+        catch (e) { return true; }   // if the data is missing, never hide the tab
+    }
+    function sync(boot) {
+        var btn = document.getElementById('nav-btn-shadows'); if (!btn) return;
+        var on = unlocked(), grid = btn.parentElement;
+        btn.style.display = on ? '' : 'none';
+        if (grid) grid.style.gridTemplateColumns = 'repeat(' + (on ? 5 : 4) + ', minmax(0, 1fr))';
+        var tab = document.getElementById('tab-shadows');
+        if (!on && tab && !tab.classList.contains('hidden') && typeof switchTab === 'function') switchTab('quest');
+        // first time it appears: pulse once so the new tab gets noticed
+        if (on && !localStorage.getItem('sl_shadowtab_revealed') && localStorage.getItem('solo_leveling_initialized')) {
+            try { localStorage.setItem('sl_shadowtab_revealed', '1'); } catch (e) {}
+            btn.classList.add('slst-new');
+            setTimeout(function () { btn.classList.remove('slst-new'); }, 4600);
+        }
+    }
+    window.SLShadowTab = { unlocked: unlocked, sync: sync };
+    function init() {
+        sync(true);
+        var fn = window.renderPlayerHUD;
+        if (typeof fn === 'function' && !fn.__slst) {
+            var w = function () { var r = fn.apply(this, arguments); try { sync(false); } catch (e) {} return r; };
+            Object.keys(fn).forEach(function (k) { w[k] = fn[k]; }); w.__slst = true; window.renderPlayerHUD = w;
+        }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
 
@@ -9113,6 +9189,796 @@
     window.SLCompanion = { say: say, ambient: ambient, lines: L };
     function boot() { init(); addToggle(); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
+
+<!-- ===== SL DUNGEON DARK: darker, shadowy backdrop for the Dungeons tab (gate list only) ===== -->
+<style id="sl-dungeon-dark-css">
+    #sl-dark { position: absolute; inset: 0; opacity: 0; transition: opacity 2.2s ease; pointer-events: none; }
+    /* gate list only: inside a gate the gate's own theme (body[data-sl-gate]) takes over */
+    body.sl-dtab:not([data-sl-gate]) #sl-dark { opacity: 1; }
+    body.sl-dtab:not([data-sl-gate]) #sl-bg .sl-hex { opacity: .05 !important; transition: opacity 2.2s; }
+    body.sl-dtab:not([data-sl-gate]) #sl-bg canvas { opacity: .45; transition: opacity 2.2s; }
+    body.sl-dtab:not([data-sl-gate]) #sl-bg .sl-haze { opacity: .55; transition: opacity 2.2s; }
+
+    #sl-dark .veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(2, 4, 8, .55), rgba(3, 3, 8, .42) 45%, rgba(4, 2, 6, .62)); }
+    #sl-dark .vig { position: absolute; inset: 0; background: radial-gradient(ellipse 85% 70% at 50% 42%, transparent 40%, rgba(0, 0, 0, .7) 100%); }
+    /* slow drifting shadow fog */
+    #sl-dark .fog { position: absolute; width: 140vw; height: 70vh; border-radius: 50%; filter: blur(40px);
+        background: radial-gradient(ellipse at center, rgba(0, 0, 0, .55), transparent 65%); will-change: transform; }
+    #sl-dark .f1 { top: 8%; left: -60vw; animation: sld-drift 46s ease-in-out infinite alternate; }
+    #sl-dark .f2 { top: 48%; left: -20vw; animation: sld-drift2 58s ease-in-out infinite alternate; opacity: .8; }
+    @keyframes sld-drift { to { transform: translateX(70vw) translateY(6vh); } }
+    @keyframes sld-drift2 { to { transform: translateX(-50vw) translateY(-8vh); } }
+    /* faint ominous glow from below, breathing slowly */
+    #sl-dark .ember { position: absolute; left: -10%; right: -10%; bottom: -12vh; height: 45vh;
+        background: radial-gradient(ellipse 60% 70% at 50% 100%, rgba(127, 29, 29, .32), rgba(76, 29, 149, .12) 55%, transparent 75%);
+        animation: sld-breathe 7s ease-in-out infinite; }
+    @keyframes sld-breathe { 50% { opacity: .55; } }
+    @media (prefers-reduced-motion: reduce) { #sl-dark .fog, #sl-dark .ember { animation: none; } }
+</style>
+<script>
+(function () {
+    function mount() {
+        var bg = document.getElementById('sl-bg'); if (!bg || document.getElementById('sl-dark')) return;
+        var d = document.createElement('div'); d.id = 'sl-dark';
+        d.innerHTML = '<div class="veil"></div><div class="fog f1"></div><div class="fog f2"></div><div class="ember"></div><div class="vig"></div>';
+        // sit above the haze/hex/motes but below any gate ambience layer
+        var amb = document.getElementById('sl-gate-amb');
+        bg.insertBefore(d, amb || null);
+    }
+    function sync() {
+        var t = document.getElementById('tab-workout');
+        document.body.classList.toggle('sl-dtab', !!(t && !t.classList.contains('hidden')));
+    }
+    function init() {
+        mount(); sync();
+        var fn = window.switchTab;
+        if (typeof fn === 'function' && !fn.__sldd) {
+            var w = function () { var r = fn.apply(this, arguments); try { sync(); } catch (e) {} return r; };
+            Object.keys(fn).forEach(function (p) { w[p] = fn[p]; });
+            w.__sldd = true; window.switchTab = w;
+        }
+        var t = document.getElementById('tab-workout');
+        if (t && window.MutationObserver) new MutationObserver(sync).observe(t, { attributes: true, attributeFilter: ['class'] });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+
+<script>
+/* SL BESTIARY ART: full-body creature illustrations (SVG). window.SLBeast.art(id, {mode:'boss'|'shadow'|'locked', still:bool}) */
+(function () {
+    var uidN = 0;
+    // ---------- palettes ----------
+    var SHADOW = { b1: '#3b2f63', b2: '#0a0814', d: '#05040a', rim: '#a78bfa', eye: '#f5f3ff', glow: '#a855f7', acc: '#c4b5fd', acc2: '#7c3aed', aura: '#8b5cf6', metal1: '#4c3d7a', metal2: '#120d22' };
+    var LOCKED = { b1: '#0b0f18', b2: '#05070c', d: '#030407', rim: '#1e293b', eye: '#0b0f18', glow: 'transparent', acc: '#111827', acc2: '#111827', aura: 'transparent', metal1: '#0b0f18', metal2: '#05070c' };
+    var BOSS = {
+        lycan:  { b1: '#7b8798', b2: '#1b2230', d: '#0b0f17', rim: '#cbd5e1', eye: '#fff1f2', glow: '#f43f5e', acc: '#e2e8f0', acc2: '#334155', aura: '#e11d48' },
+        golem:  { b1: '#8a817a', b2: '#26201c', d: '#14110f', rim: '#d6d3d1', eye: '#fffbeb', glow: '#f59e0b', acc: '#fbbf24', acc2: '#44403c', aura: '#f59e0b' },
+        kasaka: { b1: '#22a6c4', b2: '#062c3b', d: '#031a24', rim: '#a5f3fc', eye: '#fefce8', glow: '#facc15', acc: '#4ade80', acc2: '#0e7490', aura: '#22d3ee' },
+        igris:  { b1: '#c0262d', b2: '#3a0608', d: '#160203', rim: '#fecaca', eye: '#ffffff', glow: '#ef4444', acc: '#e5c07b', acc2: '#7f1d1d', aura: '#e11d48', metal1: '#e5e7eb', metal2: '#475569', cape: '#140608' }
+    };
+
+    function defs(u, P) {
+        return '<defs>' +
+            '<linearGradient id="' + u + 'b" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="' + P.b1 + '"/><stop offset="1" stop-color="' + P.b2 + '"/></linearGradient>' +
+            '<linearGradient id="' + u + 'bh" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + P.b1 + '"/><stop offset=".55" stop-color="' + P.b2 + '"/></linearGradient>' +
+            '<linearGradient id="' + u + 'm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + (P.metal2 || P.acc2) + '"/><stop offset=".45" stop-color="' + (P.metal1 || P.acc) + '"/><stop offset="1" stop-color="' + (P.metal2 || P.acc2) + '"/></linearGradient>' +
+            '<radialGradient id="' + u + 'g"><stop offset="0" stop-color="' + P.glow + '" stop-opacity=".9"/><stop offset="1" stop-color="' + P.glow + '" stop-opacity="0"/></radialGradient>' +
+            '<radialGradient id="' + u + 'a" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="' + P.aura + '" stop-opacity=".42"/><stop offset=".6" stop-color="' + P.aura + '" stop-opacity=".12"/><stop offset="1" stop-color="' + P.aura + '" stop-opacity="0"/></radialGradient>' +
+            '<filter id="' + u + 'f" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+            '</defs>';
+    }
+    // shorthand attribute strings
+    function A(u, P) {
+        return {
+            body: 'fill="url(#' + u + 'b)" stroke="' + P.rim + '" stroke-opacity=".35" stroke-width="1.1" stroke-linejoin="round"',
+            side: 'fill="url(#' + u + 'bh)" stroke="' + P.rim + '" stroke-opacity=".3" stroke-width="1" stroke-linejoin="round"',
+            dark: 'fill="' + P.d + '" stroke="' + P.rim + '" stroke-opacity=".25" stroke-width=".8"',
+            line: 'fill="none" stroke="' + P.rim + '" stroke-opacity=".38" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"',
+            deep: 'fill="none" stroke="' + P.d + '" stroke-opacity=".85" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"',
+            metal: 'fill="url(#' + u + 'm)" stroke="' + P.rim + '" stroke-opacity=".45" stroke-width="1"',
+            eye: 'fill="' + P.eye + '" filter="url(#' + u + 'f)" class="ey"',
+            acc: 'fill="' + P.acc + '"'
+        };
+    }
+    function mirror(d) { // mirror a path around x=120 (handles M L C Q S T H V Z, absolute and relative)
+        var out = '', re = /([MLCQSTHVZmlcqsthvz])([^MLCQSTHVZmlcqsthvz]*)/g, m;
+        while ((m = re.exec(d))) {
+            var c = m[1], n = (m[2].match(/-?\d*\.?\d+/g) || []).map(Number);
+            if (c === 'H') n = n.map(function (x) { return 240 - x; });
+            else if (c === 'h') n = n.map(function (x) { return -x; });
+            else if (c !== 'V' && c !== 'v' && c !== 'Z' && c !== 'z')
+                n = n.map(function (v, i) { return i % 2 ? v : (c === c.toUpperCase() ? 240 - v : -v); });
+            out += c + n.join(' ');
+        }
+        return out;
+    }
+    function both(d, attr) { return '<path d="' + d + '" ' + attr + '/><path d="' + mirror(d) + '" ' + attr + '/>'; }
+
+    // ---------- creatures ----------
+    var DRAW = {
+        lycan: function (u, P, a) {
+            return '' +
+            // tail
+            '<path class="sw2" d="M150 196C188 204 214 184 224 150C214 168 198 176 182 176C198 166 206 150 206 136C194 160 172 178 148 180Z" ' + a.side + '/>' +
+            // legs (digitigrade)
+            both('M98 188C84 212 78 232 90 248L80 280L106 283L106 268C114 250 114 228 118 204Z', a.side) +
+            both('M80 280L72 286M88 282L84 289M96 283L96 290', 'fill="none" stroke="' + P.acc + '" stroke-width="2" stroke-linecap="round"') +
+            // torso
+            '<path d="M68 110C60 142 70 182 96 202L144 202C170 182 180 142 172 110C160 90 80 90 68 110Z" ' + a.body + '/>' +
+            '<path d="M120 120V196M96 132C104 140 112 142 120 142C128 142 136 140 144 132M98 158C106 164 114 166 120 166C126 166 134 164 142 158M102 182C110 186 130 186 138 182" ' + a.line + '/>' +
+            // mane
+            '<path d="M56 122L62 92L74 106L80 76L94 98L104 72L120 92L136 72L146 98L160 76L166 106L178 92L184 122C160 108 80 108 56 122Z" ' + a.dark + '/>' +
+            // arms + claws
+            both('M74 112C52 122 42 160 46 200C47 210 50 218 54 222L64 220C62 200 66 168 82 140Z', a.side) +
+            both('M48 218L40 242L52 226ZM55 222L52 246L59 226ZM62 222L64 243L66 223Z', 'fill="' + P.acc + '"') +
+            // head
+            both('M94 62L82 18L110 48Z', a.body) + both('M94 54L88 30L104 48Z', a.dark) +
+            '<path d="M92 56C96 38 144 38 148 56C152 72 146 86 138 96L132 118L120 126L108 118L102 96C94 86 88 72 92 56Z" ' + a.body + '/>' +
+            '<path d="M104 92C106 108 112 120 120 123C128 120 134 108 136 92C128 99 112 99 104 92Z" fill="' + P.b1 + '" opacity=".55"/>' +
+            '<ellipse cx="120" cy="99" rx="7" ry="4.5" fill="' + P.d + '"/>' +
+            both('M108 110L111 128L115 113Z', 'fill="' + P.acc + '"') +
+            both('M98 66L116 74L106 80Z', a.dark) +
+            both('M101 71L114 76L105 79Z', a.eye) +
+            both('M96 62L112 68', a.deep);
+        },
+        golem: function (u, P, a) {
+            return '' +
+            // floating rocks
+            '<g class="fl"><path d="M46 46L58 40L64 50L54 58Z" ' + a.body + '/><path d="M184 34L198 32L200 46L188 48Z" ' + a.body + '/></g>' +
+            '<g class="fl2"><path d="M200 92L210 88L214 98L204 102Z" ' + a.body + '/><path d="M28 84L36 80L40 90L32 92Z" ' + a.body + '/></g>' +
+            // legs
+            both('M84 198L76 282L114 284L112 204Z', a.side) +
+            both('M80 240L112 236M78 262L112 262', a.deep) +
+            // torso boulder
+            '<path d="M58 100L80 70L160 70L182 100L178 170L150 208L90 208L62 170Z" ' + a.body + '/>' +
+            '<path d="M80 70L92 96L74 120M160 70L148 92L166 118M62 170L86 160L90 208M178 170L154 160L150 208" ' + a.deep + '/>' +
+            // shoulders
+            both('M40 82L72 66L88 94L74 124L44 120L32 100Z', a.body) +
+            both('M44 92L62 86M48 104L68 100', a.deep) +
+            // arms + fists
+            both('M48 118L72 122L70 192L58 202L40 198L34 152Z', a.side) +
+            both('M28 196L66 190L72 222L58 238L30 234L20 214Z', a.body) +
+            both('M34 212L64 208M40 224L60 222', a.deep) +
+            // head
+            '<path d="M100 46L140 46L150 68L138 86L102 86L90 68Z" ' + a.body + '/>' +
+            '<path d="M100 46L108 60L100 70M140 46L132 60L140 70" ' + a.deep + '/>' +
+            both('M98 62L116 64L114 70L100 69Z', a.dark) +
+            both('M101 64L114 65.5L113 68.5L102 67.5Z', a.eye) +
+            // core + glowing cracks
+            '<circle cx="120" cy="132" r="26" fill="url(#' + u + 'g)" class="pulse"/>' +
+            '<path d="M120 110L135 132L120 154L105 132Z" fill="' + P.acc + '" filter="url(#' + u + 'f)" class="pulse"/>' +
+            '<path d="M120 154L115 174L124 190L118 206M105 132L86 126L78 142M135 132L154 122L162 138M120 110L117 92L124 80M54 140L60 160M186 140L180 160" fill="none" stroke="' + P.acc + '" stroke-width="1.6" stroke-linecap="round" filter="url(#' + u + 'f)" class="pulse"/>';
+        },
+        kasaka: function (u, P, a) {
+            var scales = '';
+            for (var y = 118; y < 236; y += 11) scales += 'M' + (108 + Math.sin(y / 18) * 8) + ' ' + y + 'q12 6 24 0 ';
+            return '' +
+            // back coil (ring)
+            '<path fill-rule="evenodd" d="M30 246C30 214 210 214 210 246C210 278 30 278 30 246ZM70 246C70 232 170 232 170 246C170 260 70 260 70 246Z" ' + a.side + '/>' +
+            // rising body
+            '<path d="M100 252C84 208 150 194 140 152C134 124 106 112 110 82L134 82C132 104 162 118 164 152C170 200 114 212 132 252Z" ' + a.body + '/>' +
+            '<path d="' + scales + '" fill="none" stroke="' + P.rim + '" stroke-opacity=".4" stroke-width="1"/>' +
+            // front coil
+            '<path d="M44 262C44 240 196 240 196 262C196 284 44 284 44 262Z" ' + a.body + '/>' +
+            '<path d="M60 262C80 252 160 252 180 262M70 272C90 266 150 266 170 272" ' + a.line + '/>' +
+            '<path d="M196 262C214 258 226 244 222 226C216 240 206 248 192 250Z" ' + a.side + '/>' +
+            // hood
+            '<path class="sw" d="M120 34C76 34 54 70 62 116C78 104 96 98 108 102L132 102C144 98 162 104 178 116C186 70 164 34 120 34Z" ' + a.side + '/>' +
+            '<path d="M120 40L120 96M92 46L104 98M148 46L136 98M72 66L100 100M168 66L140 100M64 92L96 104M176 92L144 104" ' + a.line + '/>' +
+            // head
+            '<path d="M96 60C96 40 144 40 144 60L140 84C136 96 128 104 120 104C112 104 104 96 100 84Z" ' + a.body + '/>' +
+            '<path d="M106 50L120 58L134 50M110 44L120 50L130 44" ' + a.deep + '/>' +
+            both('M100 66L116 72L104 78Z', a.dark) +
+            both('M103 69L114 73L105 76Z', a.eye) +
+            both('M110 71.5L110.5 74', 'stroke="' + P.d + '" stroke-width="1.6"') +
+            // fangs + venom
+            both('M108 96L110 116L113 98Z', 'fill="' + P.rim + '"') +
+            '<circle cx="110" cy="120" r="2.2" fill="' + P.acc + '" filter="url(#' + u + 'f)" class="drip"/><circle cx="130" cy="120" r="2.2" fill="' + P.acc + '" filter="url(#' + u + 'f)" class="drip d2"/>' +
+            '<path class="tng" d="M120 104L120 116L115 123M120 116L125 123" fill="none" stroke="#f43f5e" stroke-width="1.6" stroke-linecap="round"/>';
+        },
+        igris: function (u, P, a) {
+            var cape = P.cape || P.d;
+            return '' +
+            // plume (behind)
+            '<path class="sw" d="M122 34C146 18 182 26 206 66C190 54 176 52 166 54C180 60 190 72 196 90C176 70 156 60 136 54Z" fill="' + P.b1 + '" opacity=".9" stroke="' + P.rim + '" stroke-opacity=".3"/>' +
+            // cape
+            '<path class="sw2" d="M80 90C60 150 50 230 42 284L198 284C190 230 180 150 160 90Z" fill="' + cape + '" stroke="' + P.rim + '" stroke-opacity=".2"/>' +
+            '<path d="M70 160C66 200 60 240 56 280M170 160C174 200 180 240 184 280M120 200V284" fill="none" stroke="' + P.b1 + '" stroke-opacity=".18" stroke-width="2"/>' +
+            // legs
+            both('M98 200L92 278L114 282L116 204Z', a.side) +
+            both('M92 278L86 286L116 287L114 280Z', a.dark) +
+            both('M97 230C102 226 110 226 115 230L114 236C109 233 102 233 97 236Z', 'fill="' + P.acc + '" opacity=".7"') +
+            // torso
+            '<path d="M86 92L154 92L160 140L148 178L92 178L80 140Z" ' + a.body + '/>' +
+            '<path d="M120 96V174M92 112C104 124 136 124 148 112M96 146H144" ' + a.line + '/>' +
+            '<path d="M86 92L154 92L150 100L90 100Z" fill="' + P.acc + '" opacity=".75"/>' +
+            '<path d="M92 178L148 178L152 206L88 206Z" ' + a.side + '/><path d="M90 188H150M89 197H151" ' + a.deep + '/>' +
+            // pauldrons
+            both('M64 86C58 106 66 122 84 124L98 96C92 84 76 80 64 86Z', a.body) +
+            both('M62 98C70 108 80 112 90 110M64 110C72 118 80 120 86 118', a.line) +
+            // arms down to the pommel
+            both('M76 120L70 152L100 174L112 166L88 142Z', a.side) +
+            // sword
+            '<path d="M115 180L125 180L123 278L120 290L117 278Z" fill="url(#' + u + 'm)" stroke="' + P.rim + '" stroke-opacity=".5"/>' +
+            '<path d="M120 182V276" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/>' +
+            '<path d="M90 172H150L146 180H94Z" fill="' + P.acc + '"/>' +
+            '<rect x="116" y="148" width="8" height="24" rx="2" fill="' + P.d + '"/><circle cx="120" cy="146" r="5" fill="' + P.acc + '"/>' +
+            both('M100 164L114 160L116 172L102 176Z', a.body) +
+            // helmet
+            '<path d="M104 52C104 36 136 36 136 52L138 80L128 94L112 94L102 80Z" ' + a.body + '/>' +
+            '<path d="M120 38V92M104 60H136" ' + a.line + '/>' +
+            '<path d="M106 62H134L132 68H108Z" fill="' + P.d + '"/>' +
+            both('M108 63.5H118L117.5 66.5H108.5Z', a.eye) +
+            '<path d="M110 94H130L132 100H108Z" fill="' + P.acc + '" opacity=".8"/>';
+        },
+        infantry: function (u, P, a) {
+            return '' +
+            // spear
+            '<path d="M172 286V40" stroke="' + P.acc2 + '" stroke-width="4" stroke-linecap="round"/>' +
+            '<path d="M172 14L180 40L172 48L164 40Z" fill="' + P.acc + '" filter="url(#' + u + 'f)"/>' +
+            // legs
+            both('M102 196L98 276L116 280L118 200Z', a.side) +
+            // tunic / torso
+            '<path d="M86 104L154 104L160 160L150 206L90 206L80 160Z" ' + a.body + '/>' +
+            '<path d="M84 150H156M120 106V204M92 176L104 206M148 176L136 206" ' + a.line + '/>' +
+            // right arm holding spear
+            '<path d="M154 108L170 124L176 160L166 164L158 132Z" ' + a.side + '/><circle cx="172" cy="164" r="7" ' + a.body + '/>' +
+            // shield (left)
+            '<g><circle cx="80" cy="166" r="38" ' + a.body + '/><circle cx="80" cy="166" r="30" fill="none" stroke="' + P.rim + '" stroke-opacity=".35" stroke-width="2"/>' +
+            '<circle cx="80" cy="166" r="9" fill="' + P.acc2 + '" stroke="' + P.rim + '" stroke-opacity=".5"/><path d="M80 130V202M44 166H116" ' + a.line + '/></g>' +
+            // helmet + face
+            '<path d="M98 66C98 44 142 44 142 66L144 92L132 104H108L96 92Z" ' + a.body + '/>' +
+            '<path d="M120 46V100M98 70H142" ' + a.line + '/>' +
+            '<path d="M104 74H136L134 90L120 96L106 90Z" fill="' + P.d + '"/>' +
+            both('M107 79L116 81L108 83Z', a.eye);
+        },
+        tank: function (u, P, a) {
+            return '' +
+            // legs
+            both('M90 200C78 226 76 256 84 282L118 284L116 208Z', a.side) +
+            both('M82 282L76 288M90 284L88 290M98 284L98 291', 'fill="none" stroke="' + P.acc + '" stroke-width="2.2" stroke-linecap="round"') +
+            // body (huge, hunched)
+            '<path d="M50 120C42 160 56 200 90 214L150 214C184 200 198 160 190 120C176 82 64 82 50 120Z" ' + a.body + '/>' +
+            '<path d="M86 150C100 160 140 160 154 150M90 180C104 188 136 188 150 180" ' + a.line + '/>' +
+            // armored shoulder plates
+            both('M44 104L80 86L94 110L70 132L40 128Z', a.dark) +
+            both('M50 110L78 98M46 120L74 112', a.line) +
+            // arms + claws
+            both('M48 126C26 140 18 176 28 206L46 210C42 186 48 160 66 140Z', a.side) +
+            both('M24 204L16 226L30 210ZM32 208L30 232L38 212ZM40 210L44 230L46 211Z', 'fill="' + P.acc + '"') +
+            // head (bear)
+            both('M88 56C80 44 90 32 102 40Z', a.body) +
+            '<path d="M86 60C90 40 150 40 154 60C160 82 150 104 134 112H106C90 104 80 82 86 60Z" ' + a.body + '/>' +
+            '<path d="M104 86C106 100 112 108 120 110C128 108 134 100 136 86C128 92 112 92 104 86Z" fill="' + P.b1 + '" opacity=".5"/>' +
+            '<ellipse cx="120" cy="90" rx="8" ry="5" fill="' + P.d + '"/>' +
+            '<path d="M106 100C112 112 128 112 134 100L130 106H110Z" fill="' + P.d + '"/>' +
+            both('M110 101L112 108L114 102Z', 'fill="' + P.acc + '"') +
+            both('M98 66L112 72L102 76Z', a.eye) +
+            both('M94 60L112 66', a.deep);
+        },
+        iron: function (u, P, a) {
+            return '' +
+            // mace over right shoulder
+            '<path d="M168 92L204 30" stroke="' + P.acc2 + '" stroke-width="6" stroke-linecap="round"/>' +
+            '<path d="M196 14L220 22L224 46L206 54L186 42L184 22Z" ' + a.body + '/>' +
+            '<path d="M204 10V2M226 30L234 28M214 56L218 64M180 34L172 32" stroke="' + P.acc + '" stroke-width="3" stroke-linecap="round"/>' +
+            // legs
+            both('M94 198L86 280L116 284L116 204Z', a.side) +
+            both('M86 280L80 288L118 289L116 282Z', a.dark) +
+            // torso
+            '<path d="M78 96L162 96L170 150L156 202L84 202L70 150Z" ' + a.body + '/>' +
+            '<path d="M84 120H156M78 146H162M120 98V200" ' + a.line + '/>' +
+            // horned pauldrons
+            both('M58 88C52 108 60 126 80 128L96 100C90 86 72 80 58 88Z', a.body) +
+            both('M60 92C46 82 40 64 46 52C52 66 60 74 70 80Z', a.dark) +
+            // right arm up to mace
+            '<path d="M164 104L182 110L186 92L172 86Z" ' + a.side + '/>' +
+            // tower shield (left)
+            '<path d="M32 112L92 104L96 238L64 262L30 238Z" ' + a.body + '/>' +
+            '<path d="M36 120L88 113L91 232L64 252L35 232Z" fill="none" stroke="' + P.rim + '" stroke-opacity=".35" stroke-width="2"/>' +
+            '<path d="M62 116V250M36 170H90" stroke="' + P.acc2 + '" stroke-width="4" opacity=".7"/>' +
+            '<circle cx="62" cy="170" r="10" fill="' + P.acc + '" opacity=".85"/>' +
+            // horned helm
+            both('M100 56C84 50 76 34 80 20C88 34 96 40 106 44Z', a.dark) +
+            '<path d="M98 56C98 40 142 40 142 56L146 84L132 100H108L94 84Z" ' + a.body + '/>' +
+            '<path d="M104 62H136V70H126V94H114V70H104Z" fill="' + P.d + '"/>' +
+            both('M106 64.5H115V67.5H106Z', a.eye);
+        },
+        beru: function (u, P, a) {
+            return '' +
+            // wings
+            '<g class="wing">' + both('M110 96C70 60 34 54 14 70C40 74 68 90 104 116Z', 'fill="' + P.acc2 + '" fill-opacity=".28" stroke="' + P.rim + '" stroke-opacity=".5" stroke-width="1"') +
+            both('M108 112C70 104 40 116 26 138C52 130 78 128 106 128Z', 'fill="' + P.acc2 + '" fill-opacity=".2" stroke="' + P.rim + '" stroke-opacity=".45" stroke-width="1"') +
+            both('M100 104C76 84 50 74 28 72', 'fill="none" stroke="' + P.rim + '" stroke-opacity=".35" stroke-width=".8"') + '</g>' +
+            // legs (thin, digitigrade)
+            both('M106 196C98 220 92 238 102 252L94 282L110 284L112 264C118 246 118 222 118 202Z', a.side) +
+            // abdomen + waist
+            '<path d="M104 168C100 186 106 200 120 204C134 200 140 186 136 168Z" ' + a.body + '/>' +
+            // carapace chest
+            '<path d="M88 104L152 104L148 140L132 168L108 168L92 140Z" ' + a.body + '/>' +
+            '<path d="M120 106V166M96 122C108 130 132 130 144 122M100 140C110 146 130 146 140 140" ' + a.line + '/>' +
+            // arms with blade claws
+            both('M88 108L66 124L58 160L66 162L76 132L96 120Z', a.side) +
+            both('M58 158L40 196L62 166Z', 'fill="' + P.acc + '"') +
+            // head
+            both('M108 54C100 34 90 22 74 16', 'fill="none" stroke="' + P.rim + '" stroke-opacity=".7" stroke-width="2" stroke-linecap="round" class="ant"') +
+            '<path d="M100 66C100 48 140 48 140 66C142 84 134 96 120 100C106 96 98 84 100 66Z" ' + a.body + '/>' +
+            both('M100 64C98 74 104 82 114 82C112 72 108 66 100 64Z', a.eye) +
+            both('M108 94C104 104 108 110 116 112L114 102Z', 'fill="' + P.acc + '"') +
+            '<path d="M120 52V70" ' + a.line + '/>';
+        }
+    };
+    var FIG_IDS = ['lycan', 'golem', 'kasaka', 'igris', 'infantry', 'tank', 'iron', 'beru'];
+
+    function art(id, opts) {
+        opts = opts || {};
+        var mode = opts.mode || (BOSS[id] && opts.mode !== 'shadow' ? 'boss' : 'shadow');
+        var P = mode === 'locked' ? LOCKED : mode === 'boss' ? (BOSS[id] || SHADOW) : SHADOW;
+        var u = 'slbx' + (++uidN) + '_';
+        var a = A(u, P);
+        var smoke = '';
+        if (mode === 'shadow') {
+            for (var i = 0; i < 7; i++) smoke += '<ellipse class="smk" cx="' + (70 + i * 16 + (i % 2) * 6) + '" cy="282" rx="' + (16 + (i % 3) * 5) + '" ry="7" fill="' + P.aura + '" style="--sd:' + (i * 0.55).toFixed(2) + 's"/>';
+        }
+        var draw = DRAW[id] ? DRAW[id](u, P, a) : '';
+        return '<svg class="slbx slbx-' + id + ' slbx-' + mode + (opts.still ? ' still' : '') + '" viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + defs(u, P) +
+            (mode !== 'locked' ? '<ellipse cx="120" cy="200" rx="120" ry="110" fill="url(#' + u + 'a)" class="aur"/>' : '') +
+            '<ellipse cx="120" cy="285" rx="86" ry="9" fill="#000" opacity=".55"/>' +
+            '<g class="smoke">' + smoke + '</g>' +
+            '<g class="br">' + draw + '</g></svg>';
+    }
+
+    var CSS = '' +
+        '.slbx{display:block;width:100%;height:100%;overflow:visible}' +
+        '.slbx .br{transform-box:fill-box;transform-origin:50% 100%;animation:slbx-br 4.2s ease-in-out infinite}' +
+        '.slbx .ey{animation:slbx-ey 4s ease-in-out infinite}' +
+        '.slbx .sw{transform-box:fill-box;transform-origin:20% 100%;animation:slbx-sw 5s ease-in-out infinite alternate}' +
+        '.slbx .sw2{transform-box:fill-box;transform-origin:50% 0;animation:slbx-sw2 6s ease-in-out infinite alternate}' +
+        '.slbx .fl{animation:slbx-fl 5s ease-in-out infinite}.slbx .fl2{animation:slbx-fl 6.5s ease-in-out -2s infinite}' +
+        '.slbx .pulse{animation:slbx-pu 2.4s ease-in-out infinite}' +
+        '.slbx .drip{animation:slbx-drip 2.2s ease-in infinite}.slbx .drip.d2{animation-delay:-1.1s}' +
+        '.slbx .tng{animation:slbx-tng 3s steps(1) infinite}' +
+        '.slbx .wing{transform-box:fill-box;transform-origin:50% 60%;animation:slbx-wing 2.8s ease-in-out infinite}' +
+        '.slbx .aur{animation:slbx-pu 4s ease-in-out infinite}' +
+        '.slbx .smk{opacity:0;animation:slbx-smk 3.8s ease-out infinite;animation-delay:var(--sd)}' +
+        '.slbx.still *{animation:none!important}.slbx.still .smk{opacity:.18}' +
+        '@keyframes slbx-br{50%{transform:scale(1.012,1.018)}}' +
+        '@keyframes slbx-ey{0%,100%{opacity:1}46%{opacity:.75}48%{opacity:.15}50%{opacity:1}}' +
+        '@keyframes slbx-sw{to{transform:rotate(-3deg)}}@keyframes slbx-sw2{to{transform:skewX(-2.5deg)}}' +
+        '@keyframes slbx-fl{50%{transform:translateY(-5px)}}' +
+        '@keyframes slbx-pu{50%{opacity:.55}}' +
+        '@keyframes slbx-drip{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(40px);opacity:0}}' +
+        '@keyframes slbx-tng{0%,70%{opacity:0}72%,90%{opacity:1}}' +
+        '@keyframes slbx-wing{50%{transform:scaleX(.94)}}' +
+        '@keyframes slbx-smk{0%{opacity:0;transform:translateY(0) scale(.8)}25%{opacity:.35}100%{opacity:0;transform:translateY(-34px) scale(1.4)}}' +
+        '@media (prefers-reduced-motion:reduce){.slbx *{animation:none!important}}';
+    function injectCss() {
+        if (document.getElementById('slbx-css')) return;
+        var s = document.createElement('style'); s.id = 'slbx-css'; s.textContent = CSS; document.head.appendChild(s);
+    }
+    injectCss();
+    window.SLBeast = { art: art, ids: FIG_IDS, palettes: { BOSS: BOSS, SHADOW: SHADOW } };
+})();
+
+</script>
+<!-- ===== SL BESTIARY: creature art on cards / briefings / gate backdrops + the Monarch's Codex lore screen ===== -->
+<style id="sl-bestiary-css">
+    /* ---------- boss gate card ---------- */
+    #gate-card-boss .slbx-card { position: absolute; right: -22px; bottom: -70px; width: 160px; height: 200px; z-index: 1; pointer-events: none;
+        -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 38%), linear-gradient(0deg, transparent 0, #000 30%);
+        mask-image: linear-gradient(90deg, transparent 0, #000 38%); opacity: .9; }
+    #gate-card-boss.slbx-sealed .slbx-card { filter: brightness(.32) saturate(.4); opacity: .8; }
+    /* ---------- boss briefing portrait ---------- */
+    .slbx-brief { position: relative; width: 210px; height: 236px; margin: -6px auto 0; }
+    .slbx-brief::before { content: ""; position: absolute; inset: 16% 8% 4%; border-radius: 50%;
+        background: radial-gradient(circle, rgba(225, 29, 72, .28), transparent 70%); }
+    .slbx-brief .ring { position: absolute; left: 50%; bottom: 2px; width: 190px; height: 34px; transform: translateX(-50%); border-radius: 50%;
+        border: 1px solid rgba(244, 63, 94, .55); box-shadow: 0 0 18px rgba(225, 29, 72, .5), inset 0 0 12px rgba(225, 29, 72, .35); animation: slbx-ring 3s ease-in-out infinite; }
+    @keyframes slbx-ring { 50% { opacity: .5; transform: translateX(-50%) scale(1.06); } }
+    .slbx-doctrine { border: 1px solid rgba(251, 191, 36, .35); background: linear-gradient(180deg, rgba(40, 24, 6, .35), rgba(10, 12, 18, .6)); padding: 12px 14px; border-radius: 14px; }
+    .slbx-doctrine h5 { font: 900 10px ui-monospace, monospace; letter-spacing: .2em; color: #fbbf24; text-transform: uppercase; display: flex; gap: 8px; align-items: center; }
+    .slbx-doctrine q { display: block; font: italic 600 12px/1.5 Georgia, serif; color: #fde68a; margin: 6px 0 8px; quotes: "\201C" "\201D"; }
+    .slbx-doctrine li { font: 600 11px/1.5 ui-monospace, monospace; color: #cbd5e1; list-style: none; padding-left: 14px; position: relative; margin-top: 4px; }
+    .slbx-doctrine li::before { content: "\25B8"; position: absolute; left: 0; color: #fbbf24; }
+    .slbx-doctrine li b { color: #fff; }
+    /* ---------- gate backdrops ---------- */
+    #sl-gate-amb .sl-amb-boss.slbx-on { opacity: .34 !important; filter: drop-shadow(0 0 30px var(--sl-gate)) !important; width: min(96vw, 460px) !important; height: min(120vw, 575px) !important; bottom: 2vh !important;
+        animation: slbx-loom 9s ease-in-out infinite; }
+    @keyframes slbx-loom { 50% { transform: translateX(-50%) translateY(-8px) scale(1.015); } }
+    #sl-gate-amb .slbx-guard { position: absolute; left: -4vw; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); width: min(56vw, 280px); height: min(70vw, 350px); opacity: .34;
+        filter: drop-shadow(0 0 18px #8b5cf6); animation: slbx-guard-in 2.4s ease both; }
+    @keyframes slbx-guard-in { from { opacity: 0; transform: translateY(24px); } }
+    body[data-sl-gate="boss"] #sl-gate-amb .slbx-guard { opacity: .26; width: min(44vw, 220px); height: min(55vw, 275px); }
+    /* ---------- shadow army cards ---------- */
+    #shadow-army-grid .sl-shadow-fig.slbx-fig { width: 100% !important; height: 128px !important; margin: -4px 0 4px; filter: none; }
+    #shadow-army-grid .sl-shadow-fig.slbx-fig svg { width: 100% !important; height: 100% !important; }
+
+    /* ---------- settings teaser ---------- */
+    .slcx-teaser { display: flex; justify-content: space-between; gap: 2px; padding: 8px 6px 0; border-radius: 12px; overflow: hidden;
+        background: radial-gradient(ellipse at 50% 110%, rgba(139, 92, 246, .22), transparent 70%); }
+    .slcx-teaser > div { flex: 1; height: 62px; min-width: 0; }
+
+    /* ---------- codex screen ---------- */
+    #slcx { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; font-family: ui-monospace, monospace; color: #e2e8f0;
+        background: radial-gradient(ellipse 90% 50% at 50% 0%, rgba(124, 58, 237, .16), transparent 70%), linear-gradient(180deg, #0b0f18, #06080e);
+        animation: slcx-in .35s ease both; }
+    #slcx.out { animation: slcx-out .3s ease forwards; }
+    @keyframes slcx-in { from { opacity: 0; transform: translateY(14px); } }
+    @keyframes slcx-out { to { opacity: 0; transform: translateY(14px); } }
+    #slcx::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .05;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%23ffffff' stroke-width='1'/%3E%3C/svg%3E"); background-size: 56px 100px; }
+    .slcx-top { position: relative; display: flex; align-items: center; gap: 12px; padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 10px; max-width: 32rem; width: 100%; margin: 0 auto; }
+    .slcx-back { width: 38px; height: 38px; flex: none; display: flex; align-items: center; justify-content: center; color: #e2e8f0; cursor: pointer;
+        border: 1px solid rgba(167, 139, 250, .4); background: rgba(124, 58, 237, .12); clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+    .slcx-ttl { flex: 1; min-width: 0; }
+    .slcx-ttl span { font-size: 9px; letter-spacing: .3em; color: #a78bfa; font-weight: 800; }
+    .slcx-ttl h3 { font-family: 'Cinzel', serif; font-size: 19px; font-weight: 900; color: #fff; letter-spacing: .1em; line-height: 1.1; }
+    .slcx-count { font-size: 9px; font-weight: 900; letter-spacing: .14em; color: #a78bfa; padding: 4px 8px; border: 1px solid rgba(167, 139, 250, .45); }
+    .slcx-tabs { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px 16px 12px; max-width: 32rem; width: 100%; margin: 0 auto; }
+    .slcx-tabs button { font: 900 10.5px ui-monospace, monospace; letter-spacing: .2em; padding: 10px 0; color: #94a3b8; border: 1px solid rgba(148, 163, 184, .2);
+        background: rgba(15, 23, 42, .5); cursor: pointer; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+    .slcx-tabs button.on { color: #fff; border-color: var(--tc); background: color-mix(in srgb, var(--tc) 22%, transparent); text-shadow: 0 0 10px var(--tc); }
+    .slcx-scroll { position: relative; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+    .slcx-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 2px 16px calc(24px + env(safe-area-inset-bottom, 0px)); max-width: 32rem; margin: 0 auto; }
+    .slcx-card { position: relative; text-align: left; cursor: pointer; padding: 0 0 10px; overflow: hidden; border-radius: 16px; --cc: #a78bfa;
+        border: 1px solid color-mix(in srgb, var(--cc) 35%, transparent);
+        background: radial-gradient(ellipse at 50% 70%, color-mix(in srgb, var(--cc) 18%, transparent), transparent 70%), linear-gradient(180deg, rgba(17, 24, 39, .85), rgba(6, 8, 14, .95));
+        animation: slcx-card .45s ease both; transition: transform .2s, border-color .2s; }
+    .slcx-card:active { transform: scale(.97); }
+    @keyframes slcx-card { from { opacity: 0; transform: translateY(12px); } }
+    .slcx-card .art { height: 168px; padding: 6px 4px 0; }
+    .slcx-card .nm { padding: 0 10px; font: 900 11.5px/1.3 ui-monospace, monospace; color: #fff; letter-spacing: .04em; min-height: 2.6em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .slcx-card .sb { padding: 2px 10px 0; font: 700 8.5px ui-monospace, monospace; letter-spacing: .16em; color: var(--cc); text-transform: uppercase; }
+    .slcx-card .bdg { position: absolute; top: 8px; left: 8px; font: 900 8px ui-monospace, monospace; letter-spacing: .14em; padding: 3px 6px; color: #0b0f18; background: var(--cc); border-radius: 4px; text-transform: uppercase; }
+    .slcx-card .rk { position: absolute; top: 6px; right: 8px; font: 900 15px 'Cinzel', serif; color: var(--cc); text-shadow: 0 0 10px var(--cc); }
+    .slcx-card.lk { --cc: #475569; }
+    .slcx-card.lk .nm { color: #64748b; }
+    /* detail */
+    .slcx-det { position: absolute; inset: 0; z-index: 3; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+        background: linear-gradient(180deg, #0b0f18, #06080e); animation: slcx-slide .35s cubic-bezier(.2, .9, .3, 1) both; --cc: #a78bfa; }
+    .slcx-det.out { animation: slcx-slide-out .25s ease forwards; }
+    @keyframes slcx-slide { from { opacity: 0; transform: translateX(30px); } }
+    @keyframes slcx-slide-out { to { opacity: 0; transform: translateX(30px); } }
+    .slcx-det .wrap { max-width: 32rem; margin: 0 auto; padding: 0 16px calc(30px + env(safe-area-inset-bottom, 0px)); }
+    .slcx-stage { position: relative; height: 330px; margin: 0 -16px; overflow: hidden;
+        background: radial-gradient(ellipse 70% 60% at 50% 62%, color-mix(in srgb, var(--cc) 26%, transparent), transparent 70%); }
+    .slcx-stage .fig { position: absolute; left: 50%; bottom: 4px; width: 264px; height: 330px; transform: translateX(-50%); }
+    .slcx-stage .rune { position: absolute; left: 50%; top: 48%; width: 300px; height: 300px; transform: translate(-50%, -50%); color: var(--cc); opacity: .16; animation: slcx-spin 60s linear infinite; }
+    .slcx-stage .rune svg { width: 100%; height: 100%; }
+    @keyframes slcx-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+    .slcx-stage .fade { position: absolute; left: 0; right: 0; bottom: 0; height: 70px; background: linear-gradient(transparent, #080b12); }
+    .slcx-stage .x { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); left: 16px; z-index: 2; }
+    .slcx-name { text-align: center; margin-top: -18px; position: relative; }
+    .slcx-name small { font: 900 9px ui-monospace, monospace; letter-spacing: .3em; color: var(--cc); }
+    .slcx-name h2 { font-family: 'Cinzel', serif; font-size: 23px; font-weight: 900; color: #fff; letter-spacing: .06em; line-height: 1.15; margin-top: 4px; text-shadow: 0 0 18px color-mix(in srgb, var(--cc) 60%, transparent); }
+    .slcx-name p { font: 700 10px ui-monospace, monospace; letter-spacing: .14em; color: #94a3b8; text-transform: uppercase; margin-top: 4px; }
+    .slcx-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 12px 0 4px; }
+    .slcx-chips span { font: 800 9px ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; padding: 4px 8px; color: #e2e8f0;
+        border: 1px solid color-mix(in srgb, var(--cc) 40%, transparent); background: color-mix(in srgb, var(--cc) 10%, transparent); border-radius: 6px; }
+    .slcx-chips span.hl { color: #0b0f18; background: var(--cc); border-color: var(--cc); }
+    .slcx-sec { margin-top: 14px; padding: 14px; border-radius: 16px; border: 1px solid rgba(148, 163, 184, .16); background: rgba(15, 23, 42, .55); }
+    .slcx-sec h4 { display: flex; align-items: center; gap: 8px; font: 900 10px ui-monospace, monospace; letter-spacing: .22em; color: var(--cc); text-transform: uppercase; margin-bottom: 10px; }
+    .slcx-sec .lore { font: 400 13px/1.65 Georgia, 'Times New Roman', serif; color: #cbd5e1; }
+    .slcx-sec .lore + .lore { margin-top: 10px; }
+    .slcx-sec .lore:first-of-type::first-letter { font-family: 'Cinzel', serif; font-size: 30px; float: left; line-height: .9; margin: 4px 6px 0 0; color: var(--cc); }
+    .slcx-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+    .slcx-stat span { display: flex; justify-content: space-between; font: 800 9px ui-monospace, monospace; letter-spacing: .16em; color: #94a3b8; }
+    .slcx-stat span b { color: #fff; }
+    .slcx-stat i { display: block; height: 5px; margin-top: 4px; background: rgba(148, 163, 184, .14); overflow: hidden; clip-path: polygon(3px 0, 100% 0, calc(100% - 3px) 100%, 0 100%); }
+    .slcx-stat i::after { content: ""; display: block; height: 100%; width: var(--v); background: linear-gradient(90deg, color-mix(in srgb, var(--cc) 60%, transparent), var(--cc));
+        box-shadow: 0 0 8px var(--cc); animation: slcx-bar 1s .2s cubic-bezier(.2, .9, .3, 1) both; }
+    @keyframes slcx-bar { from { width: 0; } }
+    .slcx-q { font: italic 600 13px/1.5 Georgia, serif; color: #fff; padding: 2px 0 10px 12px; border-left: 2px solid var(--cc); margin-bottom: 10px; }
+    .slcx-focus { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .slcx-focus span { font: 800 9px ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--cc); padding: 3px 7px; border: 1px dashed color-mix(in srgb, var(--cc) 55%, transparent); border-radius: 6px; }
+    .slcx-ex { display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid rgba(148, 163, 184, .1); }
+    .slcx-ex:first-of-type { border-top: 0; }
+    .slcx-ex .ic { width: 34px; height: 34px; flex: none; display: flex; align-items: center; justify-content: center; color: var(--cc); border-radius: 10px;
+        border: 1px solid color-mix(in srgb, var(--cc) 40%, transparent); background: color-mix(in srgb, var(--cc) 12%, transparent); }
+    .slcx-ex b { display: block; font: 900 11.5px ui-monospace, monospace; color: #fff; letter-spacing: .04em; }
+    .slcx-ex b em { font-style: normal; color: var(--cc); font-size: 9.5px; margin-left: 6px; letter-spacing: .1em; }
+    .slcx-ex p { font: 500 11px/1.5 ui-monospace, monospace; color: #94a3b8; margin-top: 3px; }
+    .slcx-sealed { text-align: center; font: 700 10px/1.6 ui-monospace, monospace; letter-spacing: .14em; color: #94a3b8; padding: 10px; border: 1px dashed rgba(148, 163, 184, .3); border-radius: 12px; margin-top: 12px; }
+    .slcx-sealed b { color: #c4b5fd; }
+    @media (prefers-reduced-motion: reduce) { #slcx *, #slcx { animation: none !important; } }
+</style>
+<script>
+(function () {
+    if (!window.SLBeast) return;
+    var B = window.SLBeast;
+    function $(s, r) { return (r || document).querySelector(s); }
+    function S() { return window.appState || {}; }
+    function bossKey() { try { return getCurrentBossKey(); } catch (e) { return 'lycan'; } }
+    function bossDB() { try { return BOSS_LORE_DB; } catch (e) { return {}; } }
+    function shadowDB() { try { return SHADOWS_DB; } catch (e) { return []; } }
+    function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+    /* ======================= LORE ======================= */
+    var DAYS = { lycan: 'Mon · Thu', golem: 'Tue · Fri', kasaka: 'Wed · Sat', igris: 'Sunday' };
+    var LORE = {
+        boss: {
+            lycan: {
+                color: '#f43f5e', klass: 'Beast · Predator', stats: { Power: 70, Speed: 96, Endurance: 72, Defense: 40 },
+                extra: 'It hunts in bursts: a blur of steel fur, then silence. The few hunters who walked out of its lair all describe the same thing. They never saw it coming, only the sparks where fang met armor.',
+                quote: 'The Lycan cannot be outmuscled. It can only be outpaced.',
+                focus: ['Cardio', 'Agility', 'Explosive power'],
+                ex: [
+                    ['High Knees', '2 × 60', 'fa-person-running', 'Footwork against its lunge. Drive your knees to hip height and stay light on the balls of your feet.'],
+                    ['Mountain Climbers', '2 × 50', 'fa-mountain', 'Its charge comes in low. Hold a rigid plank while your legs piston: speed without losing the line.'],
+                    ['Jump Squats', '2 × 25', 'fa-angles-up', 'Explosive evasion. Sink to parallel, leap, land soft and reload straight away.']
+                ]
+            },
+            golem: {
+                color: '#f59e0b', klass: 'Construct · Fortress', stats: { Power: 92, Speed: 12, Endurance: 88, Defense: 99 },
+                extra: 'It does not chase. It waits, and the chamber walls seem to lean inward. Blades slide off its shell like rain; only pressure, held long enough, finds the cracks around its glowing core.',
+                quote: 'You do not break the Golem in a moment. You outlast it.',
+                focus: ['Isometric strength', 'Core', 'Control'],
+                ex: [
+                    ['Plank Hold', '2 × 90s', 'fa-grip-lines', 'Brace like bedrock: glutes tight, ribs down, neck long. Every second is another crack in its shell.'],
+                    ['Wall Sits', '2 × 60s', 'fa-chair', 'Thighs parallel, back flat to the stone. The burn is its weight on you. Refuse to rise.'],
+                    ['Slow Push-up Negatives', '2 × 15', 'fa-arrow-down', 'Lower for a full 3–4 seconds. A controlled descent builds the strength to finally push it back.']
+                ]
+            },
+            kasaka: {
+                color: '#22d3ee', klass: 'Serpent · Venom', stats: { Power: 64, Speed: 70, Endurance: 94, Defense: 58 },
+                extra: 'Its venom does not kill quickly. It thins the air and makes the limbs heavy, until its prey stops moving. Once you stop, the coils close.',
+                quote: 'Keep moving. The venom only wins when you rest.',
+                focus: ['Muscular endurance', 'Conditioning', 'Core rotation'],
+                ex: [
+                    ['Burpees', '2 × 20', 'fa-person-falling', 'Down to the floor, up and jump. Never let the coils pin you; a steady rhythm beats frantic speed.'],
+                    ['Lunges', '2 × 40 total', 'fa-shoe-prints', 'Long strides through the flooded tunnels. Back knee kisses the ground, torso tall, alternate legs.'],
+                    ['Bicycle Crunches', '2 × 50', 'fa-rotate', 'Twist out of the bind: elbow toward the opposite knee, slow and through the full range.']
+                ]
+            },
+            igris: {
+                color: '#ef4444', klass: 'Knight · Commander', stats: { Power: 95, Speed: 84, Endurance: 80, Defense: 86 },
+                extra: 'He has guarded the empty throne longer than any record. He does not taunt and does not hurry; he measures. Every hunter who faced him with sloppy form fell to a single, perfect counter.',
+                quote: 'A duel of mastery. Every rep must be clean.',
+                focus: ['Full-body power', 'Strength', 'Discipline'],
+                ex: [
+                    ['Burpees', '2 × 25', 'fa-person-falling', 'A full-body assault: chest to the floor, explosive jump, no wasted motion.'],
+                    ['Pull-ups / Dead Hangs', '2 × 15', 'fa-grip-lines-vertical', 'Grip the hilt and pull: dead hang at the bottom, chin over the bar. Or hold the hang like a knight holds the line.'],
+                    ['Pistol / Jump Squats', '2 × 30', 'fa-person-skiing-nordic', 'The stance of a duelist: single-leg balance or explosive power, always under control.']
+                ]
+            }
+        },
+        shadow: {
+            infantry: {
+                rank: 'C', klass: 'Soldier · Normal', stats: { Power: 30, Speed: 40, Endurance: 55, Defense: 45 },
+                lore: 'The first soldiers to answer the Monarch\'s call. One by one they are weak, but they never tire, never question an order and never miss a day of drill.',
+                quote: 'An army is built one ordinary day at a time.',
+                focus: ['Consistency', 'Daily volume'],
+                ex: [
+                    ['Daily Quest', 'every day', 'fa-scroll', 'The Infantry are forged by repetition. Their training is yours: hit every quota before midnight.'],
+                    ['Push-ups', 'quota', 'fa-hand-fist', 'Clean, full-range reps. Chest to a fist\'s height from the floor, body in one straight line.'],
+                    ['Squats', 'quota', 'fa-person', 'Hips back, knees tracking the toes, depth before speed.']
+                ]
+            },
+            igris: {
+                rank: 'A', klass: 'Knight · Elite', stats: { Power: 85, Speed: 82, Endurance: 75, Defense: 80 },
+                lore: 'The Blood-Red Commander, reborn in shadow. His crimson armor has turned the color of night, but his loyalty is absolute, and so is his standard: he will not accept a half-rep from his Monarch.',
+                quote: 'Precision is a form of respect.',
+                focus: ['Form', 'Tempo', 'Upper-body strength'],
+                ex: [
+                    ['Tempo Push-ups', '3-1-1', 'fa-hand-fist', 'Three seconds down, one-second pause, one second up. Slow reps expose every weak link.'],
+                    ['Full-range Pull-ups', 'dead hang', 'fa-grip-lines-vertical', 'Start from a dead hang and finish with the chin over the bar. No kipping.'],
+                    ['Push-up Negatives', '4s down', 'fa-arrow-down', 'The knight\'s drill for building strength you can\'t yet press.']
+                ]
+            },
+            tank: {
+                rank: 'A', klass: 'Beast · Guardian', stats: { Power: 88, Speed: 35, Endurance: 85, Defense: 92 },
+                lore: 'An ice bear the size of a truck, extracted from a high-rank gate. Arrows break on its hide and charges break on its chest. Where Tank stands, the line holds.',
+                quote: 'A wall is built from the ground up.',
+                focus: ['Lower-body power', 'Stability'],
+                ex: [
+                    ['Squats', 'heavy volume', 'fa-person', 'Plant your feet like roots. Drive the floor away and stand tall at the top.'],
+                    ['Wall Sits', '60s holds', 'fa-chair', 'Hold the line. Tank never gives ground, and neither do your thighs.'],
+                    ['Lunges', 'alternating', 'fa-shoe-prints', 'Single-leg strength keeps a guardian standing when the ground shakes.']
+                ]
+            },
+            iron: {
+                rank: 'A', klass: 'Knight · Taunter', stats: { Power: 82, Speed: 30, Endurance: 90, Defense: 95 },
+                lore: 'Once a loud, boastful hunter, now a silent wall of iron. His taunt pulls every blow onto his tower shield, sparing the rest of the army, and his armor has never cracked.',
+                quote: 'Armor is worn on the inside first.',
+                focus: ['Core armor', 'Bracing', 'Isometrics'],
+                ex: [
+                    ['Plank Hold', '60–90s', 'fa-grip-lines', 'Your core is the shield. Squeeze everything and don\'t let the hips sag.'],
+                    ['Lying Leg Raises', '2 × 20', 'fa-arrows-up-down', 'Lower back pressed down. Raise slowly and lower slower.'],
+                    ['Plank to Push-up', '2 × 15', 'fa-layer-group', 'Shift from guard to strike without letting the shield drop.']
+                ]
+            },
+            beru: {
+                rank: 'S', klass: 'Insect King · Marshal', stats: { Power: 94, Speed: 98, Endurance: 88, Defense: 76 },
+                lore: 'The king of an insect nation that once devoured an entire island. Defeated and extracted, he now kneels before the Monarch, faster and hungrier than anything else in the army.',
+                quote: 'Speed is a weapon. Hunger is the whetstone.',
+                focus: ['Speed', 'Conditioning', 'Agility'],
+                ex: [
+                    ['Jump Rope', 'fast intervals', 'fa-wave-square', '30 seconds all-out, 30 seconds easy. Wings beating, never still.'],
+                    ['Burpees', 'for time', 'fa-person-falling', 'The hunting strike: down, up and airborne before the prey can react.'],
+                    ['Mountain Climbers', '2 × 50', 'fa-mountain', 'Rapid-fire legs from a locked plank: the swarm\'s relentless pace.']
+                ]
+            }
+        }
+    };
+    var SH_ORDER = ['infantry', 'igris', 'tank', 'iron', 'beru'], BOSS_ORDER = ['lycan', 'golem', 'kasaka', 'igris'];
+    function shadowInfo(id) { return shadowDB().filter(function (s) { return s.id === id; })[0] || { id: id, name: id, reqLevel: 1, buff: '' }; }
+    function isUnlocked(id) { return (S().playerLevel || 1) >= shadowInfo(id).reqLevel; }
+
+    /* ======================= placements ======================= */
+    function decorateBossCard() {
+        var card = document.getElementById('gate-card-boss'); if (!card) return;
+        var k = bossKey(), old = card.querySelector('.slbx-card');
+        if (old && old.dataset.k === k) return;
+        if (old) old.remove();
+        var d = document.createElement('div'); d.className = 'slbx-card'; d.dataset.k = k;
+        d.innerHTML = B.art(k, { mode: 'boss' });
+        card.appendChild(d);
+        var unlocked = !!(S().bossUnlocked);
+        card.classList.toggle('slbx-sealed', !unlocked);
+    }
+    function decorateBriefing() {
+        var ic = document.getElementById('boss-briefing-icon'), k = bossKey(), L = LORE.boss[k];
+        var tile = ic && ic.closest('.w-20, .slbx-brief');
+        if (tile && !tile.dataset.slbx) {
+            tile.dataset.slbx = '1';
+            tile.className = 'slbx-brief'; tile.removeAttribute('style');
+        }
+        if (tile) { tile.innerHTML = '<span class="ring"></span>' + B.art(k, { mode: 'boss' }) + '<i id="boss-briefing-icon" style="display:none"></i>'; }
+        var loreP = document.getElementById('boss-briefing-lore'), box = loreP && loreP.parentElement;
+        if (box && L) {
+            var doc = document.getElementById('slbx-doctrine');
+            if (!doc) { doc = document.createElement('div'); doc.id = 'slbx-doctrine'; doc.className = 'slbx-doctrine'; box.parentNode.insertBefore(doc, box.nextSibling); }
+            doc.innerHTML = '<h5><i class="fa-solid fa-scroll"></i> Combat Doctrine</h5><q>' + esc(L.quote) + '</q><ul>' +
+                L.ex.map(function (e) { return '<li><b>' + esc(e[0]) + ':</b> ' + esc(e[3]) + '</li>'; }).join('') + '</ul>';
+        }
+    }
+    function decorateShadowCards() {
+        var grid = document.getElementById('shadow-army-grid'); if (!grid) return;
+        grid.querySelectorAll('button[onclick*="equipShadow"]').forEach(function (btn) {
+            var m = /equipShadow\('([^']+)'\)/.exec(btn.getAttribute('onclick')); if (!m) return;
+            var fig = btn.querySelector('.sl-shadow-fig');
+            if (!fig) { fig = document.createElement('div'); fig.className = 'sl-shadow-fig'; btn.insertBefore(fig, btn.firstChild); }
+            if (fig.dataset.slbx === m[1]) return;
+            fig.dataset.slbx = m[1]; fig.classList.add('slbx-fig');
+            fig.innerHTML = B.art(m[1], { mode: 'shadow' });
+            var icon = btn.querySelector('i.fa-solid'); if (icon && !icon.closest('.sl-shadow-fig')) icon.style.display = 'none';
+        });
+    }
+    // gate backdrops: the boss looms in its room; your equipped shadow stands behind you in every gate
+    function decorateAmbience() {
+        var amb = document.getElementById('sl-gate-amb'); if (!amb) return;
+        var bossEl = amb.querySelector('.sl-amb-boss');
+        if (bossEl && !bossEl.classList.contains('slbx-on')) { bossEl.classList.add('slbx-on'); bossEl.innerHTML = B.art(bossKey(), { mode: 'boss' }); }
+        var eq = S().equippedShadow, g = amb.querySelector('.slbx-guard');
+        if (!eq || !isUnlocked(eq)) { if (g) g.remove(); return; }
+        if (g && g.dataset.id === eq) return;
+        if (g) g.remove();
+        g = document.createElement('div'); g.className = 'slbx-guard'; g.dataset.id = eq; g.innerHTML = B.art(eq, { mode: 'shadow' });
+        amb.appendChild(g);
+    }
+    var ambObs = null;
+    function watchAmbience() {
+        var bg = document.getElementById('sl-bg'); if (!bg || ambObs) return;
+        ambObs = new MutationObserver(function () { decorateAmbience(); });
+        ambObs.observe(bg, { childList: true, subtree: true });
+        decorateAmbience();
+    }
+
+    /* ======================= codex ======================= */
+    var cx = null, tab = 'boss';
+    function runeSvg() { try { return SLGFX.runeRing ? SLGFX.runeRing('currentColor') : SLGFX.portal('currentColor'); } catch (e) { return ''; } }
+    function card(kind, id, i) {
+        var html, cls = 'slcx-card', style;
+        if (kind === 'boss') {
+            var db = bossDB()[id] || {}, L = LORE.boss[id], today = bossKey() === id;
+            style = '--cc:' + L.color + ';animation-delay:' + (i * 60) + 'ms';
+            html = '<div class="art">' + B.art(id, { mode: 'boss', still: true }) + '</div>' +
+                (today ? '<span class="bdg">Today</span>' : '') + '<span class="rk">S</span>' +
+                '<div class="nm">' + esc(db.name || id) + '</div><div class="sb">' + DAYS[id] + '</div>';
+        } else {
+            var sh = shadowInfo(id), L2 = LORE.shadow[id], un = isUnlocked(id), eq = S().equippedShadow === id;
+            if (!un) cls += ' lk';
+            style = 'animation-delay:' + (i * 60) + 'ms';
+            html = '<div class="art">' + B.art(id, { mode: un ? 'shadow' : 'locked', still: true }) + '</div>' +
+                (eq ? '<span class="bdg">Equipped</span>' : (!un ? '<span class="bdg">Lv. ' + sh.reqLevel + '</span>' : '')) + '<span class="rk">' + L2.rank + '</span>' +
+                '<div class="nm">' + esc(un ? sh.name : 'Unextracted') + '</div><div class="sb">' + (un ? esc(L2.klass) : 'Sealed shadow') + '</div>';
+        }
+        return '<button type="button" class="' + cls + '" style="' + style + '" data-kind="' + kind + '" data-id="' + id + '">' + html + '</button>';
+    }
+    function renderList() {
+        var list = cx.querySelector('.slcx-list');
+        list.innerHTML = (tab === 'boss' ? BOSS_ORDER : SH_ORDER).map(function (id, i) { return card(tab, id, i); }).join('');
+        cx.querySelectorAll('.slcx-tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === tab); });
+        cx.querySelector('.slcx-scroll').scrollTop = 0;
+    }
+    function stats(st) {
+        return '<div class="slcx-stats">' + Object.keys(st).map(function (k) {
+            return '<div class="slcx-stat"><span>' + k + '<b>' + st[k] + '</b></span><i style="--v:' + st[k] + '%"></i></div>';
+        }).join('') + '</div>';
+    }
+    function doctrine(L, title) {
+        return '<div class="slcx-sec"><h4><i class="fa-solid fa-dumbbell"></i> ' + title + '</h4><div class="slcx-q">' + esc(L.quote) + '</div>' +
+            '<div class="slcx-focus">' + L.focus.map(function (f) { return '<span>' + esc(f) + '</span>'; }).join('') + '</div>' +
+            L.ex.map(function (e) {
+                return '<div class="slcx-ex"><span class="ic"><i class="fa-solid ' + e[2] + '"></i></span><div><b>' + esc(e[0]) + '<em>' + esc(e[1]) + '</em></b><p>' + esc(e[3]) + '</p></div></div>';
+            }).join('') + '</div>';
+    }
+    function openDetail(kind, id) {
+        var d = document.createElement('div'); d.className = 'slcx-det';
+        var head, body;
+        if (kind === 'boss') {
+            var db = bossDB()[id] || {}, L = LORE.boss[id], today = bossKey() === id;
+            d.style.setProperty('--cc', L.color);
+            head = { art: B.art(id, { mode: 'boss' }), small: '[ S-RANK DUNGEON BOSS ]', name: db.name || id, sub: db.subtitle || '' };
+            body = '<div class="slcx-chips"><span class="hl">Threat · S</span><span>' + esc(L.klass) + '</span><span>Appears ' + DAYS[id] + '</span>' + (today ? '<span class="hl">In the boss room today</span>' : '') + '</div>' +
+                '<div class="slcx-sec"><h4><i class="fa-solid fa-chart-simple"></i> Threat Assessment</h4>' + stats(L.stats) + '</div>' +
+                '<div class="slcx-sec"><h4><i class="fa-solid fa-book-skull"></i> Archival Lore</h4><p class="lore">' + esc(db.lore || '') + '</p><p class="lore">' + esc(L.extra) + '</p></div>' +
+                doctrine(L, 'Combat Doctrine · Trial Workout');
+        } else {
+            var sh = shadowInfo(id), L2 = LORE.shadow[id], un = isUnlocked(id), eq = S().equippedShadow === id;
+            head = { art: B.art(id, { mode: un ? 'shadow' : 'locked' }), small: un ? '[ EXTRACTED SHADOW · RANK ' + L2.rank + ' ]' : '[ SEALED RECORD ]', name: un ? sh.name : '???', sub: un ? L2.klass : 'Extract at Lv. ' + sh.reqLevel };
+            body = '<div class="slcx-chips">' + (eq ? '<span class="hl">Equipped</span>' : '') + '<span>Extract · Lv. ' + sh.reqLevel + '</span><span>Buff · ' + esc(sh.buff) + '</span></div>' +
+                (un ? '<div class="slcx-sec"><h4><i class="fa-solid fa-chart-simple"></i> Combat Profile</h4>' + stats(L2.stats) + '</div>' +
+                    '<div class="slcx-sec"><h4><i class="fa-solid fa-book-skull"></i> Archival Lore</h4><p class="lore">' + esc(L2.lore) + '</p>' + (sh.desc ? '<p class="lore">' + esc(sh.desc) + '</p>' : '') + '</div>' +
+                    doctrine(L2, 'Training Doctrine')
+                    : '<div class="slcx-sealed">This shadow has not answered your call yet.<br>Reach <b>Lv. ' + sh.reqLevel + '</b> to extract it and unseal its record.</div>' +
+                    '<div class="slcx-sec" style="opacity:.75"><h4><i class="fa-solid fa-dumbbell"></i> Training Doctrine</h4><div class="slcx-q">' + esc(L2.quote) + '</div><div class="slcx-focus">' +
+                    L2.focus.map(function (f) { return '<span>' + esc(f) + '</span>'; }).join('') + '</div><p class="slcx-ex" style="border:0;padding:0"><span style="font:500 11px/1.5 ui-monospace,monospace;color:#94a3b8">Train these to be ready when it rises.</span></p></div>');
+        }
+        d.innerHTML = '<div class="slcx-stage"><div class="rune">' + runeSvg() + '</div><div class="fig">' + head.art + '</div><div class="fade"></div>' +
+            '<button type="button" class="slcx-back x" aria-label="Back"><i class="fa-solid fa-chevron-left"></i></button></div>' +
+            '<div class="wrap"><div class="slcx-name"><small>' + head.small + '</small><h2>' + esc(head.name) + '</h2><p>' + esc(head.sub) + '</p></div>' + body + '</div>';
+        d.querySelector('.x').onclick = function () { closeDetail(d); };
+        cx.appendChild(d);
+    }
+    function closeDetail(d) { d.classList.add('out'); setTimeout(function () { d.remove(); }, 250); }
+    window.openCodex = function (startTab) {
+        if (cx) cx.remove();
+        tab = startTab || tab || 'boss';
+        cx = document.createElement('div'); cx.id = 'slcx';
+        var seen = BOSS_ORDER.length + SH_ORDER.filter(isUnlocked).length;
+        cx.innerHTML = '<div class="slcx-top"><button type="button" class="slcx-back" aria-label="Close codex"><i class="fa-solid fa-arrow-left"></i></button>' +
+            '<div class="slcx-ttl"><span>[ SYSTEM ARCHIVE ]</span><h3>MONARCH\'S CODEX</h3></div><span class="slcx-count">' + seen + ' / ' + (BOSS_ORDER.length + SH_ORDER.length) + '</span></div>' +
+            '<div class="slcx-tabs"><button type="button" data-t="boss" style="--tc:#f43f5e"><i class="fa-solid fa-skull"></i> BOSSES</button><button type="button" data-t="shadow" style="--tc:#a78bfa"><i class="fa-solid fa-ghost"></i> SHADOWS</button></div>' +
+            '<div class="slcx-scroll"><div class="slcx-list"></div></div>';
+        document.body.appendChild(cx);
+        cx.querySelector('.slcx-top .slcx-back').onclick = closeCodex;
+        cx.querySelectorAll('.slcx-tabs button').forEach(function (b) { b.onclick = function () { tab = b.dataset.t; renderList(); }; });
+        cx.querySelector('.slcx-list').addEventListener('click', function (e) { var c = e.target.closest('.slcx-card'); if (c) openDetail(c.dataset.kind, c.dataset.id); });
+        renderList();
+    };
+    function closeCodex() { if (!cx) return; var el = cx; cx = null; el.classList.add('out'); setTimeout(function () { el.remove(); }, 300); }
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' || !cx) return;
+        var d = cx.querySelector('.slcx-det:not(.out)'); if (d) closeDetail(d); else closeCodex();
+    });
+    function teaser() {
+        var t = document.getElementById('slcx-teaser'); if (!t || t.dataset.done) return;
+        t.dataset.done = '1';
+        t.innerHTML = BOSS_ORDER.map(function (id) { return '<div>' + B.art(id, { mode: 'boss', still: true }) + '</div>'; }).join('') +
+            SH_ORDER.filter(function (id) { return id !== 'igris'; }).map(function (id) { return '<div>' + B.art(id, { mode: isUnlocked(id) ? 'shadow' : 'locked', still: true }) + '</div>'; }).join('');
+        t.style.cursor = 'pointer'; t.onclick = function () { openCodex(); };
+    }
+
+    /* ======================= hooks ======================= */
+    function wrap(name, after) {
+        var fn = window[name]; if (typeof fn !== 'function' || fn.__slbx) return;
+        var w = function () { var r = fn.apply(this, arguments); try { after.apply(this, arguments); } catch (e) { console.warn('[SL Bestiary]', e); } return r; };
+        Object.keys(fn).forEach(function (k) { w[k] = fn[k]; }); w.__slbx = true; window[name] = w;
+    }
+    function init() {
+        wrap('renderGateSelection', decorateBossCard);
+        wrap('openBossBriefingModal', decorateBriefing);
+        wrap('renderShadows', decorateShadowCards);
+        wrap('equipShadow', function () { decorateShadowCards(); decorateAmbience(); });
+        wrap('openSettingsModal', function () { var t = document.getElementById('slcx-teaser'); if (t) delete t.dataset.done; teaser(); });
+        decorateBossCard(); decorateShadowCards(); watchAmbience();
+    }
+    window.SLBestiary = { lore: LORE, openCodex: function (t) { window.openCodex(t); } };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
 
