@@ -993,27 +993,56 @@
                             <div class="w-9 h-9 rounded-xl bg-purple-600/30 text-purple-300 flex items-center justify-center text-base"><i class="fa-solid fa-mars"></i></div>
                             <div>
                                 <div class="text-xs font-black text-white">SHADOW MONARCH (MALE)</div>
-                                <div class="text-[10px] text-slate-400">34yo • 160 lbs • Full Workout Routine</div>
+                                <div class="text-[10px] text-slate-400">Full Workout Routine</div>
                             </div>
                         </button>
                         <button onclick="chooseClassAndProceed('female')" class="btn-active w-full p-3 rounded-2xl bg-system-950 border border-system-border hover:border-system-neon flex items-center space-x-3 transition cursor-pointer">
                             <div class="w-9 h-9 rounded-xl bg-pink-600/30 text-pink-300 flex items-center justify-center text-base"><i class="fa-solid fa-venus"></i></div>
                             <div>
                                 <div class="text-xs font-black text-white">SHADOW ASSASSIN (FEMALE)</div>
-                                <div class="text-[10px] text-slate-400">29yo • 115 lbs • Grip & Core Specific Target</div>
+                                <div class="text-[10px] text-slate-400">Grip & Core Specific Target</div>
                             </div>
                         </button>
                         <button onclick="chooseClassAndProceed('child')" class="btn-active w-full p-3 rounded-2xl bg-system-950 border border-system-border hover:border-system-neon flex items-center space-x-3 transition cursor-pointer">
                             <div class="w-9 h-9 rounded-xl bg-cyan-600/30 text-cyan-300 flex items-center justify-center text-base"><i class="fa-solid fa-child font-black"></i></div>
                             <div>
                                 <div class="text-xs font-black text-white">SHADOW APPRENTICE (CHILD)</div>
-                                <div class="text-[10px] text-slate-400">13yo Boy • Scaled Quests & Vitals</div>
+                                <div class="text-[10px] text-slate-400">Youth • Scaled Quests & Vitals</div>
                             </div>
                         </button>
                     </div>
                 </div>
                 <div class="mt-4">
                     <button onclick="prevInitStep(2)" class="btn-active w-full py-3 bg-system-950 hover:bg-system-900 text-slate-400 font-bold text-xs rounded-xl border border-system-border cursor-pointer transition-colors"><i class="fa-solid fa-arrow-left mr-2"></i> BACK</button>
+                </div>
+            </div>
+
+            <!-- STEP 3B: Physical Calibration (weight & age -> vitals) -->
+            <div id="init-step-body" class="flex-1 flex flex-col justify-between hidden animate-fade-in-up">
+                <div>
+                    <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-tr from-purple-700 to-system-neon flex items-center justify-center text-system-950 text-2xl font-black shadow-lg mb-4">
+                        <i class="fa-solid fa-weight-scale"></i>
+                    </div>
+                    <span class="text-[10px] text-system-neon uppercase font-bold tracking-widest">[ PHYSICAL CALIBRATION ]</span>
+                    <h2 class="text-xl font-black text-white system-title mt-1">BODY METRICS</h2>
+                    <p class="text-xs text-slate-400 mt-2">The System uses your weight and age to calibrate your daily Vitals (hydration &amp; calorie targets).</p>
+                    <div class="text-left bg-system-950 p-3 rounded-2xl border border-system-border mt-5 space-y-3">
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div class="space-y-1">
+                                <label for="init-weight-input" class="text-[10px] text-system-neon font-bold uppercase tracking-wider block">Weight (lbs)</label>
+                                <input type="number" id="init-weight-input" inputmode="decimal" min="40" max="600" step="0.1" oninput="updateInitBodyPreview()" class="w-full bg-system-900 border border-system-border/80 rounded-xl px-3 py-2.5 text-sm text-white font-bold focus:outline-none focus:border-system-neon">
+                            </div>
+                            <div class="space-y-1">
+                                <label for="init-age-input" class="text-[10px] text-system-neon font-bold uppercase tracking-wider block">Age</label>
+                                <input type="number" id="init-age-input" inputmode="numeric" min="6" max="100" step="1" oninput="updateInitBodyPreview()" class="w-full bg-system-900 border border-system-border/80 rounded-xl px-3 py-2.5 text-sm text-white font-bold focus:outline-none focus:border-system-neon">
+                            </div>
+                        </div>
+                        <p id="init-body-preview" class="text-[10px] text-slate-400 leading-snug">Enter your weight and age to calibrate daily Vitals.</p>
+                    </div>
+                </div>
+                <div class="flex gap-2 mt-6">
+                    <button onclick="prevInitStep(3)" class="btn-active py-3 px-4 bg-system-950 hover:bg-system-900 text-slate-400 font-bold text-xs rounded-xl border border-system-border cursor-pointer transition-colors"><i class="fa-solid fa-arrow-left"></i></button>
+                    <button onclick="submitInitBody()" class="btn-active flex-1 py-3 bg-system-800 hover:bg-system-700 text-white font-bold text-xs rounded-xl border border-system-border cursor-pointer transition-colors">NEXT STEP <i class="fa-solid fa-arrow-right ml-1"></i></button>
                 </div>
             </div>
 
@@ -1035,9 +1064,17 @@
                             <span class="text-slate-400 font-bold uppercase tracking-wider">Class</span>
                             <span id="summary-class" class="text-system-neon font-black"></span>
                         </div>
-                        <div class="flex justify-between pb-1">
+                        <div class="flex justify-between border-b border-system-border/50 pb-2">
                             <span class="text-slate-400 font-bold uppercase tracking-wider">Rest Days</span>
                             <span id="summary-rest" class="text-purple-400 font-black"></span>
+                        </div>
+                        <div class="flex justify-between border-b border-system-border/50 pb-2">
+                            <span class="text-slate-400 font-bold uppercase tracking-wider">Body</span>
+                            <span id="summary-body" class="text-white font-black"></span>
+                        </div>
+                        <div class="flex justify-between pb-1">
+                            <span class="text-slate-400 font-bold uppercase tracking-wider">Daily Vitals</span>
+                            <span id="summary-vitals" class="text-system-neon font-black"></span>
                         </div>
                     </div>
                 </div>
@@ -1076,6 +1113,16 @@
                     <button onclick="setProfileClass('female')" id="profile-btn-female" class="py-2 rounded-xl border border-system-border text-[11px] font-bold text-slate-300 cursor-pointer">Female</button>
                     <button onclick="setProfileClass('child')" id="profile-btn-child" class="py-2 rounded-xl border border-system-border text-[11px] font-bold text-slate-300 cursor-pointer">Child</button>
                 </div>
+            </div>
+
+            <div class="space-y-2 pt-2 border-t border-system-border/60">
+                <label class="text-[10px] text-system-neon font-bold uppercase tracking-wider block">Body Metrics (Vitals Calibration)</label>
+                <div class="grid grid-cols-[1fr_1fr_auto] gap-1.5 items-end">
+                    <div><span class="text-[9px] text-slate-400 font-bold uppercase block mb-1">Weight (lbs)</span><input type="number" id="settings-weight-input" inputmode="decimal" min="40" max="600" step="0.1" oninput="updateSettingsBodyPreview()" class="w-full bg-system-950 border border-system-border rounded-xl px-2.5 py-2 text-xs text-white font-bold focus:outline-none focus:border-system-neon"></div>
+                    <div><span class="text-[9px] text-slate-400 font-bold uppercase block mb-1">Age</span><input type="number" id="settings-age-input" inputmode="numeric" min="6" max="100" step="1" oninput="updateSettingsBodyPreview()" class="w-full bg-system-950 border border-system-border rounded-xl px-2.5 py-2 text-xs text-white font-bold focus:outline-none focus:border-system-neon"></div>
+                    <button onclick="saveBodyMetrics()" class="btn-active bg-system-850 border border-system-border py-2 px-3 rounded-xl text-[11px] font-bold text-system-neon cursor-pointer">SAVE</button>
+                </div>
+                <p id="settings-body-preview" class="text-[9px] text-slate-400"></p>
             </div>
 
             <div class="space-y-1.5 pt-2 border-t border-system-border/60">
@@ -1222,6 +1269,7 @@
                         <span class="text-xs text-slate-400">/ <span id="water-target">105</span> oz</span>
                     </div>
                 </div>
+                <p id="vitals-calibration-note" class="text-[9px] text-slate-400 uppercase tracking-wider font-bold"></p>
                 <div class="w-full h-3 bg-system-950 rounded-full overflow-hidden p-0.5 border border-system-border">
                     <div id="water-progress-bar" class="h-full bg-gradient-to-r from-sky-500 to-system-neon rounded-full transition-all duration-300" style="width: 0%"></div>
                 </div>
@@ -2411,46 +2459,26 @@
             }
 
             setTimeout(() => {
-                window.pendingRewardQueue = [
-                    {
-                        type: 'STARTER GIFT',
-                        xpResult: null,
-                        loot: [{ name: 'Blue Key', icon: 'fa-key', color: 'text-blue-key' }],
-                        newTitles: [],
-                        customMsg: 'A key to reopen cleared gates.',
-                        callback: () => {
-                            if (!window.appState.inventory) window.appState.inventory = { pot_recover: 0, scroll_reset: 0, rune_xp: 0, red_key: 0, blue_key: 0 };
-                            window.appState.inventory.blue_key = (window.appState.inventory.blue_key || 0) + 1;
-                            saveStateToStorage();
-                            updateRPGNotifications();
-                        }
-                    },
-                    {
-                        type: 'STARTER GIFT',
-                        xpResult: null,
-                        loot: [{ name: '25 Stat Points (AP)', icon: 'fa-dna', color: 'text-system-neon' }],
-                        newTitles: [],
-                        customMsg: 'Awakened power: 25 Ability Points granted to allocate across your stats.',
-                        callback: () => {
-                            if (!window.appState.stats) window.appState.stats = { unspentAP: 0, str: 1, agi: 1, int: 1, vit: 1 };
-                            window.appState.stats.unspentAP = (window.appState.stats.unspentAP || 0) + 25;
-                            saveStateToStorage();
-                            updateRPGNotifications();
-                        }
-                    }
-                ];
-
+                // All starter gifts are granted at once and shown together in a single reward window
                 if (!window.appState.inventory) window.appState.inventory = { pot_recover: 0, scroll_reset: 0, rune_xp: 0, red_key: 0, blue_key: 0 };
+                if (!window.appState.stats) window.appState.stats = { unspentAP: 0, str: 1, agi: 1, int: 1, vit: 1 };
                 window.appState.inventory.pot_recover = (window.appState.inventory.pot_recover || 0) + 1;
+                window.appState.inventory.blue_key = (window.appState.inventory.blue_key || 0) + 1;
+                window.appState.stats.unspentAP = (window.appState.stats.unspentAP || 0) + 25;
+                window.pendingRewardQueue = [];
                 saveStateToStorage();
                 updateRPGNotifications();
 
                 showRewardSummary({
                     type: 'STARTER GIFT',
                     xpResult: null,
-                    loot: [{ name: 'Recovery Potion', icon: 'fa-flask', color: 'text-rose-400' }],
+                    loot: [
+                        { name: 'Recovery Potion', icon: 'fa-flask', color: 'text-rose-400' },
+                        { name: 'Blue Key', icon: 'fa-key', color: 'text-blue-key' },
+                        { name: '25 Stat Points (AP)', icon: 'fa-dna', color: 'text-system-neon' }
+                    ],
                     newTitles: [],
-                    customMsg: 'System support item provided.'
+                    customMsg: 'The System has issued your starter supplies. Allocate your 25 AP in the Hunter Hub.'
                 });
             }, delay);
         }
@@ -2742,7 +2770,7 @@
                     if (Math.random() > evasionChance) window.appState.penaltyActive = true; else showToast("VIT Stat allowed you to evade the Penalty Zone!");
                 }
                 
-                const config = CLASS_QUEST_CONFIGS[window.appState.profileClass || 'male'].targets; 
+                const config = getVitalsBaseTargets(); 
                 const intStat = window.appState.stats?.int || 1;
                 const dynamicWater = Math.max(40, config.water - ((intStat - 1) * 2)); 
                 const dynamicCals = Math.max(1200, config.cals - ((intStat - 1) * 20));
@@ -2865,7 +2893,52 @@
             if (document.getElementById('quest-items-grid')) { renderDailyQuests(); renderGateSelection(); renderNutritionSection(); renderStatsSection(); closeSettingsModal(); if (!silent) showToast("DAILY QUESTS RESET! DUNGEON PROGRESS RETAINED."); }
         }
 
-        let tempInitRestDays = ['Wed', 'Sun'];
+        // ===== BODY METRICS -> VITALS TARGETS =====
+        // Water: ~0.5 oz per lb of body weight + 24 oz training allowance.
+        // Calories: Schofield (WHO/FAO) BMR from weight, age and sex, x1.5 activity factor for a training hunter.
+        const BODY_DEFAULTS = { male: { weight: 160, age: 34 }, female: { weight: 115, age: 29 }, child: { weight: 90, age: 13 } };
+        function calcVitalsTargets(cls, weightLbs, age) {
+            const kg = weightLbs * 0.453592; const female = cls === 'female';
+            let bmr;
+            if (age < 10)       bmr = female ? 20.315 * kg + 485.9 : 22.706 * kg + 504.3;
+            else if (age < 18)  bmr = female ? 13.384 * kg + 692.6 : 17.686 * kg + 658.2;
+            else if (age < 30)  bmr = female ? 14.818 * kg + 486.6 : 15.057 * kg + 692.2;
+            else if (age < 60)  bmr = female ? 8.126 * kg + 845.6  : 11.472 * kg + 873.1;
+            else                bmr = female ? 9.082 * kg + 658.5  : 11.711 * kg + 587.7;
+            const cals = Math.round((bmr * 1.5) / 10) * 10;
+            const water = Math.round(Math.min(160, Math.max(40, weightLbs * 0.5 + 24)));
+            return { water, cals };
+        }
+        function getVitalsBaseTargets() {
+            const cls = window.appState.profileClass || 'male';
+            const w = parseFloat(window.appState.bodyWeight), a = parseInt(window.appState.age, 10);
+            if (w > 0 && a > 0) return calcVitalsTargets(cls, w, a);
+            return CLASS_QUEST_CONFIGS[cls].targets;   // older profiles without body data keep the class defaults
+        }
+        function readBodyInputs(weightId, ageId) {
+            const w = parseFloat((document.getElementById(weightId) || {}).value);
+            const a = parseInt((document.getElementById(ageId) || {}).value, 10);
+            if (!(w >= 40 && w <= 600) || !(a >= 6 && a <= 100)) return null;
+            return { weight: Math.round(w * 10) / 10, age: a };
+        }
+        function saveBodyMetrics() {
+            const body = readBodyInputs('settings-weight-input', 'settings-age-input');
+            if (!body) { showToast("ENTER WEIGHT 40-600 LBS AND AGE 6-100"); return; }
+            window.appState.bodyWeight = body.weight; window.appState.age = body.age;
+            saveStateToStorage(); renderNutritionSection(); updateSettingsBodyPreview();
+            const t = calcVitalsTargets(window.appState.profileClass || 'male', body.weight, body.age);
+            showToast(`VITALS RECALIBRATED: ${t.water} OZ • ${t.cals} KCAL`);
+        }
+        function updateSettingsBodyPreview() {
+            const el = document.getElementById('settings-body-preview'); if (!el) return;
+            const body = readBodyInputs('settings-weight-input', 'settings-age-input');
+            if (!body) { el.innerText = 'Using class defaults until weight & age are set.'; return; }
+            const t = calcVitalsTargets(window.appState.profileClass || 'male', body.weight, body.age);
+            el.innerHTML = `Base targets: <b class="text-system-neon">${t.water} oz</b> • <b class="text-system-glow">${t.cals.toLocaleString()} kcal</b> (before INT bonus)`;
+        }
+
+        let tempInitRestDays = [];   // nothing pre-selected: the hunter picks 1-2 days themselves
+        let tempInitBody = null;
         let tempInitClass = 'male';
 
         
@@ -2970,6 +3043,7 @@
                 }
                 document.getElementById('init-step-1').classList.add('hidden');
                 document.getElementById('init-step-2').classList.remove('hidden');
+                renderInitRestDaysUI();
             } else if (step === 3) {
                 if (tempInitRestDays.length === 0) { showToast("Select at least 1 rest day."); return; }
                 document.getElementById('init-step-2').classList.add('hidden');
@@ -2979,12 +3053,44 @@
 
         window.chooseClassAndProceed = function(cls) {
             tempInitClass = cls;
-            document.getElementById('summary-alias').innerText = document.getElementById('init-username-input').value.trim() || 'SUNG JIN-WOO';
-            document.getElementById('summary-class').innerText = CLASS_QUEST_CONFIGS[cls].title.toUpperCase();
-            document.getElementById('summary-rest').innerText = tempInitRestDays.length > 0 ? tempInitRestDays.join(', ') : 'None';
-            
+            const ph = BODY_DEFAULTS[cls] || BODY_DEFAULTS.male;
+            const w = document.getElementById('init-weight-input'), a = document.getElementById('init-age-input');
+            if (w) w.placeholder = ph.weight; if (a) a.placeholder = ph.age;
             document.getElementById('init-step-3').classList.add('hidden');
+            document.getElementById('init-step-body').classList.remove('hidden');
+            updateInitBodyPreview();
+        };
+
+        window.updateInitBodyPreview = function() {
+            const el = document.getElementById('init-body-preview'); if (!el) return;
+            const body = readBodyInputs('init-weight-input', 'init-age-input');
+            if (!body) { el.innerHTML = 'Enter your weight and age to calibrate daily Vitals.'; return; }
+            const t = calcVitalsTargets(tempInitClass, body.weight, body.age);
+            el.innerHTML = `Daily Vitals: <b class="text-system-neon">${t.water} oz</b> water • <b class="text-system-glow">${t.cals.toLocaleString()} kcal</b>`;
+        };
+
+        window.submitInitBody = function() {
+            const body = readBodyInputs('init-weight-input', 'init-age-input');
+            if (!body) {
+                window.showSystemPopup({ title: "CALIBRATION REQUIRED", tag: "[ PHYSICAL DATA ]", message: "Enter a weight between 40 and 600 lbs and an age between 6 and 100.", icon: "fa-solid fa-weight-scale", type: "alert", isWarning: true });
+                return;
+            }
+            tempInitBody = body;
+            const t = calcVitalsTargets(tempInitClass, body.weight, body.age);
+            document.getElementById('summary-alias').innerText = document.getElementById('init-username-input').value.trim() || 'SUNG JIN-WOO';
+            document.getElementById('summary-class').innerText = CLASS_QUEST_CONFIGS[tempInitClass].title.toUpperCase();
+            document.getElementById('summary-rest').innerText = tempInitRestDays.length > 0 ? tempInitRestDays.join(', ') : 'None';
+            document.getElementById('summary-body').innerText = `${body.weight} lbs • ${body.age} yrs`;
+            document.getElementById('summary-vitals').innerText = `${t.water} oz • ${t.cals.toLocaleString()} kcal`;
+            document.getElementById('init-step-body').classList.add('hidden');
             document.getElementById('init-step-4').classList.remove('hidden');
+        };
+
+        const INIT_STEP_IDS = ['init-step-1', 'init-step-2', 'init-step-3', 'init-step-body', 'init-step-4'];
+        window.prevInitStep = function(step) {
+            const target = step === 'body' ? 'init-step-body' : `init-step-${step}`;
+            INIT_STEP_IDS.forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', id !== target); });
+            if (step === 2) renderInitRestDaysUI();
         };
 
         window.confirmInitialization = function() {
@@ -2993,6 +3099,7 @@
 
         window.startOverInit = function() {
             document.getElementById('init-step-4').classList.add('hidden');
+            document.getElementById('init-step-body').classList.add('hidden');
             document.getElementById('init-step-3').classList.add('hidden');
             document.getElementById('init-step-2').classList.add('hidden');
             document.getElementById('init-step-1').classList.remove('hidden');
@@ -3002,8 +3109,13 @@
         window.closeRankModal = function() { document.getElementById('rank-modal').classList.add('opacity-0', 'pointer-events-none'); };
 
         function toggleInitRestDay(day) {
-            if (tempInitRestDays.includes(day)) { if (tempInitRestDays.length > 1) tempInitRestDays = tempInitRestDays.filter(d => d !== day); } 
-            else { if (tempInitRestDays.length < 2) tempInitRestDays.push(day); else showToast("Maximum 2 rest days allowed."); }
+            if (tempInitRestDays.includes(day)) {
+                tempInitRestDays = tempInitRestDays.filter(d => d !== day);
+            } else {
+                // max 2: picking a third day swaps out the oldest pick instead of refusing
+                if (tempInitRestDays.length >= 2) tempInitRestDays.shift();
+                tempInitRestDays.push(day);
+            }
             renderInitRestDaysUI();
         }
 
@@ -3034,6 +3146,7 @@
         function selectProfileClass(cls) {
             const initInput = document.getElementById('init-username-input'); if (initInput && initInput.value.trim()) window.appState.hunterName = initInput.value.trim();
             window.appState.profileClass = cls; window.appState.restDays = [...tempInitRestDays]; window.appState.dailyQuestState.targets = generateDailyTargets(cls);
+            if (tempInitBody) { window.appState.bodyWeight = tempInitBody.weight; window.appState.age = tempInitBody.age; }
             window.appState.activeAura = (cls === 'female') ? 'pink' : 'default';
 
             // Permanently reserve unique username in local & cloud registries
@@ -3069,7 +3182,7 @@
         function setProfileClass(cls) {
             window.appState.profileClass = cls; window.appState.dailyQuestState.targets = generateDailyTargets(cls);
             if (cls === 'female' && window.appState.activeAura === 'default') window.appState.activeAura = 'pink';
-            applyTheme(); resetCurrentRoutine(); saveStateToStorage(); renderDailyQuests(); renderGateSelection(); renderNutritionSection(); renderPlayerHUD();
+            applyTheme(); resetCurrentRoutine(); saveStateToStorage(); renderDailyQuests(); renderGateSelection(); renderNutritionSection(); renderPlayerHUD(); updateSettingsBodyPreview();
             if (window.syncHunterToLeaderboard) window.syncHunterToLeaderboard(); showToast(`PROFILE UPDATED: ${CLASS_QUEST_CONFIGS[cls].title.toUpperCase()}`);
         }
         
@@ -3104,6 +3217,9 @@
         function openSettingsModal() {
             document.getElementById('settings-username-display').innerText = window.appState.hunterName || 'SUNG JIN-WOO';
             ['male', 'female', 'child'].forEach(c => { const btn = document.getElementById(`profile-btn-${c}`); if (btn) { btn.className = window.appState.profileClass === c ? "py-2 rounded-xl border border-system-neon bg-system-neon/20 font-bold text-system-glow cursor-pointer" : "py-2 rounded-xl border border-system-border text-slate-300 font-bold cursor-pointer"; } });
+            const sw = document.getElementById('settings-weight-input'), sa = document.getElementById('settings-age-input');
+            if (sw) sw.value = window.appState.bodyWeight || ''; if (sa) sa.value = window.appState.age || '';
+            updateSettingsBodyPreview();
             renderSettingsRestDaysUI(); updateNoEqUI(); updateNotificationUI(); document.getElementById('settings-modal').classList.remove('opacity-0', 'pointer-events-none');
         }
         function closeSettingsModal() { document.getElementById('settings-modal').classList.add('opacity-0', 'pointer-events-none'); }
@@ -3314,9 +3430,13 @@
         function quickAddMeal(name, cals) { window.appState.meals.unshift({ id: Date.now(), type: name, cals }); registerHunterActivity('meal'); saveStateToStorage(); renderNutritionSection(); showToast(`+${cals} kcal (${name}) Logged!`); }
 
         function renderNutritionSection() {
-            const config = CLASS_QUEST_CONFIGS[window.appState.profileClass || 'male'].targets; const intStat = window.appState.stats?.int || 1;
+            const config = getVitalsBaseTargets(); const intStat = window.appState.stats?.int || 1;
             const dynamicWater = Math.max(40, config.water - ((intStat - 1) * 2)); const dynamicCals = Math.max(1200, config.cals - ((intStat - 1) * 20));
             document.getElementById('water-target').innerText = dynamicWater; document.getElementById('cal-target').innerText = dynamicCals;
+            const calNote = document.getElementById('vitals-calibration-note');
+            if (calNote) calNote.innerHTML = (window.appState.bodyWeight && window.appState.age)
+                ? `<i class="fa-solid fa-weight-scale mr-1"></i>Calibrated for ${window.appState.bodyWeight} lbs • ${window.appState.age} yrs${intStat > 1 ? ` • INT -${(intStat - 1) * 2}%` : ''}`
+                : `<i class="fa-solid fa-circle-info mr-1"></i>Class defaults. Set weight & age in Settings to calibrate.`;
             const currentWater = window.appState.waterIntake || 0; document.getElementById('water-current').innerText = currentWater;
             const wPct = Math.min(100, Math.round((currentWater / dynamicWater) * 100)); document.getElementById('water-progress-bar').style.width = `${wPct}%`;
             const currentCals = (window.appState.meals || []).reduce((acc, m) => acc + m.cals, 0); document.getElementById('cal-current').innerText = currentCals;
@@ -3356,7 +3476,7 @@
             
             window.appState.inventory[id]--;
             if (id === 'pot_recover') {
-                const config = CLASS_QUEST_CONFIGS[window.appState.profileClass || 'male'].targets; const intStat = window.appState.stats?.int || 1;
+                const config = getVitalsBaseTargets(); const intStat = window.appState.stats?.int || 1;
                 const dynamicWater = Math.max(40, config.water - ((intStat - 1) * 2)); const dynamicCals = Math.max(1200, config.cals - ((intStat - 1) * 20));
                 window.appState.waterIntake = dynamicWater; window.appState.meals.unshift({ id: Date.now(), type: 'Status Potion', cals: dynamicCals });
                 showToast("Vitals fully restored."); renderNutritionSection();
@@ -3467,7 +3587,7 @@
             if (document.getElementById('drawer-week-pull-label')) document.getElementById('drawer-week-pull-label').innerText = pullLabel;
             if (document.getElementById('drawer-week-pull')) document.getElementById('drawer-week-pull').innerText = lifePull.toLocaleString();
 
-            const config = CLASS_QUEST_CONFIGS[window.appState.profileClass || 'male'].targets; const intStat = window.appState.stats?.int || 1;
+            const config = getVitalsBaseTargets(); const intStat = window.appState.stats?.int || 1;
             const dynamicWater = Math.max(40, config.water - ((intStat - 1) * 2)); const dynamicCals = Math.max(1200, config.cals - ((intStat - 1) * 20));
             const curWater = window.appState.waterIntake || 0; const curCals = (window.appState.meals || []).reduce((acc, m) => acc + m.cals, 0);
 
@@ -6658,6 +6778,961 @@
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
     })();
     </script>
+
+    <!-- ============================================================
+         SOLO LEVELING — HUNTER HUB window
+         Rebuilds the inside of #hunter-hub-modal: animated ID card,
+         radar status matrix, aura resonance orbs and action tiles.
+         Uses the app's own data and functions (setAura, openApModal,
+         openTitleModal, openRankModal). Needs window.SLGFX.
+         ============================================================ -->
+    <style id="sl-hub-style">
+        #hunter-hub-modal > div.slh-panel { max-width: 24rem; padding: 20px 16px 16px !important; max-height: 92vh; overflow-y: auto; scrollbar-width: thin; }
+        #hunter-hub-modal > div.slh-panel > * + * { margin-top: 12px !important; }
+        .slh-panel { font-family: 'Share Tech Mono', monospace; }
+        .slh-in { animation: slhIn .55s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--d, 0) * 110ms + 200ms); }
+        .slh-static .slh-in { animation: none; }
+        @keyframes slhIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+        /* header */
+        .slh-head { text-align: center; padding: 2px 30px 0; }
+        .slh-head small { display: block; font-size: 9px; letter-spacing: .3em; color: var(--sl-neon); font-weight: 900; }
+        .slh-head h3 { font-family: 'Cinzel', serif; font-weight: 900; font-size: 19px; letter-spacing: .16em; color: #fff; margin-top: 4px;
+            text-shadow: 0 0 14px color-mix(in srgb, var(--sl-neon) 70%, transparent); }
+
+        /* section frame */
+        .slh-sec { position: relative; border: 1px solid color-mix(in srgb, var(--sl-neon) 30%, transparent); border-radius: 6px; padding: 12px;
+            background: linear-gradient(180deg, rgba(255,255,255,.03), transparent 40%), rgba(8,12,19,.55); }
+        .slh-label { display: flex; justify-content: space-between; align-items: center; font-size: 9px; font-weight: 900; letter-spacing: .25em; color: var(--sl-neon); margin-bottom: 10px; }
+        .slh-label span:last-child { color: #64748b; letter-spacing: .15em; }
+
+        /* ---------- ID card ---------- */
+        .slh-id { display: flex; gap: 14px; align-items: center; overflow: hidden; cursor: pointer;
+            background: radial-gradient(ellipse 55% 110% at 12% 50%, color-mix(in srgb, var(--sl-neon) 22%, transparent), transparent 70%),
+                        linear-gradient(180deg, rgba(255,255,255,.035), transparent 40%), rgba(8,12,19,.65); }
+        .slh-id::after { content: ''; position: absolute; left: 0; right: 0; height: 40px; top: -50px; pointer-events: none;
+            background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--sl-neon) 30%, transparent) 90%, transparent);
+            animation: slhScan 5s linear infinite 1.2s; }
+        @keyframes slhScan { 0% { top: -50px; } 40%, 100% { top: 110%; } }
+        .slh-ghost-crest { position: absolute; right: -26px; bottom: -34px; width: 150px; height: 150px; opacity: .07; color: var(--sl-neon); pointer-events: none; }
+        .slh-ghost-crest svg { width: 100%; height: 100%; }
+        .slh-avatar { position: relative; width: 96px; height: 96px; flex: none; color: var(--sl-neon); }
+        .slh-avatar .r1, .slh-avatar .r2 { position: absolute; inset: 0; }
+        .slh-avatar .r1 { animation: slhSpin 20s linear infinite; opacity: .75; }
+        .slh-avatar .r2 { inset: 10px; animation: slhSpin 12s linear infinite reverse; opacity: .45; }
+        .slh-avatar svg { width: 100%; height: 100%; display: block; }
+        .slh-avatar .hex { position: absolute; inset: 18px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+            background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--sl-neon) 35%, #0b0f16), #070a10 75%); }
+        .slh-avatar .fig { position: absolute; inset: 22px 24px 18px; animation: slhFloat 3.2s ease-in-out infinite; filter: drop-shadow(0 0 8px var(--sl-neon)); }
+        .slh-avatar .glow { position: absolute; inset: 14px; border-radius: 50%; box-shadow: 0 0 26px color-mix(in srgb, var(--sl-neon) 60%, transparent); animation: slhBreath 2.6s ease-in-out infinite; }
+        .slh-avatar .rank { position: absolute; right: -2px; bottom: -2px; width: 34px; height: 34px; filter: drop-shadow(0 0 6px var(--rc)); color: var(--rc); }
+        .slh-who { flex: 1; min-width: 0; position: relative; z-index: 1; }
+        .slh-name { font-family: 'Cinzel', serif; font-weight: 900; font-size: 17px; letter-spacing: .08em; color: #fff; text-transform: uppercase;
+            text-shadow: 0 0 12px color-mix(in srgb, var(--sl-neon) 60%, transparent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .slh-class { font-size: 9px; letter-spacing: .18em; color: #94a3b8; text-transform: uppercase; margin-top: 2px; }
+        .slh-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+        .slh-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; font-size: 9px; font-weight: 900; letter-spacing: .14em; border: 1px solid; border-radius: 2px; }
+        .slh-chip .ic { width: 13px; height: 13px; display: inline-block; }
+        .slh-chip .ic svg { width: 100%; height: 100%; display: block; }
+        .slh-lv { display: flex; justify-content: space-between; font-size: 9px; letter-spacing: .14em; color: #94a3b8; margin: 8px 0 4px; }
+        .slh-lv b { color: #fff; font-size: 13px; }
+        .slh-xp { height: 6px; background: rgba(0,0,0,.5); border: 1px solid color-mix(in srgb, var(--sl-neon) 35%, transparent); border-radius: 1px; overflow: hidden; }
+        .slh-xp i { display: block; height: 100%; width: 0; transition: width 1.1s cubic-bezier(.2,.8,.2,1) .5s;
+            background: repeating-linear-gradient(90deg, transparent 0 7px, rgba(0,0,0,.35) 7px 9px), linear-gradient(90deg, var(--sl-accent), var(--sl-neon)); box-shadow: 0 0 8px var(--sl-neon); }
+        .slh-path-link { font-size: 8px; letter-spacing: .25em; color: var(--sl-neon); margin-top: 6px; opacity: .8; }
+        .slh-id:hover .slh-path-link { opacity: 1; text-shadow: 0 0 8px var(--sl-neon); }
+
+        /* ---------- status matrix ---------- */
+        .slh-matrix { display: flex; gap: 10px; align-items: center; }
+        .slh-radar { width: 132px; height: 132px; flex: none; }
+        .slh-radar svg { width: 100%; height: 100%; overflow: visible; }
+        .slh-radar .poly { transform-origin: 60px 60px; transform: scale(0); transition: transform 1s cubic-bezier(.2,1.4,.4,1) .55s; }
+        .slh-radar.go .poly { transform: scale(1); }
+        .slh-radar .sweep { transform-origin: 60px 60px; animation: slhSpin 4s linear infinite; }
+        .slh-stats { flex: 1; display: grid; gap: 6px; }
+        .slh-stat { display: grid; grid-template-columns: 34px 1fr 24px; align-items: center; gap: 6px; }
+        .slh-stat b { font-size: 10px; letter-spacing: .14em; color: var(--c); }
+        .slh-stat .bar { height: 5px; background: rgba(0,0,0,.5); border-radius: 1px; overflow: hidden; }
+        .slh-stat .bar i { display: block; height: 100%; width: 0; background: var(--c); box-shadow: 0 0 6px var(--c); transition: width .9s cubic-bezier(.2,.8,.2,1); transition-delay: calc(var(--k) * 90ms + 700ms); }
+        .slh-stat em { font-style: normal; font-size: 13px; color: #fff; text-align: right; font-weight: 900; }
+        .slh-stat small { grid-column: 2 / 4; font-size: 8px; color: #64748b; letter-spacing: .06em; margin-top: -3px; }
+
+        /* ---------- aura orbs ---------- */
+        .slh-auras { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+        .slh-aura { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 2px 6px; border-radius: 4px; cursor: pointer;
+            border: 1px solid rgba(148,163,184,.15); background: rgba(0,0,0,.25); transition: border-color .2s, background .2s; font-family: inherit; }
+        .slh-aura:hover:not(.locked) { border-color: color-mix(in srgb, var(--a) 60%, transparent); background: color-mix(in srgb, var(--a) 10%, transparent); }
+        .slh-orb { position: relative; width: 30px; height: 30px; border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #fff 0, color-mix(in srgb, var(--a) 70%, #fff) 14%, var(--a) 42%, color-mix(in srgb, var(--a) 40%, #000) 100%);
+            box-shadow: 0 0 12px color-mix(in srgb, var(--a) 70%, transparent), inset 0 -4px 8px rgba(0,0,0,.35); animation: slhOrb 3s ease-in-out infinite; animation-delay: calc(var(--k) * -.6s); }
+        .slh-orb::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 1px dashed color-mix(in srgb, var(--a) 60%, transparent); opacity: 0; }
+        .slh-aura.on { border-color: var(--a); background: color-mix(in srgb, var(--a) 14%, transparent); box-shadow: inset 0 0 12px color-mix(in srgb, var(--a) 30%, transparent); }
+        .slh-aura.on .slh-orb::after { opacity: 1; animation: slhSpin 6s linear infinite; }
+        .slh-aura span { font-size: 8px; font-weight: 900; letter-spacing: .12em; color: #e2e8f0; text-transform: uppercase; }
+        .slh-aura.on span { color: var(--a); }
+        .slh-aura .req { font-size: 7px; color: #64748b; letter-spacing: .04em; text-align: center; line-height: 1.2; }
+        .slh-aura .mini { width: 80%; height: 3px; background: rgba(0,0,0,.5); border-radius: 1px; overflow: hidden; }
+        .slh-aura .mini i { display: block; height: 100%; background: var(--a); opacity: .7; }
+        .slh-aura.locked { cursor: not-allowed; }
+        .slh-aura.locked .slh-orb { filter: grayscale(.9) brightness(.4); animation: none; box-shadow: none; }
+        .slh-aura.locked .slh-orb::before { content: '🔒'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; filter: grayscale(1) brightness(2); }
+        @keyframes slhOrb { 0%, 100% { transform: translateY(0); filter: brightness(1); } 50% { transform: translateY(-2px); filter: brightness(1.25); } }
+
+        /* ---------- action tiles ---------- */
+        .slh-tiles { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+        .slh-tile { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px 10px; cursor: pointer;
+            border: 1px solid color-mix(in srgb, var(--t) 40%, transparent); border-radius: 4px; font-family: inherit;
+            background: radial-gradient(ellipse 80% 60% at 50% 0%, color-mix(in srgb, var(--t) 18%, transparent), transparent 70%), rgba(8,12,19,.6); transition: transform .15s, box-shadow .2s; }
+        .slh-tile:hover { box-shadow: 0 0 14px color-mix(in srgb, var(--t) 40%, transparent), inset 0 0 12px color-mix(in srgb, var(--t) 18%, transparent); }
+        .slh-tile:active { transform: scale(.96); }
+        .slh-tile .ic { width: 34px; height: 34px; color: var(--t); filter: drop-shadow(0 0 6px var(--t)); transition: transform .3s; }
+        .slh-tile:hover .ic { transform: translateY(-2px) scale(1.06); }
+        .slh-tile .ic svg { width: 100%; height: 100%; display: block; }
+        .slh-tile b { font-size: 9px; font-weight: 900; letter-spacing: .16em; color: #fff; text-transform: uppercase; }
+        .slh-tile small { font-size: 8px; color: #94a3b8; letter-spacing: .08em; }
+        .slh-tile::before { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; transform: skewX(-20deg);
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,.12), transparent); animation: slhShine 4.5s ease-in-out infinite; animation-delay: calc(var(--k) * .7s); }
+        @keyframes slhShine { 0%, 60% { left: -60%; } 100% { left: 130%; } }
+        .slh-badge { position: absolute; top: 5px; right: 5px; min-width: 18px; padding: 1px 5px; font-size: 9px; font-weight: 900; color: #0b0f16; background: var(--t);
+            clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }
+        .slh-badge.hot { animation: slhBadge 1.2s ease-in-out infinite; }
+        @keyframes slhBadge { 50% { filter: brightness(1.5); transform: scale(1.12); } }
+
+        /* drifting motes */
+        .slh-motes { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+        .slh-motes span { position: absolute; bottom: -6px; width: 3px; height: 3px; border-radius: 50%; background: var(--sl-neon); box-shadow: 0 0 6px var(--sl-neon); opacity: 0;
+            animation: slhMote var(--du) linear var(--dl) infinite; }
+        @keyframes slhMote { 0% { transform: translate(0,0); opacity: 0; } 15% { opacity: .8; } 100% { transform: translate(var(--dx), -560px); opacity: 0; } }
+
+        @keyframes slhSpin { to { transform: rotate(360deg); } }
+        @keyframes slhFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+        @keyframes slhBreath { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+
+        @media (prefers-reduced-motion: reduce) {
+            .slh-panel *, .slh-panel *::before, .slh-panel *::after { animation: none !important; transition: none !important; }
+            .slh-radar .poly { transform: none; }
+        }
+    </style>
+
+    <script id="sl-hub-script">
+    (function () {
+        'use strict';
+        var G = window.SLGFX || {};
+        var $ = function (s, r) { return (r || document).querySelector(s); };
+        var RANK_COL = { E: '#38bdf8', D: '#22d3ee', C: '#34d399', B: '#c084fc', S: '#fbbf24' };
+        var STATS = [
+            { id: 'str', label: 'STR', c: '#fb7185', desc: '+5% XP multiplier per pt' },
+            { id: 'agi', label: 'AGI', c: '#34d399', desc: '-2s rest timer per pt' },
+            { id: 'int', label: 'INT', c: '#38bdf8', desc: '-2% vitals target per pt' },
+            { id: 'vit', label: 'VIT', c: '#fbbf24', desc: '+5% penalty evade per pt' }
+        ];
+        function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+        function rankOf(lv) { return lv >= 35 ? 'S' : lv >= 20 ? 'B' : lv >= 10 ? 'C' : lv >= 5 ? 'D' : 'E'; }
+        function ring(count, size, r) {
+            return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="50" cy="50" r="' + (r + 6) + '" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 4"/>' +
+                '<g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">' + (G.runeRing ? G.runeRing(50, 50, r, count, size) : '') + '</g></svg>';
+        }
+
+        function radar(vals, max) {
+            // 4 axes: STR top, AGI right, INT bottom, VIT left
+            var cx = 60, cy = 60, R = 46, ang = [-90, 0, 90, 180];
+            var pt = function (i, f) { var a = ang[i] * Math.PI / 180; return [cx + Math.cos(a) * R * f, cy + Math.sin(a) * R * f]; };
+            var grid = '';
+            [0.25, 0.5, 0.75, 1].forEach(function (f) { grid += '<polygon points="' + [0, 1, 2, 3].map(function (i) { return pt(i, f).join(','); }).join(' ') + '" fill="none" stroke="rgba(148,163,184,' + (f === 1 ? .35 : .15) + ')" stroke-width="1"/>'; });
+            var axes = [0, 1, 2, 3].map(function (i) { var p = pt(i, 1); return '<line x1="60" y1="60" x2="' + p[0] + '" y2="' + p[1] + '" stroke="rgba(148,163,184,.18)"/>'; }).join('');
+            var poly = vals.map(function (v, i) { return pt(i, Math.max(.08, Math.min(1, v / max))).join(','); }).join(' ');
+            var dots = vals.map(function (v, i) { var p = pt(i, Math.max(.08, Math.min(1, v / max))); return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3" fill="' + STATS[i].c + '" style="filter:drop-shadow(0 0 4px ' + STATS[i].c + ')"/>'; }).join('');
+            var labels = STATS.map(function (s, i) { var p = pt(i, 1.24); return '<text x="' + p[0] + '" y="' + (p[1] + 3) + '" text-anchor="middle" font-size="8" font-weight="900" fill="' + s.c + '" font-family="Share Tech Mono, monospace" letter-spacing="1">' + s.label + '</text>'; }).join('');
+            return '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="slhRg" x1="0" y1="0" x2="1" y2="1">' +
+                '<stop offset="0" stop-color="#fb7185"/><stop offset=".35" stop-color="#34d399"/><stop offset=".7" stop-color="#38bdf8"/><stop offset="1" stop-color="#fbbf24"/></linearGradient>' +
+                '<linearGradient id="slhSw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="currentColor" stop-opacity="0"/><stop offset="1" stop-color="currentColor" stop-opacity=".35"/></linearGradient></defs>' +
+                grid + axes + '<path class="sweep" d="M60 60 L106 60 A46 46 0 0 0 92.5 27.5 Z" fill="url(#slhSw)" style="color:var(--sl-neon)"/>' +
+                '<g class="poly"><polygon points="' + poly + '" fill="url(#slhRg)" fill-opacity=".28" stroke="url(#slhRg)" stroke-width="2" stroke-linejoin="round"/>' + dots + '</g>' + labels + '</svg>';
+        }
+
+        function render(isRefresh) {
+            var modal = $('#hunter-hub-modal'); if (!modal) return;
+            var panel = modal.firstElementChild; if (!panel) return;
+            var st = window.appState || {}, stats = st.stats || {}, lv = st.playerLevel || 1, xp = st.playerXP || 0, need = lv * 200;
+            var R = rankOf(lv), rc = RANK_COL[R];
+            var titleObj = null; try { titleObj = TITLES_DB.find(function (t) { return t.id === st.equippedTitle; }); } catch (e) {}
+            var cls = ''; try { cls = CLASS_QUEST_CONFIGS[st.profileClass || 'male'].title; } catch (e) {}
+            var sh = null; try { sh = SHADOWS_DB.find(function (s) { return s.id === st.equippedShadow; }); } catch (e) {}
+            var vals = STATS.map(function (s) { return stats[s.id] || 0; });
+            var max = Math.max.apply(null, vals.concat([15]));
+
+            var auraList = [
+                { id: 'default', name: 'Default', hex: '#38bdf8', unlocked: true },
+                { id: 'pink', name: 'Pink', hex: '#f472b6', unlocked: true },
+                { id: 'red', name: 'Red', hex: '#f43f5e', unlocked: (st.unlockedTitles || []).indexOf('wolf_slayer') >= 0,
+                  req: 'Wolf Slayer', cur: (st.lifetimeStats || {}).gatesCleared || 0, need: 5 },
+                { id: 'purple', name: 'Purple', hex: '#c084fc', unlocked: lv >= 30, req: 'Reach Lv. 30', cur: lv, need: 30 },
+                { id: 'gold', name: 'Gold', hex: '#fbbf24', unlocked: (st.completedQuestsCount || 0) >= 50, req: '50 quests', cur: st.completedQuestsCount || 0, need: 50 }
+            ];
+            var active = st.activeAura || 'default';
+            var auras = auraList.map(function (a, k) {
+                var on = active === a.id;
+                var extra = a.unlocked ? '' : '<span class="req">' + a.req + '</span><span class="mini"><i style="width:' + Math.min(100, Math.round(a.cur / a.need * 100)) + '%"></i></span>';
+                return '<button class="slh-aura' + (on ? ' on' : '') + (a.unlocked ? '' : ' locked') + '" style="--a:' + a.hex + ';--k:' + k + '"' +
+                    (a.unlocked ? ' onclick="setAura(\'' + a.id + '\')"' : ' onclick="showToast(\'AURA LOCKED: ' + a.req.toUpperCase() + '\')"') + '>' +
+                    '<span class="slh-orb"></span><span>' + (on ? 'Active' : a.name) + '</span>' + extra + '</button>';
+            }).join('');
+
+            var ap = stats.unspentAP || 0;
+            var motes = ''; for (var m = 0; m < 12; m++) motes += '<span style="left:' + (Math.random() * 96) + '%;--du:' + (6 + Math.random() * 6).toFixed(1) + 's;--dl:-' + (Math.random() * 10).toFixed(1) + 's;--dx:' + ((Math.random() - .5) * 50).toFixed(0) + 'px"></span>';
+
+            panel.classList.add('slh-panel');
+            panel.classList.toggle('slh-static', !!isRefresh);
+            panel.innerHTML =
+                // keep the app's own element ids so its code keeps working
+                '<div hidden><div id="hub-dynamic-content"></div><div id="hub-aura-container"></div><span id="hub-ap-count"></span></div>' +
+                '<div class="slh-motes">' + motes + '</div>' +
+                '<button onclick="closeHunterHubModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1 cursor-pointer" aria-label="Close"><i class="fa-solid fa-xmark text-lg"></i></button>' +
+                '<div class="slh-head slh-in" style="--d:0"><small>[ SYSTEM · HUNTER PROFILE ]</small><h3>HUNTER HUB</h3></div>' +
+
+                '<div class="slh-sec slh-id slh-in" style="--d:1;--rc:' + rc + '" onclick="closeHunterHubModal(); openRankModal();" title="Open Hunter’s Pathway">' +
+                    '<div class="slh-ghost-crest">' + (G.crest ? G.crest(R, 'currentColor') : '') + '</div>' +
+                    '<div class="slh-avatar"><span class="glow"></span><span class="r1">' + ring(16, .5, 42) + '</span><span class="r2">' + ring(10, .42, 32) + '</span>' +
+                        '<span class="hex"></span><span class="fig">' + (G.hunter ? G.hunter('currentColor') : '') + '</span>' +
+                        '<span class="rank">' + (G.crest ? G.crest(R, 'currentColor') : '') + '</span></div>' +
+                    '<div class="slh-who"><div class="slh-name">' + esc(st.hunterName || 'Sung Jin-Woo') + '</div>' +
+                        '<div class="slh-class">' + esc(cls) + '</div>' +
+                        '<div class="slh-chips">' +
+                            '<span class="slh-chip" style="color:' + rc + ';border-color:' + rc + '">' + R + '-RANK</span>' +
+                            '<span class="slh-chip" style="color:#fbbf24;border-color:rgba(251,191,36,.5)"><span class="ic">' + (G.item && G.item.crown ? G.item.crown('currentColor') : '') + '</span>' + esc((titleObj ? titleObj.name : 'Novice Hunter').toUpperCase()) + '</span>' +
+                            (sh ? '<span class="slh-chip" style="color:#c084fc;border-color:rgba(192,132,252,.5)"><span class="ic">' + (G.shadow && G.shadow[sh.id] ? G.shadow[sh.id]('currentColor') : '') + '</span>' + esc(sh.name.toUpperCase()) + '</span>' : '') +
+                        '</div>' +
+                        '<div class="slh-lv"><span>LEVEL <b class="slh-count" data-to="' + lv + '">1</b></span><span>' + xp.toLocaleString() + ' / ' + need.toLocaleString() + ' XP</span></div>' +
+                        '<div class="slh-xp"><i data-w="' + Math.min(100, xp / need * 100).toFixed(1) + '%"></i></div>' +
+                        '<div class="slh-path-link">VIEW HUNTER’S PATHWAY ›</div>' +
+                    '</div></div>' +
+
+                '<div class="slh-sec slh-in" style="--d:2"><div class="slh-label"><span>STATUS MATRIX</span><span>' + ap + ' AP UNSPENT</span></div>' +
+                    '<div class="slh-matrix"><div class="slh-radar">' + radar(vals, max) + '</div><div class="slh-stats">' +
+                    STATS.map(function (s, k) {
+                        var v = stats[s.id] || 0;
+                        return '<div class="slh-stat" style="--c:' + s.c + ';--k:' + k + '"><b>' + s.label + '</b><span class="bar"><i data-w="' + Math.min(100, Math.round(v / max * 100)) + '%"></i></span><em class="slh-count" data-to="' + v + '">0</em><small>' + s.desc + '</small></div>';
+                    }).join('') + '</div></div></div>' +
+
+                '<div class="slh-sec slh-in" style="--d:3"><div class="slh-label"><span>AURA RESONANCE</span><span>TAP TO ATTUNE</span></div><div class="slh-auras">' + auras + '</div></div>' +
+
+                '<div class="slh-tiles slh-in" style="--d:4">' +
+                    '<button class="slh-tile" style="--t:#22d3ee;--k:0" onclick="closeHunterHubModal(); openApModal();">' + (ap > 0 ? '<span class="slh-badge hot">' + ap + '</span>' : '') +
+                        '<span class="ic">' + (G.item && G.item.ap ? G.item.ap('currentColor') : '') + '</span><b>Allocate AP</b><small>' + (ap > 0 ? ap + ' points ready' : 'No points') + '</small></button>' +
+                    '<button class="slh-tile" style="--t:#fbbf24;--k:1" onclick="closeHunterHubModal(); openTitleModal();"><span class="ic">' + (G.item && G.item.crown ? G.item.crown('currentColor') : '') + '</span><b>Titles</b><small>' +
+                        (st.unlockedTitles || []).length + ' / ' + (typeof TITLES_DB !== 'undefined' ? TITLES_DB.length : '?') + ' unlocked</small></button>' +
+                    '<button class="slh-tile" style="--t:' + rc + ';--k:2" onclick="closeHunterHubModal(); openRankModal();"><span class="ic">' + (G.crest ? G.crest(R, 'currentColor') : '') + '</span><b>Pathway</b><small>Rank ascent</small></button>' +
+                '</div>';
+
+            // animate: bars, radar, numbers
+            var go = function () {
+                panel.querySelectorAll('[data-w]').forEach(function (el) { el.style.width = el.getAttribute('data-w'); });
+                var rd = $('.slh-radar', panel); if (rd) rd.classList.add('go');
+            };
+            if (isRefresh) { panel.querySelectorAll('[data-w]').forEach(function (el) { el.style.transition = 'none'; }); go(); panel.querySelectorAll('.slh-count').forEach(function (el) { el.textContent = el.getAttribute('data-to'); }); var rd = $('.slh-radar .poly', panel); if (rd) rd.style.transition = 'none'; }
+            else {
+                requestAnimationFrame(function () { requestAnimationFrame(go); });
+                panel.querySelectorAll('.slh-count').forEach(function (el, i) { countUp(el, 500 + i * 90); });
+            }
+        }
+        function countUp(el, delay) {
+            var to = +el.getAttribute('data-to') || 0, from = +el.textContent || 0, t0 = null, dur = 800;
+            setTimeout(function () { requestAnimationFrame(function step(t) { if (!t0) t0 = t; var k = Math.min(1, (t - t0) / dur);
+                el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); }); }, delay);
+        }
+
+        function install() {
+            var orig = window.openHunterHubModal;
+            if (typeof orig !== 'function' || orig.__slh) return;
+            var w = function () {
+                var modal = $('#hunter-hub-modal');
+                var wasOpen = modal && !modal.classList.contains('opacity-0');   // e.g. re-opened by setAura
+                var r = orig.apply(this, arguments);
+                try { render(wasOpen); } catch (e) { console.warn('[SL Hub]', e); }
+                var panel = modal && modal.firstElementChild;
+                if (panel && !wasOpen) { panel.classList.remove('sl-win-open'); void panel.offsetWidth; panel.classList.add('sl-win-open'); }
+                return r;
+            };
+            w.__slh = true;
+            window.openHunterHubModal = w;
+        }
+        install();
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install);
+    })();
+    </script>
+
+    <!-- ============================================================
+         SOLO LEVELING — VIRTUAL GLASS PANELS
+         Loaded last: makes windows, cards and bars translucent with a
+         frosted blur, a glass reflection and a lit top edge, so the
+         ambient background (particles, hex grid, gate scenery) shows
+         through. Tune the whole effect with the variables below.
+         ============================================================ -->
+    <style id="sl-glass-style">
+        :root {
+            --gl-win: rgba(22, 30, 45, .56);        /* popup windows */
+            --gl-win2: rgba(12, 17, 27, .66);
+            --gl-card: rgba(30, 39, 55, .46);       /* page cards */
+            --gl-inner: rgba(12, 17, 26, .42);      /* boxes inside cards */
+            --gl-raised: rgba(45, 56, 76, .45);     /* buttons / raised chips */
+            --gl-blur: 14px;
+            --gl-sheen: linear-gradient(118deg, rgba(255,255,255,.09) 0%, rgba(255,255,255,.035) 26%, transparent 26.5%, transparent 62%, rgba(255,255,255,.025) 62.5%, transparent 80%);
+            --gl-edge: inset 0 1px 0 rgba(255,255,255,.14), inset 0 0 0 1px rgba(255,255,255,.03);
+        }
+
+        /* ---------- popup backdrops: lighter, so the app shows blurred behind ---------- */
+        div[id$="-modal"][class*="backdrop-blur"] {
+            background:
+                radial-gradient(ellipse 80% 60% at 50% 45%, color-mix(in srgb, var(--sl-neon) 9%, transparent), transparent 70%),
+                rgba(6, 9, 15, .5) !important;
+            -webkit-backdrop-filter: blur(10px) saturate(1.2);
+            backdrop-filter: blur(10px) saturate(1.2);
+        }
+
+        /* ---------- popup windows = glass ---------- */
+        div[id$="-modal"] > div[class*="rounded-3xl"],
+        #system-dialog-card {
+            background:
+                linear-gradient(90deg, transparent 4%, var(--sl-neon) 50%, transparent 96%) top / 100% 2px no-repeat,
+                linear-gradient(90deg, transparent 20%, color-mix(in srgb, var(--sl-neon) 50%, transparent) 50%, transparent 80%) bottom / 100% 1px no-repeat,
+                var(--gl-sheen),
+                repeating-linear-gradient(0deg, rgba(255,255,255,.018) 0 1px, transparent 1px 3px),
+                radial-gradient(120% 55% at 50% 0%, color-mix(in srgb, var(--sl-neon) 16%, transparent), transparent 65%),
+                linear-gradient(180deg, var(--gl-win), var(--gl-win2)) !important;
+            -webkit-backdrop-filter: blur(var(--gl-blur)) saturate(1.4);
+            backdrop-filter: blur(var(--gl-blur)) saturate(1.4);
+            box-shadow:
+                var(--gl-edge),
+                0 0 0 1px rgba(0,0,0,.35),
+                0 18px 40px rgba(0,0,0,.45),
+                0 0 32px color-mix(in srgb, var(--sl-neon) 30%, transparent),
+                inset 0 0 28px color-mix(in srgb, var(--sl-neon) 8%, transparent) !important;
+        }
+        div[id$="-modal"] div[class*="absolute -top-6"] {
+            background: linear-gradient(135deg, rgba(30,40,58,.7), rgba(8,12,19,.8)) !important;
+            -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+        }
+
+        /* boxes and buttons inside windows */
+        div[id$="-modal"] > div [class~="bg-system-950"],
+        div[id$="-modal"] > div [class~="bg-system-900"] { background-color: var(--gl-inner) !important; }
+        div[id$="-modal"] > div [class~="bg-system-850"],
+        div[id$="-modal"] > div [class~="bg-system-800"] { background-color: var(--gl-raised) !important; }
+
+        /* ---------- page cards = glass ---------- */
+        main [class~="bg-system-900"],
+        main [class~="bg-system-900/80"] {
+            background-color: var(--gl-card) !important;
+            -webkit-backdrop-filter: blur(var(--gl-blur)) saturate(1.35);
+            backdrop-filter: blur(var(--gl-blur)) saturate(1.35);
+        }
+        main div[class*="rounded-2xl"][class*="bg-system-9"],
+        main div[class*="rounded-3xl"][class*="bg-system-9"] {
+            background-image:
+                linear-gradient(90deg, transparent, color-mix(in srgb, var(--sl-neon) 45%, transparent), transparent),
+                var(--gl-sheen),
+                linear-gradient(180deg, rgba(255,255,255,.03), transparent 45%) !important;
+            background-size: 100% 1px, 100% 100%, 100% 100% !important;
+            background-repeat: no-repeat !important;
+            box-shadow: var(--gl-edge), 0 10px 26px rgba(0,0,0,.28);
+        }
+        /* inner boxes, set rows, inputs and buttons on pages */
+        main [class~="bg-system-950"], main [class~="bg-system-950/80"] { background-color: var(--gl-inner) !important; }
+        main [class~="bg-system-850"], main [class~="bg-system-800"] { background-color: var(--gl-raised) !important; }
+        main input, main select { background-color: rgba(8, 12, 19, .5) !important; }
+
+        /* ---------- header & nav bars = glass ---------- */
+        header.sticky {
+            background: var(--gl-sheen), linear-gradient(180deg, rgba(16,22,33,.62), rgba(26,33,45,.42)) !important;
+            -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+        }
+        nav.fixed {
+            background: linear-gradient(0deg, rgba(12,17,26,.7), rgba(26,33,45,.45)) !important;
+            -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+        }
+
+        /* ---------- inside gates ---------- */
+        body[data-sl-gate] #routine-info-card {
+            background:
+                linear-gradient(90deg, transparent 4%, var(--sl-gate) 50%, transparent 96%) top / 100% 2px no-repeat,
+                var(--gl-sheen),
+                radial-gradient(ellipse 60% 90% at 100% 50%, color-mix(in srgb, var(--sl-gate) 22%, transparent), transparent 70%),
+                linear-gradient(180deg, var(--gl-win), var(--gl-win2)) !important;
+            -webkit-backdrop-filter: blur(var(--gl-blur)) saturate(1.4); backdrop-filter: blur(var(--gl-blur)) saturate(1.4);
+        }
+        body[data-sl-gate] #exercise-list-container > div {
+            background:
+                var(--gl-sheen),
+                linear-gradient(90deg, color-mix(in srgb, var(--sl-gate) 12%, transparent), transparent 45%),
+                linear-gradient(180deg, rgba(29,38,54,.5), rgba(18,24,36,.6)) !important;
+            -webkit-backdrop-filter: blur(var(--gl-blur)) saturate(1.4); backdrop-filter: blur(var(--gl-blur)) saturate(1.4);
+            box-shadow: var(--gl-edge);
+        }
+
+        /* ---------- sections inside the Hub & Pathway ---------- */
+        .slh-sec, .slp-card, .slp-status, .slh-tile, .slh-aura { box-shadow: var(--gl-edge); }
+        .slh-sec, .slp-status { background-image: var(--gl-sheen), linear-gradient(180deg, rgba(255,255,255,.03), transparent 40%) !important; background-color: rgba(8,12,19,.38) !important; }
+        .slh-id { background:
+            var(--gl-sheen),
+            radial-gradient(ellipse 55% 110% at 12% 50%, color-mix(in srgb, var(--sl-neon) 22%, transparent), transparent 70%),
+            rgba(8,12,19,.4) !important; }
+
+        /* the ambient background is what the glass shows: give it a little more presence */
+        #sl-bg .sl-hex { opacity: .09 !important; }
+
+        /* devices without backdrop-filter: fall back to more solid panels so text stays readable */
+        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+            :root { --gl-win: rgba(22,30,45,.92); --gl-win2: rgba(12,17,27,.95); --gl-card: rgba(30,39,55,.9); }
+        }
+    </style>
+
+<!-- ===== SL DRAWER: glass side pane, rubber-band scroll, floating settings ===== -->
+<style id="sl-drawer-css">
+    #profile-drawer-backdrop {
+        background: rgba(4, 7, 13, .45) !important;
+        -webkit-backdrop-filter: blur(3px) saturate(1.2); backdrop-filter: blur(3px) saturate(1.2);
+    }
+    #profile-drawer {
+        padding: 0 !important;
+        width: min(19.5rem, 86vw) !important;
+        overflow: hidden;
+        border-right: 1px solid color-mix(in srgb, var(--sl-neon, #22d3ee) 45%, transparent) !important;
+        border-radius: 0 !important;
+        background:
+            var(--gl-sheen, none),
+            radial-gradient(120% 40% at 0% 0%, color-mix(in srgb, var(--sl-neon, #22d3ee) 14%, transparent), transparent 70%),
+            radial-gradient(120% 35% at 100% 100%, color-mix(in srgb, var(--sl-accent, #8b5cf6) 14%, transparent), transparent 70%),
+            linear-gradient(180deg, var(--gl-win, rgba(22,30,45,.56)), var(--gl-win2, rgba(12,17,27,.66))) !important;
+        -webkit-backdrop-filter: blur(var(--gl-blur, 14px)) saturate(1.45);
+        backdrop-filter: blur(var(--gl-blur, 14px)) saturate(1.45);
+        box-shadow: var(--gl-edge, none), 14px 0 40px rgba(0,0,0,.45),
+                    1px 0 18px color-mix(in srgb, var(--sl-neon, #22d3ee) 25%, transparent) !important;
+        transition: transform .38s cubic-bezier(.22,1.1,.36,1) !important;
+    }
+    /* neon spine on the right edge */
+    #profile-drawer::after {
+        content: ""; position: absolute; top: 0; bottom: 0; right: -1px; width: 2px; pointer-events: none; z-index: 5;
+        background: linear-gradient(180deg, transparent, var(--sl-neon, #22d3ee) 20%, var(--sl-accent, #8b5cf6) 80%, transparent);
+        opacity: .75; filter: drop-shadow(0 0 6px var(--sl-neon, #22d3ee));
+        animation: sld-spine 4s ease-in-out infinite;
+    }
+    @keyframes sld-spine { 50% { opacity: .35; } }
+
+    /* scroll viewport */
+    #profile-drawer .sld-scroll {
+        position: absolute; inset: 0;
+        overflow-y: auto; overflow-x: hidden;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--sl-neon,#22d3ee) 40%, transparent) transparent;
+        touch-action: pan-y;
+    }
+    #profile-drawer .sld-scroll::-webkit-scrollbar { width: 3px; }
+    #profile-drawer .sld-scroll::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--sl-neon,#22d3ee) 45%, transparent); }
+    #profile-drawer .sld-inner {
+        padding: 20px 20px 104px;
+        padding-top: calc(20px + env(safe-area-inset-top, 0px));
+        will-change: transform;
+    }
+    #profile-drawer .sld-inner.sld-spring { transition: transform .55s cubic-bezier(.25, 1.6, .45, 1); }
+
+    /* edge glow that appears while stretching */
+    #profile-drawer .sld-edge {
+        position: absolute; left: 0; right: 0; height: 70px; pointer-events: none; z-index: 3; opacity: 0;
+        transition: opacity .3s;
+    }
+    #profile-drawer .sld-edge.top { top: 0; background: radial-gradient(60% 100% at 50% 0%, color-mix(in srgb, var(--sl-neon,#22d3ee) 35%, transparent), transparent 70%); }
+    #profile-drawer .sld-edge.bot { bottom: 0; background: radial-gradient(60% 100% at 50% 100%, color-mix(in srgb, var(--sl-neon,#22d3ee) 35%, transparent), transparent 70%); }
+
+    /* fade under the floating button so content slides beneath it */
+    #profile-drawer .sld-fade {
+        position: absolute; left: 0; right: 0; bottom: 0; height: 110px; pointer-events: none; z-index: 4;
+        background: linear-gradient(180deg, transparent, rgba(8,12,20,.72) 55%, rgba(8,12,20,.9));
+    }
+    /* floating settings button */
+    #profile-drawer .sld-settings {
+        position: absolute !important; left: 16px; right: 16px; width: auto !important; z-index: 6;
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        background:
+            var(--gl-sheen, none),
+            linear-gradient(180deg, rgba(45,56,76,.62), rgba(20,27,40,.72)) !important;
+        -webkit-backdrop-filter: blur(12px) saturate(1.5); backdrop-filter: blur(12px) saturate(1.5);
+        border: 1px solid color-mix(in srgb, var(--sl-neon,#22d3ee) 55%, transparent) !important;
+        box-shadow: var(--gl-edge, none), 0 8px 24px rgba(0,0,0,.5),
+                    0 0 16px color-mix(in srgb, var(--sl-neon,#22d3ee) 22%, transparent) !important;
+        letter-spacing: .14em;
+    }
+    #profile-drawer .sld-settings .fa-gear { transition: transform .6s ease; }
+    #profile-drawer .sld-settings:hover .fa-gear, #profile-drawer .sld-settings:active .fa-gear { transform: rotate(120deg); }
+
+    /* glass inside the drawer */
+    #profile-drawer [class~="bg-system-950"] {
+        background:
+            var(--gl-sheen, none),
+            linear-gradient(180deg, rgba(14,20,31,.5), rgba(10,14,22,.38)) !important;
+        box-shadow: var(--gl-edge, none);
+        border-radius: 4px !important;
+    }
+    #profile-drawer [class~="bg-system-900"] { background-color: rgba(8,12,20,.55) !important; }
+    #profile-drawer .rounded-2xl, #profile-drawer .rounded-xl { border-radius: 4px !important; }
+
+    /* section stagger on open */
+    #profile-drawer .sld-inner > * { opacity: 1; }
+    #profile-drawer.sld-open .sld-inner > * { animation: sld-in .5s cubic-bezier(.2,.9,.3,1) both; }
+    #profile-drawer.sld-open .sld-inner > *:nth-child(2) { animation-delay: .06s; }
+    #profile-drawer.sld-open .sld-inner > *:nth-child(3) { animation-delay: .12s; }
+    #profile-drawer.sld-open .sld-inner > *:nth-child(4) { animation-delay: .18s; }
+    #profile-drawer.sld-open .sld-inner > *:nth-child(n+5) { animation-delay: .24s; }
+    #profile-drawer.sld-open .sld-settings { animation: sld-btn .55s .2s cubic-bezier(.2,.9,.3,1) both; }
+    @keyframes sld-in { from { opacity: 0; transform: translateX(-18px); } }
+    @keyframes sld-btn { from { opacity: 0; transform: translateY(16px); } }
+
+    @supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+        #profile-drawer { background: linear-gradient(180deg, rgba(20,27,40,.97), rgba(10,14,22,.98)) !important; }
+        #profile-drawer .sld-settings { background: rgba(30,39,55,.97) !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        #profile-drawer::after, #profile-drawer.sld-open .sld-inner > *, #profile-drawer.sld-open .sld-settings { animation: none !important; }
+        #profile-drawer .sld-inner.sld-spring { transition-duration: .2s; }
+    }
+</style>
+<script>
+(function () {
+    function init() {
+        const drawer = document.getElementById('profile-drawer');
+        if (!drawer || drawer.__sld) return;
+        drawer.__sld = true;
+
+        const content = drawer.querySelector(':scope > div');
+        const btn = drawer.querySelector(':scope > button');
+        if (!content) return;
+
+        const scroll = document.createElement('div');
+        scroll.className = 'sld-scroll';
+        drawer.insertBefore(scroll, content);
+        scroll.appendChild(content);
+        content.classList.add('sld-inner');
+
+        const top = document.createElement('div'); top.className = 'sld-edge top';
+        const bot = document.createElement('div'); bot.className = 'sld-edge bot';
+        const fade = document.createElement('div'); fade.className = 'sld-fade';
+        drawer.append(top, bot, fade);
+        if (btn) { btn.classList.add('sld-settings'); drawer.appendChild(btn); }
+
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const MAX = 110;
+        let offset = 0;
+        const rubber = d => { const s = Math.sign(d), a = Math.abs(d); return s * MAX * (1 - 1 / (a / (MAX * 1.6) + 1)); };
+        const maxScroll = () => Math.max(0, scroll.scrollHeight - scroll.clientHeight);
+        const atTop = () => scroll.scrollTop <= 0;
+        const atBot = () => scroll.scrollTop >= maxScroll() - 1;
+
+        function setOffset(v, spring) {
+            offset = v;
+            content.classList.toggle('sld-spring', !!spring);
+            content.style.transform = v ? `translate3d(0,${v.toFixed(1)}px,0)` : '';
+            const k = Math.min(1, Math.abs(v) / 60);
+            top.style.opacity = v > 0 ? k : 0;
+            bot.style.opacity = v < 0 ? k : 0;
+        }
+        const release = () => setOffset(0, true);
+
+        /* ---- touch ---- */
+        let startY = 0, lastY = 0, pulling = 0, base = 0;
+        scroll.addEventListener('touchstart', e => {
+            startY = lastY = e.touches[0].clientY; pulling = 0;
+            base = offset; content.classList.remove('sld-spring');
+        }, { passive: true });
+        scroll.addEventListener('touchmove', e => {
+            const y = e.touches[0].clientY, dy = y - lastY; lastY = y;
+            if (!pulling) {
+                if (dy > 0 && atTop()) { pulling = 1; startY = y - dy; }
+                else if (dy < 0 && atBot()) { pulling = -1; startY = y - dy; }
+            }
+            if (pulling) {
+                const raw = y - startY;
+                if ((pulling === 1 && raw <= 0) || (pulling === -1 && raw >= 0)) { pulling = 0; setOffset(0); return; }
+                e.preventDefault();
+                setOffset(rubber(raw));
+            }
+        }, { passive: false });
+        const endTouch = () => { if (pulling || offset) release(); pulling = 0; };
+        scroll.addEventListener('touchend', endTouch);
+        scroll.addEventListener('touchcancel', endTouch);
+
+        /* ---- wheel / trackpad ---- */
+        let wheelAcc = 0, wheelTimer = null;
+        scroll.addEventListener('wheel', e => {
+            const d = e.deltaY;
+            if ((d < 0 && atTop()) || (d > 0 && atBot()) || wheelAcc) {
+                if ((wheelAcc > 0 && d > 0) || (wheelAcc < 0 && d < 0) || (!wheelAcc && ((d < 0 && atTop()) || (d > 0 && atBot())))) {
+                    e.preventDefault();
+                    wheelAcc = Math.max(-260, Math.min(260, wheelAcc - d));
+                    setOffset(rubber(wheelAcc));
+                    clearTimeout(wheelTimer);
+                    wheelTimer = setTimeout(() => { wheelAcc = 0; release(); }, 140);
+                } else { wheelAcc = 0; release(); }
+            }
+        }, { passive: false });
+
+        /* ---- momentum hitting an edge: small kick-back ---- */
+        let prevTop = 0, prevT = 0, vel = 0, kicked = false;
+        scroll.addEventListener('scroll', () => {
+            const now = performance.now(), st = scroll.scrollTop;
+            if (prevT) vel = (st - prevTop) / Math.max(1, now - prevT);
+            prevTop = st; prevT = now;
+            if (reduce || pulling || wheelAcc) return;
+            const edge = st <= 0 ? 1 : (st >= maxScroll() - 1 ? -1 : 0);
+            if (!edge) { kicked = false; return; }
+            if (kicked || Math.abs(vel) < 0.6) return;
+            if ((edge === 1 && vel > 0) || (edge === -1 && vel < 0)) return;
+            kicked = true;
+            const amt = Math.min(46, Math.abs(vel) * 18) * edge;
+            setOffset(amt);
+            requestAnimationFrame(() => requestAnimationFrame(release));
+        }, { passive: true });
+
+        /* ---- open / close hooks ---- */
+        const wrap = (name, after) => {
+            const fn = window[name];
+            if (typeof fn !== 'function' || fn.__sld) return;
+            const w = function () { const r = fn.apply(this, arguments); after(); return r; };
+            w.__sld = true; window[name] = w;
+        };
+        wrap('openProfileDrawer', () => {
+            scroll.scrollTop = 0; setOffset(0);
+            drawer.classList.remove('sld-open'); void drawer.offsetWidth; drawer.classList.add('sld-open');
+        });
+        wrap('closeProfileDrawer', () => { setTimeout(() => drawer.classList.remove('sld-open'), 380); });
+
+        window.SLDrawer = { scroll, content, setOffset, release };
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+
+<!-- ===== SL MUSCLE MAP: anatomy scan (Status tab), library muscle graphics, no input zoom ===== -->
+<style id="sl-muscle-css">
+    /* ---- stop iOS focus-zoom: inputs must be >=16px on touch devices ---- */
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: manipulation; }
+    @media (hover: none) and (pointer: coarse) {
+        input, select, textarea { font-size: 16px !important; }
+    }
+
+    /* ---- anatomy figure ---- */
+    .slm-fig { width: 100%; height: auto; display: block; overflow: visible; }
+    .slm-fig .slm-base { fill: rgba(148,163,184,.10); stroke: rgba(148,163,184,.28); stroke-width: .5; }
+    .slm-fig [data-m] {
+        fill: rgba(148,163,184,.13); stroke: rgba(148,163,184,.32); stroke-width: .5;
+        transition: fill .6s ease, stroke .6s ease, filter .6s ease;
+    }
+    .slm-fig [data-lv="1"] { fill: #fcd34d; stroke: rgba(253,230,138,.65); fill-opacity: .28; }
+    .slm-fig [data-lv="2"] { fill: #fb923c; stroke: #fdba74; fill-opacity: .72; filter: drop-shadow(0 0 2px rgba(251,146,60,.6)); }
+    .slm-fig [data-lv="3"] { fill: #ef4444; stroke: #fca5a5; fill-opacity: .85; filter: drop-shadow(0 0 3px rgba(239,68,68,.75)); }
+    .slm-fig [data-lv="4"] { fill: #be123c; stroke: #fb7185; fill-opacity: .95; filter: drop-shadow(0 0 4px rgba(225,29,72,.95)); animation: slm-throb 1.6s ease-in-out infinite; }
+    @keyframes slm-throb { 50% { fill-opacity: .7; filter: drop-shadow(0 0 7px rgba(225,29,72,1)); } }
+    .slm-fig.slm-reveal [data-lv] { animation: slm-in .7s ease both; }
+    .slm-fig.slm-reveal [data-lv="4"] { animation: slm-in .7s ease both, slm-throb 1.6s .7s ease-in-out infinite; }
+    @keyframes slm-in { from { fill-opacity: 0; } }
+    .slm-fig .slm-hl { stroke-width: .8; }
+    .slm-fig .slm-tag { font: 700 5px ui-monospace, monospace; fill: #64748b; letter-spacing: .6px; text-anchor: middle; }
+
+    /* ---- status card ---- */
+    #slm-card { position: relative; overflow: hidden; }
+    #slm-card .slm-stage { position: relative; padding: 4px 0 2px; max-width: 280px; margin: 0 auto; }
+    #slm-card .slm-scan {
+        position: absolute; left: 0; right: 0; height: 26px; top: -30px; pointer-events: none;
+        background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--sl-neon,#22d3ee) 30%, transparent), transparent);
+        animation: slm-sweep 3.8s linear infinite; mix-blend-mode: screen;
+    }
+    @keyframes slm-sweep { to { top: 100%; } }
+    #slm-card .slm-grid {
+        position: absolute; inset: 0; pointer-events: none; opacity: .35;
+        background-image: linear-gradient(rgba(148,163,184,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,.08) 1px, transparent 1px);
+        background-size: 14px 14px; mask-image: radial-gradient(70% 70% at 50% 50%, #000, transparent);
+        -webkit-mask-image: radial-gradient(70% 70% at 50% 50%, #000, transparent);
+    }
+    .slm-legend { display: flex; align-items: center; gap: 6px; font-size: 8px; color: #94a3b8; letter-spacing: .1em; text-transform: uppercase; }
+    .slm-legend .slm-ramp { flex: 1; display: flex; height: 6px; gap: 2px; }
+    .slm-legend .slm-ramp i { flex: 1; clip-path: polygon(3px 0, 100% 0, calc(100% - 3px) 100%, 0 100%); }
+    .slm-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .slm-chip {
+        font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 3px 7px 3px 6px;
+        border: 1px solid; border-left-width: 3px; background: rgba(10,14,22,.45); display: inline-flex; gap: 5px; align-items: center;
+    }
+    .slm-chip b { font-weight: 900; opacity: .85; }
+    .slm-empty { font-size: 10px; color: #64748b; text-align: center; padding: 2px 0; }
+    .slm-sev { font-size: 9px; font-weight: 900; letter-spacing: .12em; padding: 2px 6px; border: 1px solid; }
+
+    /* ---- library thumbnails ---- */
+    .slm-lib { display: flex; gap: 10px; align-items: center; margin-top: 6px; padding: 6px 8px; border: 1px solid rgba(148,163,184,.15);
+        background: rgba(8,12,20,.35); }
+    .slm-lib .slm-fig { width: 86px; flex: none; }
+    #workouts-modal .no-scrollbar, #workouts-modal .no-scrollbar > button { flex-shrink: 0; }
+    .slm-lib .slm-fig [data-m].slm-p { fill: var(--sl-neon, #22d3ee); fill-opacity: .85; stroke: var(--sl-neon, #22d3ee); filter: drop-shadow(0 0 2px var(--sl-neon, #22d3ee)); }
+    .slm-lib .slm-fig [data-m].slm-s { fill: var(--sl-neon, #22d3ee); fill-opacity: .35; stroke: color-mix(in srgb, var(--sl-neon,#22d3ee) 60%, transparent); }
+    .slm-lib .slm-tags { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .slm-lib .slm-tags span { font-size: 8.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .slm-lib .slm-tags .p { color: var(--sl-neon, #22d3ee); }
+    .slm-lib .slm-tags .s { color: #94a3b8; }
+    .slm-lib .slm-tags .k { font-size: 7.5px; color: #64748b; letter-spacing: .16em; }
+
+    @media (prefers-reduced-motion: reduce) {
+        .slm-fig [data-lv="4"], .slm-fig.slm-reveal [data-lv], #slm-card .slm-scan { animation: none !important; }
+    }
+</style>
+<script>
+(function () {
+    /* ================= anatomy geometry (half figures, mirrored) ================= */
+    const FRONT = [
+        ['traps', 'M44,29 L36.5,34 L45,34.5 Z'],
+        ['delts', 'M36,34 C29,34 24,39 24,48 L30,51 C31,44 34,39 39,36 Z'],
+        ['chest', 'M39.5,36 C35,40 32.5,45 33,51 C37,55 44,56 49.4,54 L49.4,36 C45,35 42,35 39.5,36 Z'],
+        ['biceps', 'M24,50 C22,57 21,64 22,71 L28,72 C29.5,66 30.5,58 30,52 Z'],
+        ['forearms', 'M22,73 C20,81 18,90 18,98 L23,99 C25,91 27,83 28,74 Z'],
+        ['abs', 'M43.6,57 h5.8 v7 h-5.8 Z M43.6,65 h5.8 v7 h-5.8 Z M43.6,73 h5.8 v7 h-5.8 Z M43.6,81 h5.8 v9 h-5.8 Z'],
+        ['obliques', 'M33,53 C32,62 33,73 36,85 L42.6,89 L42.6,58 C39,57 36,55 33,53 Z'],
+        ['quads', 'M35,91 C31,104 31,122 34,138 L43,140 C46,126 48,112 49,101 L43,93 Z'],
+        ['calves', 'M34.5,150 C32,160 33,174 35.5,188 L41,188 C43,174 44,160 43.5,150 Z']
+    ];
+    const FRONT_BASE = [
+        'M18,100 L23,101 L23,108 C21,111 18,110 17,107 Z',      // hand
+        'M37,87 L43,90.5 L49.4,99 L49.4,92 Z',                  // hip crease
+        'M34.6,140.5 L43.4,141.5 L43.6,148.5 L34.6,148.5 Z',      // knee
+        'M35,190 L41.5,190 L42,197 L31,198 C31,195 33,192 35,190 Z' // foot
+    ];
+    const BACK = [
+        ['traps', 'M50,25 L45,29 L37,34 L44,39 L49.4,58 L49.4,25 Z'],
+        ['delts', 'M36,34 C29,34 24,39 24,48 L30,51 C31,44 34,39 38.5,37 Z'],
+        ['lats', 'M38.5,39 C35,45 34,55 37,68 L45,77 L49.4,70 L49.4,63 L43.5,41 Z'],
+        ['triceps', 'M24,50 C22,57 21,64 22,71 L28,72 C29.5,66 30.5,58 30,52 Z'],
+        ['forearms', 'M22,73 C20,81 18,90 18,98 L23,99 C25,91 27,83 28,74 Z'],
+        ['lowerback', 'M44,79.5 L49.4,72.5 L49.4,89 L41,88 Z'],
+        ['glutes', 'M49.4,90.5 L39,89 C34,94 34,104 38,110 C43,113 47,112 49.4,108 Z'],
+        ['hamstrings', 'M35.5,113 C33,123 33,132 35,139 L44,139.5 C46,131 48,122 49,112.5 C44,114.5 40,114.5 35.5,113 Z'],
+        ['calves', 'M34.5,149 C31.5,157 32,169 35.5,179 L40,185 L44,177 C45.5,168 45,157 43.5,149 Z']
+    ];
+    const BACK_BASE = [
+        'M18,100 L23,101 L23,108 C21,111 18,110 17,107 Z',
+        'M34.8,140.5 L43.8,141 L43.6,148 L34.6,148 Z',
+        'M36,181 L40,186 L42,183 L42,197 L32,198 C32,193 34,186 36,181 Z',
+        'M34,55 C33.5,62 34.5,70 36.5,76 L38,70 C35.5,62 35,58 34,55 Z'
+    ];
+    const HEAD = '<ellipse class="slm-base" cx="50" cy="14.5" rx="8.2" ry="10.2"/><path class="slm-base" d="M45.5,23.5 L54.5,23.5 L55.5,31 L44.5,31 Z"/>';
+
+    function half(list, base) {
+        let s = base.map(d => `<path class="slm-base" d="${d}"/>`).join('');
+        s += list.map(([m, d]) => `<path data-m="${m}" d="${d}"/>`).join('');
+        return s;
+    }
+    function figure(view, x) {
+        const list = view === 'front' ? FRONT : BACK, base = view === 'front' ? FRONT_BASE : BACK_BASE;
+        const h = half(list, base);
+        return `<g transform="translate(${x},0)">${HEAD}<g>${h}</g><g transform="translate(100,0) scale(-1,1)">${h}</g></g>`;
+    }
+    function svg(opts) {
+        opts = opts || {};
+        const tags = opts.tags ? `<text class="slm-tag" x="50" y="207">FRONT</text><text class="slm-tag" x="152" y="207">BACK</text>` : '';
+        return `<svg class="slm-fig ${opts.cls || ''}" viewBox="8 2 186 ${opts.tags ? 208 : 199}" aria-hidden="true">${figure('front', 0)}${figure('back', 102)}${tags}</svg>`;
+    }
+
+    /* ================= exercise → muscle model ================= */
+    const LABEL = { chest: 'Chest', delts: 'Shoulders', biceps: 'Biceps', triceps: 'Triceps', forearms: 'Forearms', abs: 'Abs',
+        obliques: 'Obliques', traps: 'Traps', lats: 'Back / Lats', lowerback: 'Lower Back', glutes: 'Glutes', quads: 'Quads',
+        hamstrings: 'Hamstrings', calves: 'Calves' };
+    const RULES = [
+        [/muscle-?up/, { lats: 1, biceps: .5, triceps: .6, chest: .4, forearms: .4, delts: .3 }],
+        [/l-sit/, { lats: 1, abs: .8, biceps: .5, forearms: .4 }],
+        [/dead hang|hangs?\b/, { forearms: 1, lats: .5, traps: .3, delts: .2 }],
+        [/plank to push/, { chest: .8, triceps: .7, abs: .8, delts: .5 }],
+        [/thruster/, { quads: 1, glutes: .7, delts: .9, triceps: .4, abs: .3 }],
+        [/romanian|deadlift|rdl/, { hamstrings: 1, glutes: .8, lowerback: .7, forearms: .3 }],
+        [/renegade/, { lats: 1, abs: .7, traps: .4, biceps: .4, delts: .3, triceps: .3 }],
+        [/handstand|pike/, { delts: 1, triceps: .7, traps: .4, chest: .3 }],
+        [/shoulder tap/, { abs: 1, delts: .5, obliques: .5, triceps: .2 }],
+        [/plank jack/, { abs: .8, delts: .4, quads: .4, calves: .4, obliques: .3 }],
+        [/plank/, { abs: 1, obliques: .5, delts: .3, lowerback: .2 }],
+        [/toes-to-bar|leg raise|knee raise/, { abs: 1, obliques: .4, forearms: .3, lats: .2 }],
+        [/bicycle|russian|twist/, { obliques: 1, abs: .6 }],
+        [/crunch|v-up|hollow|flutter|sit-?up/, { abs: 1, obliques: .3 }],
+        [/mountain climber/, { abs: .8, quads: .4, delts: .4, obliques: .4 }],
+        [/pull-?ups?|pull up|chin/, { lats: 1, biceps: .6, forearms: .5, traps: .3, delts: .2 }],
+        [/row/, { lats: 1, traps: .6, biceps: .5, delts: .3, forearms: .3 }],
+        [/curl/, { biceps: 1, forearms: .6 }],
+        [/jump rope|double under/, { calves: 1, quads: .3, delts: .3, forearms: .3 }],
+        [/dip/, { triceps: 1, chest: .8, delts: .5 }],
+        [/push-?ups?|push up/, { chest: 1, triceps: .6, delts: .5, abs: .2 }],
+        [/press/, { delts: 1, triceps: .6, traps: .3 }],
+        [/lateral|front raise|raise/, { delts: 1, traps: .3 }],
+        [/burpee/, { quads: .7, chest: .6, glutes: .5, delts: .4, triceps: .4, abs: .4, calves: .3 }],
+        [/high knee/, { quads: .6, calves: .6, abs: .5, hamstrings: .2 }],
+        [/wall sit/, { quads: 1, glutes: .4 }],
+        [/lunge|split squat/, { quads: 1, glutes: .9, hamstrings: .4, calves: .2 }],
+        [/squat/, { quads: 1, glutes: .8, hamstrings: .3, calves: .2, lowerback: .1 }],
+        [/run|mile|sprint/, { calves: .9, quads: .6, hamstrings: .6, glutes: .5 }]
+    ];
+    function musclesFor(name) {
+        const n = String(name || '').toLowerCase();
+        for (const [re, map] of RULES) if (re.test(n)) {
+            const out = Object.assign({}, map);
+            if (/jump squat|jump/.test(n) && out.quads && !/rope/.test(n)) out.calves = Math.max(out.calves || 0, .6);
+            return out;
+        }
+        return null;
+    }
+    // reps → effort units (seconds, rope skips and miles normalised to ~reps)
+    function effort(name, reps, wt) {
+        const n = String(name || '').toLowerCase(); let r = Number(reps) || 0;
+        const w = String(wt || '').toLowerCase();
+        if (/mile/.test(w) || /\brun\b/.test(n) && /mile/.test(w)) r = r * 60;
+        else if (/sec|hold|hang/.test(n)) r = r / 3;
+        else if (/jump rope|double under/.test(n)) r = r / 10;
+        const lbs = parseFloat(w); const load = isFinite(lbs) && /lb/.test(w) ? 1 + Math.min(lbs, 120) / 50 : 1;
+        return r * load;
+    }
+
+    /* ================= today's log ================= */
+    const KEY = 'sl_muscle_log_v1';
+    const today = () => new Date().toDateString();
+    function readLog() {
+        let L; try { L = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { L = null; }
+        if (!L || L.date !== today()) L = { date: today(), sets: {} };
+        return L;
+    }
+    function writeLog(L) { try { localStorage.setItem(KEY, JSON.stringify(L)); } catch (e) {} }
+
+    function computeLoads() {
+        const S = window.appState || {}, loads = {};
+        const add = (name, reps, wt) => {
+            const m = musclesFor(name); if (!m) return;
+            const e = effort(name, reps, wt);
+            for (const k in m) loads[k] = (loads[k] || 0) + e * m[k];
+        };
+        // daily quest
+        const q = S.dailyQuestState || {}, fem = S.profileClass === 'female';
+        if (q.pushups) add('Push-ups', q.pushups);
+        if (q.pullups) add(fem ? 'Dead Hangs (Secs)' : 'Pull-ups', q.pullups);
+        if (q.squats) add('Bodyweight Squats', q.squats);
+        if (q.runMiles) add('Run', q.runMiles, 'miles');
+        if (q.jumprope) add('Jump Rope', q.jumprope);
+        // gate sets completed today
+        const L = readLog();
+        Object.values(L.sets).forEach(s => add(s.n, s.r, s.w));
+        return loads;
+    }
+    const LEVELS = [
+        { lv: 0, name: 'RESTED', c: '#64748b' },
+        { lv: 1, name: 'LIGHT', c: '#fcd34d', min: 3 },
+        { lv: 2, name: 'MODERATE', c: '#fb923c', min: 30 },
+        { lv: 3, name: 'HEAVY', c: '#ef4444', min: 60 },
+        { lv: 4, name: 'EXTREME', c: '#e11d48', min: 100 }
+    ];
+    const levelOf = v => v >= 100 ? 4 : v >= 60 ? 3 : v >= 30 ? 2 : v >= 3 ? 1 : 0;
+
+    /* ================= status-tab card ================= */
+    function ensureCard() {
+        let card = document.getElementById('slm-card');
+        if (card) return card;
+        const tab = document.getElementById('tab-stats'); if (!tab) return null;
+        card = document.createElement('div');
+        card.id = 'slm-card';
+        card.className = 'bg-system-900 border border-system-border rounded-2xl p-4 font-mono space-y-3';
+        card.innerHTML = `
+            <div class="flex justify-between items-center">
+                <div>
+                    <span class="text-[10px] text-system-neon uppercase font-bold tracking-widest">[ MUSCLE ACTIVATION SCAN ]</span>
+                    <h3 class="text-xs font-black text-white uppercase tracking-wider mt-0.5">Today's Targeted Groups</h3>
+                </div>
+                <span id="slm-overall" class="slm-sev">RESTED</span>
+            </div>
+            <div class="slm-stage"><div class="slm-grid"></div>${svg({ tags: true, cls: 'slm-main' })}<div class="slm-scan"></div></div>
+            <div class="slm-legend"><span>Load</span><div class="slm-ramp">
+                <i style="background:rgba(148,163,184,.25)"></i><i style="background:rgba(252,211,77,.45)"></i><i style="background:#fb923c"></i><i style="background:#ef4444"></i><i style="background:#be123c;box-shadow:0 0 6px #e11d48"></i>
+            </div><span>Max</span></div>
+            <div id="slm-chips" class="slm-chips"></div>
+            <div class="text-[9px] text-slate-500 leading-relaxed">Estimated from today's Daily Quest reps and completed gate sets. Weighted sets count heavier.</div>`;
+        const first = tab.firstElementChild;
+        tab.insertBefore(card, first ? first.nextSibling : null);
+        return card;
+    }
+    let lastSig = '';
+    function render(reveal) {
+        const card = ensureCard(); if (!card) return;
+        const loads = computeLoads();
+        const fig = card.querySelector('.slm-main');
+        const lv = {};
+        fig.querySelectorAll('[data-m]').forEach(p => {
+            const m = p.getAttribute('data-m'), l = levelOf(loads[m] || 0); lv[m] = l;
+            if (l) p.setAttribute('data-lv', l); else p.removeAttribute('data-lv');
+        });
+        const sig = JSON.stringify(lv);
+        if (reveal || sig !== lastSig) { fig.classList.remove('slm-reveal'); void fig.getBoundingClientRect(); fig.classList.add('slm-reveal'); }
+        lastSig = sig;
+
+        const ranked = Object.keys(LABEL).filter(m => lv[m]).sort((a, b) => (loads[b] || 0) - (loads[a] || 0));
+        const chips = card.querySelector('#slm-chips');
+        chips.innerHTML = ranked.length
+            ? ranked.map(m => { const L = LEVELS[lv[m]]; return `<span class="slm-chip" style="color:${L.c};border-color:${L.c}66;border-left-color:${L.c}">${LABEL[m]}<b>${L.name}</b></span>`; }).join('')
+            : `<div class="slm-empty">No muscle activity logged today. Clear a quest or gate set to begin the scan.</div>`;
+        const top = ranked.length ? Math.max(...ranked.map(m => lv[m])) : 0, T = LEVELS[top];
+        const o = card.querySelector('#slm-overall');
+        o.textContent = top ? `${T.name} STRAIN` : 'RESTED';
+        o.style.color = T.c; o.style.borderColor = T.c + '88'; o.style.background = T.c + '1a';
+    }
+
+    /* ================= library thumbnails ================= */
+    function libBlock(name) {
+        const m = musclesFor(name); if (!m) return '';
+        const prim = Object.keys(m).filter(k => m[k] >= .8), sec = Object.keys(m).filter(k => m[k] >= .3 && m[k] < .8);
+        let s = svg();
+        s = s.replace(/data-m="(\w+)"/g, (all, k) => `${all} class="${prim.includes(k) ? 'slm-p' : sec.includes(k) ? 'slm-s' : ''}"`);
+        return `<div class="slm-lib">${s}<div class="slm-tags"><span class="k">PRIMARY</span>${prim.map(k => `<span class="p">${LABEL[k]}</span>`).join('')}
+            ${sec.length ? `<span class="k" style="margin-top:3px">ASSIST</span><span class="s">${sec.map(k => LABEL[k]).join(' · ')}</span>` : ''}</div></div>`;
+    }
+    function decorateLibrary() {
+        const c = document.getElementById('workouts-list-container'); if (!c) return;
+        c.querySelectorAll(':scope > div').forEach(card => {
+            if (card.querySelector('.slm-lib')) return;
+            const h = card.querySelector('h4'); if (!h) return;
+            const html = libBlock(h.textContent.trim()); if (!html) return;
+            const p = card.querySelector('p');
+            (p || card.lastElementChild).insertAdjacentHTML('beforebegin', html);
+        });
+    }
+
+    /* ================= hooks ================= */
+    function wrap(name, after, before) {
+        const fn = window[name];
+        if (typeof fn !== 'function' || fn.__slm) return;
+        const w = function () { const ctx = before ? before.apply(this, arguments) : null; const r = fn.apply(this, arguments); try { after(ctx, arguments); } catch (e) { console.warn(e); } return r; };
+        w.__slm = true; window[name] = w;
+    }
+    function init() {
+        ensureCard();
+        wrap('toggleSetDone', (ctx, args) => {
+            if (!ctx) return;
+            const S = window.appState, ex = S.activeRoutineData && S.activeRoutineData.exercises[args[0]];
+            const set = ex && ex.sets[args[1]];
+            if (!set || !set.done) return;
+            const L = readLog();
+            L.sets[`${ctx.key}|${ex.id || ex.name}|${args[1]}`] = { n: ex.name, r: set.reps, w: set.wt };
+            writeLog(L); render();
+        }, function (exI, setI) {
+            const S = window.appState, ex = S && S.activeRoutineData && S.activeRoutineData.exercises[exI];
+            const set = ex && ex.sets[setI];
+            return set && !set.done ? { key: S.activeRoutineKey } : null;
+        });
+        wrap('addQuestProgress', () => render());
+        wrap('switchTab', (c, a) => { if (a[0] === 'stats') render(true); });
+        wrap('renderTutorialsList', () => decorateLibrary());
+        render();
+        // midnight rollover
+        setInterval(() => { if (!document.getElementById('tab-stats').classList.contains('hidden')) render(); }, 60000);
+    }
+    window.SLMuscle = { svg, musclesFor, computeLoads, render, LABEL };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
 
 </body>
 </html>
