@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Solo Leveling Daily Quest Tracker</title>
+    <meta name="author" content="Omighty AI">
+    <meta name="application-version" content="0.90 pre-release">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -391,7 +393,8 @@
         <div class="space-y-2">
             <span class="text-[11px] text-system-neon uppercase font-bold tracking-widest">[ SYSTEM BOOT SEQUENCE ]</span>
             <h1 class="text-2xl font-black text-white system-title">SOLO LEVELING</h1>
-            <p class="text-xs text-slate-400 max-w-xs mx-auto">Global Link Protocol v8.1</p>
+            <p class="text-xs text-slate-400 max-w-xs mx-auto">v0.90 &middot; PRE-RELEASE</p>
+            <p class="sl-splash-dev text-[10px] text-slate-500 tracking-widest uppercase">Developed by <span class="sl-devtag">Omighty AI</span></p>
         </div>
         
         <div class="w-full max-w-[160px] space-y-2 mt-4">
@@ -446,43 +449,6 @@
         </div>
     </div>
 
-    <!-- WELCOME FEATURE SET MODAL -->
-    <div id="features-modal" class="fixed inset-0 z-[70] bg-system-950 flex flex-col hidden font-mono animate-fade-in-up">
-        <div class="w-full max-w-md mx-auto h-full flex flex-col p-6 pt-12 pb-8 text-center space-y-6">
-            <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-tr from-purple-700 to-system-neon flex items-center justify-center text-system-950 text-3xl font-black shadow-lg">
-                <i class="fa-solid fa-star"></i>
-            </div>
-            <div>
-                <span class="text-xs text-system-neon uppercase font-bold tracking-widest">[ SYSTEM BRIEFING ]</span>
-                <h2 class="text-2xl font-black text-white system-title mt-1">FEATURE OVERVIEW</h2>
-            </div>
-            <div class="flex-1 overflow-y-auto space-y-4 text-left text-sm text-slate-300 pr-2 no-scrollbar">
-                <div class="bg-system-900 p-4 rounded-xl border border-system-border/60 space-y-1.5 shadow-sm">
-                    <span class="font-bold text-system-neon text-base">🌟 Dynamic Auras & Shadows</span>
-                    <p class="text-xs text-slate-400">Unlock custom UI Auras (Red, Purple, Gold) and equip extracted Shadows in the Necromancy tab for mechanical buffs (+XP, nullify penalties)!</p>
-                </div>
-                <div class="bg-system-900 p-4 rounded-xl border border-system-border/60 space-y-1.5 shadow-sm">
-                    <span class="font-bold text-rose-500 text-base">⚔️ Dynamic Boss Encounters</span>
-                    <p class="text-xs text-slate-400">The S-Rank Boss Gate now dynamically rotates (Lycan, Golem, Kasaka) depending on the day of the week!</p>
-                </div>
-                <div class="bg-system-900 p-4 rounded-xl border border-system-border/60 space-y-1.5 shadow-sm">
-                    <span class="font-bold text-purple-400 text-base">🚨 Dungeon Breaks & Loot</span>
-                    <p class="text-xs text-slate-400">Up to twice a week, your training can disturb a dormant Red Gate. Clear the Dungeon Break within 2 hours for 3x XP, and collect Keys and Potions from your endeavors.</p>
-                </div>
-                <div class="bg-system-900 p-4 rounded-xl border border-system-border/60 space-y-1.5 shadow-sm">
-                    <span class="font-bold text-amber-400 text-base">⚡ Daily Quests & Timed Gates</span>
-                    <p class="text-xs text-slate-400">Complete physical training quotas to earn XP, unlock dungeon gates, and claim daily consecutive login streak bonuses!</p>
-                </div>
-            </div>
-
-            <button onclick="dismissFeaturesModal()" class="btn-active w-full py-4 mt-auto bg-gradient-to-r from-purple-600 to-system-neon text-system-950 font-black text-sm rounded-xl uppercase tracking-wider cursor-pointer shadow-lg">
-                ACKNOWLEDGE & AWAKEN
-            </button>
-        </div>
-    </div>
-
-    
-    
     <!-- BRIEF NORMAL GATE CONFIRMATION MODAL -->
     <div id="gate-briefing-modal" class="fixed inset-0 z-[120] bg-system-950/90 backdrop-blur-md flex items-center justify-center p-4 hidden font-mono animate-fade-in-up">
         <div class="bg-system-900 border-2 border-system-neon rounded-3xl p-5 w-full max-w-sm text-center shadow-[0_0_30px_rgba(56,189,248,0.3)] relative space-y-4 max-h-[90vh] overflow-y-auto">
@@ -829,6 +795,7 @@
             <i class="fa-solid fa-gear text-system-neon"></i>
             <span>SYSTEM CONFIGURATION</span>
         </button>
+        <div class="sld-ver">v0.90 PRE-RELEASE &middot; <span class="sl-devtag">OMIGHTY AI</span></div>
     </div>
 
     <!-- HUNTER HUB MODAL (Access to AP and Titles) -->
@@ -1017,6 +984,20 @@
                 </div>
             </div>
 
+            <!-- STEP 3A: Avatar Creation -->
+            <div id="init-step-avatar" class="flex-1 flex flex-col justify-between hidden animate-fade-in-up">
+                <div>
+                    <span class="text-[10px] text-system-neon uppercase font-bold tracking-widest">[ HUNTER MANIFESTATION ]</span>
+                    <h2 class="text-xl font-black text-white system-title mt-1">CREATE AVATAR</h2>
+                    <p class="text-xs text-slate-400 mt-1 mb-3">Choose how the System renders you. You can change this later in Settings.</p>
+                    <div id="init-avatar-picker"></div>
+                </div>
+                <div class="flex gap-2 mt-4">
+                    <button onclick="prevInitStep(3)" class="btn-active py-3 px-4 bg-system-950 hover:bg-system-900 text-slate-400 font-bold text-xs rounded-xl border border-system-border cursor-pointer transition-colors"><i class="fa-solid fa-arrow-left"></i></button>
+                    <button onclick="submitInitAvatar()" class="btn-active flex-1 py-3 bg-system-800 hover:bg-system-700 text-white font-bold text-xs rounded-xl border border-system-border cursor-pointer transition-colors">CONFIRM AVATAR <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                </div>
+            </div>
+
             <!-- STEP 3B: Physical Calibration (weight & age -> vitals) -->
             <div id="init-step-body" class="flex-1 flex flex-col justify-between hidden animate-fade-in-up">
                 <div>
@@ -1041,7 +1022,7 @@
                     </div>
                 </div>
                 <div class="flex gap-2 mt-6">
-                    <button onclick="prevInitStep(3)" class="btn-active py-3 px-4 bg-system-950 hover:bg-system-900 text-slate-400 font-bold text-xs rounded-xl border border-system-border cursor-pointer transition-colors"><i class="fa-solid fa-arrow-left"></i></button>
+                    <button onclick="prevInitStep('avatar')" class="btn-active py-3 px-4 bg-system-950 hover:bg-system-900 text-slate-400 font-bold text-xs rounded-xl border border-system-border cursor-pointer transition-colors"><i class="fa-solid fa-arrow-left"></i></button>
                     <button onclick="submitInitBody()" class="btn-active flex-1 py-3 bg-system-800 hover:bg-system-700 text-white font-bold text-xs rounded-xl border border-system-border cursor-pointer transition-colors">NEXT STEP <i class="fa-solid fa-arrow-right ml-1"></i></button>
                 </div>
             </div>
@@ -1063,6 +1044,10 @@
                         <div class="flex justify-between border-b border-system-border/50 pb-2">
                             <span class="text-slate-400 font-bold uppercase tracking-wider">Class</span>
                             <span id="summary-class" class="text-system-neon font-black"></span>
+                        </div>
+                        <div class="flex justify-between items-center border-b border-system-border/50 pb-2">
+                            <span class="text-slate-400 font-bold uppercase tracking-wider">Avatar</span>
+                            <span id="summary-avatar" class="text-white font-black flex items-center gap-2"></span>
                         </div>
                         <div class="flex justify-between border-b border-system-border/50 pb-2">
                             <span class="text-slate-400 font-bold uppercase tracking-wider">Rest Days</span>
@@ -1088,124 +1073,97 @@
     </div>
 
     <!-- SYSTEM SETTINGS MODAL -->
-    <div id="settings-modal" class="fixed inset-0 z-50 bg-system-950/85 backdrop-blur-md flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
-        <div class="bg-system-900 border border-system-border rounded-3xl p-5 w-full max-w-xs font-mono space-y-4 shadow-2xl relative max-h-[90vh] overflow-y-auto">
-            <button onclick="closeSettingsModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1 cursor-pointer">
-                <i class="fa-solid fa-xmark text-lg"></i>
-            </button>
-            <div class="flex items-center space-x-2">
-                <i class="fa-solid fa-gear text-system-neon text-base"></i>
-                <h3 class="text-sm font-black text-white uppercase tracking-wider">SYSTEM CONFIGURATION</h3>
+    <div id="settings-modal" class="fixed inset-0 z-[60] opacity-0 pointer-events-none transition-opacity duration-300 font-mono">
+        <div class="slset-shell">
+            <div class="slset-top">
+                <button onclick="closeSettingsModal()" class="slset-back" aria-label="Close settings"><i class="fa-solid fa-arrow-left"></i></button>
+                <div class="slset-title"><span>[ SYSTEM ]</span><h3>CONFIGURATION</h3></div>
+                <span class="slset-chip">v0.90</span>
             </div>
-
-            <div class="space-y-1.5 pt-2 border-t border-system-border/60">
-                <label class="text-[10px] text-system-neon font-bold uppercase tracking-wider block">Hunter Alias (Locked)</label>
-                <div class="bg-system-950 border border-system-border rounded-xl px-3 py-2 text-xs text-slate-300 font-bold flex justify-between items-center">
-                    <span id="settings-username-display" class="uppercase text-white">SUNG JIN-WOO</span>
-                    <span class="text-[9px] text-amber-400 bg-amber-500/10 border border-amber-500/30 px-1.5 py-0.5 rounded">LOCKED</span>
-                </div>
-            </div>
-
-            <div class="space-y-2 pt-2 border-t border-system-border/60">
-                <label class="text-[10px] text-system-neon font-bold uppercase tracking-wider block">Switch Hunter Class</label>
-                <div class="grid grid-cols-3 gap-1.5 text-xs">
-                    <button onclick="setProfileClass('male')" id="profile-btn-male" class="py-2 rounded-xl border border-system-border text-[11px] font-bold text-slate-300 cursor-pointer">Male</button>
-                    <button onclick="setProfileClass('female')" id="profile-btn-female" class="py-2 rounded-xl border border-system-border text-[11px] font-bold text-slate-300 cursor-pointer">Female</button>
-                    <button onclick="setProfileClass('child')" id="profile-btn-child" class="py-2 rounded-xl border border-system-border text-[11px] font-bold text-slate-300 cursor-pointer">Child</button>
-                </div>
-            </div>
-
-            <div class="space-y-2 pt-2 border-t border-system-border/60">
-                <label class="text-[10px] text-system-neon font-bold uppercase tracking-wider block">Body Metrics (Vitals Calibration)</label>
-                <div class="grid grid-cols-[1fr_1fr_auto] gap-1.5 items-end">
-                    <div><span class="text-[9px] text-slate-400 font-bold uppercase block mb-1">Weight (lbs)</span><input type="number" id="settings-weight-input" inputmode="decimal" min="40" max="600" step="0.1" oninput="updateSettingsBodyPreview()" class="w-full bg-system-950 border border-system-border rounded-xl px-2.5 py-2 text-xs text-white font-bold focus:outline-none focus:border-system-neon"></div>
-                    <div><span class="text-[9px] text-slate-400 font-bold uppercase block mb-1">Age</span><input type="number" id="settings-age-input" inputmode="numeric" min="6" max="100" step="1" oninput="updateSettingsBodyPreview()" class="w-full bg-system-950 border border-system-border rounded-xl px-2.5 py-2 text-xs text-white font-bold focus:outline-none focus:border-system-neon"></div>
-                    <button onclick="saveBodyMetrics()" class="btn-active bg-system-850 border border-system-border py-2 px-3 rounded-xl text-[11px] font-bold text-system-neon cursor-pointer">SAVE</button>
-                </div>
-                <p id="settings-body-preview" class="text-[9px] text-slate-400"></p>
-            </div>
-
-            <div class="space-y-1.5 pt-2 border-t border-system-border/60">
-                <label class="text-[10px] text-system-neon font-bold uppercase tracking-wider block">Rest Days (Select 1-2)</label>
-                <div id="settings-rest-days-grid" class="grid grid-cols-4 gap-1 text-xs pt-1">
-                    <button type="button" onclick="toggleSettingsRestDay('Mon')" class="settings-rest-btn py-1.5 rounded-lg border border-system-border bg-system-950 text-slate-300 font-bold">Mon</button>
-                    <button type="button" onclick="toggleSettingsRestDay('Tue')" class="settings-rest-btn py-1.5 rounded-lg border border-system-border bg-system-950 text-slate-300 font-bold">Tue</button>
-                    <button type="button" onclick="toggleSettingsRestDay('Wed')" class="settings-rest-btn py-1.5 rounded-lg border border-system-border bg-system-950 text-slate-300 font-bold">Wed</button>
-                    <button type="button" onclick="toggleSettingsRestDay('Thu')" class="settings-rest-btn py-1.5 rounded-lg border border-system-border bg-system-950 text-slate-300 font-bold">Thu</button>
-                    <button type="button" onclick="toggleSettingsRestDay('Fri')" class="settings-rest-btn py-1.5 rounded-lg border border-system-border bg-system-950 text-slate-300 font-bold">Fri</button>
-                    <button type="button" onclick="toggleSettingsRestDay('Sat')" class="settings-rest-btn py-1.5 rounded-lg border border-system-border bg-system-950 text-slate-300 font-bold">Sat</button>
-                    <button type="button" onclick="toggleSettingsRestDay('Sun')" class="settings-rest-btn py-1.5 rounded-lg border border-system-border bg-system-950 text-slate-300 font-bold">Sun</button>
-                </div>
-            </div>
-            
-            <div class="space-y-2 pt-2 border-t border-system-border/60">
-                <div class="flex justify-between items-center">
-                    <label class="text-[10px] text-system-neon font-bold uppercase tracking-wider block">No Equipment Mode</label>
-                    <button onclick="toggleNoEquipment()" id="no-eq-toggle" class="w-10 h-5 bg-system-950 border border-system-border rounded-full relative transition-colors cursor-pointer">
-                        <div id="no-eq-knob" class="w-3 h-3 bg-slate-500 rounded-full absolute left-1 top-1 transition-transform"></div>
-                    </button>
-                </div>
-                <p class="text-[9px] text-slate-400">Activates tactical background. Replaces standard gates with a single B-Rank Survival Gate. Overrides Daily Quests to rigid 100-rep bodyweight targets.</p>
-            </div>
-            
-            <div class="space-y-2 pt-2 border-t border-system-border/60">
-                <label class="text-[10px] text-system-neon font-bold uppercase tracking-wider block">System Alerts (Push Notifications)</label>
-                <div class="space-y-2">
-                    <div class="flex justify-between items-center bg-system-950 p-2 rounded-xl border border-system-border/60">
-                        <span class="text-xs text-slate-300 font-bold"><i class="fa-solid fa-scroll text-system-neon w-4 text-center"></i> Daily Quests</span>
-                        <button onclick="toggleNotification('daily')" id="notif-toggle-daily" class="w-8 h-4 bg-system-900 border border-system-border rounded-full relative cursor-pointer"><div class="w-2.5 h-2.5 bg-slate-500 rounded-full absolute left-1 top-0.5 transition-transform"></div></button>
+            <nav class="slset-nav">
+                <button data-go="profile">Profile</button><button data-go="body">Body</button><button data-go="training">Training</button><button data-go="alerts">Alerts</button><button data-go="data">Data</button><button data-go="about">About</button>
+            </nav>
+            <div class="slset-scroll" id="slset-scroll">
+                <section class="slset-sec" id="slset-profile">
+                    <header class="slset-sec-hd"><span class="slset-ico"><i class="fa-solid fa-id-card"></i></span><div><h4>Hunter Profile</h4><p>Identity, class &amp; avatar</p></div><span class="slset-num">01</span></header>
+                    <div class="slset-sec-bd">
+                        <div class="slset-field"><label>Hunter Alias</label>
+                            <div class="slset-alias"><span id="settings-username-display" class="uppercase text-white">SUNG JIN-WOO</span><span class="slset-lock"><i class="fa-solid fa-lock"></i> LOCKED</span></div></div>
+                        <div class="slset-field"><label>Hunter Class</label>
+                            <div class="grid grid-cols-3 gap-1.5 text-xs">
+                                <button onclick="setProfileClass('male')" id="profile-btn-male" class="py-2 rounded-xl border border-system-border text-[11px] font-bold text-slate-300 cursor-pointer">Male</button>
+                                <button onclick="setProfileClass('female')" id="profile-btn-female" class="py-2 rounded-xl border border-system-border text-[11px] font-bold text-slate-300 cursor-pointer">Female</button>
+                                <button onclick="setProfileClass('child')" id="profile-btn-child" class="py-2 rounded-xl border border-system-border text-[11px] font-bold text-slate-300 cursor-pointer">Child</button>
+                            </div></div>
+                        <div class="slset-field" id="settings-avatar-section"><label>Hunter Avatar</label><div id="settings-avatar-picker"></div></div>
                     </div>
-                    <div class="flex justify-between items-center bg-system-950 p-2 rounded-xl border border-system-border/60">
-                        <span class="text-xs text-slate-300 font-bold"><i class="fa-solid fa-flask text-sky-400 w-4 text-center"></i> Vitals Reminder</span>
-                        <button onclick="toggleNotification('vitals')" id="notif-toggle-vitals" class="w-8 h-4 bg-system-900 border border-system-border rounded-full relative cursor-pointer"><div class="w-2.5 h-2.5 bg-slate-500 rounded-full absolute left-1 top-0.5 transition-transform"></div></button>
+                </section>
+                <section class="slset-sec" id="slset-body">
+                    <header class="slset-sec-hd"><span class="slset-ico"><i class="fa-solid fa-heart-pulse"></i></span><div><h4>Body &amp; Vitals</h4><p>Calibrates hydration &amp; calorie targets</p></div><span class="slset-num">02</span></header>
+                    <div class="slset-sec-bd">
+                        <div class="slset-field"><label>Body Metrics (Vitals Calibration)</label>
+                            <div class="grid grid-cols-[1fr_1fr_auto] gap-1.5 items-end">
+                                <div><span class="text-[9px] text-slate-400 font-bold uppercase block mb-1">Weight (lbs)</span><input type="number" id="settings-weight-input" inputmode="decimal" min="40" max="600" step="0.1" oninput="updateSettingsBodyPreview()" class="w-full bg-system-950 border border-system-border rounded-xl px-2.5 py-2 text-xs text-white font-bold focus:outline-none focus:border-system-neon"></div>
+                                <div><span class="text-[9px] text-slate-400 font-bold uppercase block mb-1">Age</span><input type="number" id="settings-age-input" inputmode="numeric" min="6" max="100" step="1" oninput="updateSettingsBodyPreview()" class="w-full bg-system-950 border border-system-border rounded-xl px-2.5 py-2 text-xs text-white font-bold focus:outline-none focus:border-system-neon"></div>
+                                <button onclick="saveBodyMetrics()" class="btn-active bg-system-850 border border-system-border py-2 px-3 rounded-xl text-[11px] font-bold text-system-neon cursor-pointer">SAVE</button>
+                            </div>
+                            <p id="settings-body-preview" class="text-[9px] text-slate-400 mt-1.5"></p></div>
                     </div>
-                    <div class="flex justify-between items-center bg-system-950 p-2 rounded-xl border border-system-border/60">
-                        <span class="text-xs text-slate-300 font-bold"><i class="fa-solid fa-skull text-rose-500 w-4 text-center"></i> Raid & Breaks</span>
-                        <button onclick="toggleNotification('raid')" id="notif-toggle-raid" class="w-8 h-4 bg-system-900 border border-system-border rounded-full relative cursor-pointer"><div class="w-2.5 h-2.5 bg-slate-500 rounded-full absolute left-1 top-0.5 transition-transform"></div></button>
+                </section>
+                <section class="slset-sec" id="slset-training">
+                    <header class="slset-sec-hd"><span class="slset-ico"><i class="fa-solid fa-dumbbell"></i></span><div><h4>Training</h4><p>Schedule &amp; gate configuration</p></div><span class="slset-num">03</span></header>
+                    <div class="slset-sec-bd">
+                        <div class="slset-field"><label>Rest Days (Select 1-2)</label>
+                            <div id="settings-rest-days-grid" class="grid grid-cols-4 gap-1 text-xs">
+                                <button type="button" onclick="toggleSettingsRestDay('Mon')" class="settings-rest-btn py-1.5 rounded-lg border border-system-border bg-system-950 text-slate-300 font-bold">Mon</button>
+                                <button type="button" onclick="toggleSettingsRestDay('Tue')" class="settings-rest-btn py-1.5 rounded-lg border border-system-border bg-system-950 text-slate-300 font-bold">Tue</button>
+                                <button type="button" onclick="toggleSettingsRestDay('Wed')" class="settings-rest-btn py-1.5 rounded-lg border border-system-border bg-system-950 text-slate-300 font-bold">Wed</button>
+                                <button type="button" onclick="toggleSettingsRestDay('Thu')" class="settings-rest-btn py-1.5 rounded-lg border border-system-border bg-system-950 text-slate-300 font-bold">Thu</button>
+                                <button type="button" onclick="toggleSettingsRestDay('Fri')" class="settings-rest-btn py-1.5 rounded-lg border border-system-border bg-system-950 text-slate-300 font-bold">Fri</button>
+                                <button type="button" onclick="toggleSettingsRestDay('Sat')" class="settings-rest-btn py-1.5 rounded-lg border border-system-border bg-system-950 text-slate-300 font-bold">Sat</button>
+                                <button type="button" onclick="toggleSettingsRestDay('Sun')" class="settings-rest-btn py-1.5 rounded-lg border border-system-border bg-system-950 text-slate-300 font-bold">Sun</button>
+                            </div></div>
+                        <div class="slset-field">
+                            <div class="slset-row"><span><i class="fa-solid fa-person-running text-amber-400"></i> No Equipment Mode</span>
+                                <button onclick="toggleNoEquipment()" id="no-eq-toggle" class="w-10 h-5 bg-system-950 border border-system-border rounded-full relative transition-colors cursor-pointer"><div id="no-eq-knob" class="w-3 h-3 bg-slate-500 rounded-full absolute left-1 top-1 transition-transform"></div></button></div>
+                            <p class="slset-hint">Replaces standard gates with a single B-Rank Survival Gate and sets Daily Quests to rigid 100-rep bodyweight targets.</p></div>
+                        <button onclick="openTutorialsModal()" class="slset-btn"><i class="fa-brands fa-youtube text-rose-500"></i><span>Exercise Tutorials Library</span><i class="fa-solid fa-chevron-right slset-go"></i></button>
                     </div>
-                </div>
-            </div>
-
-            <div class="pt-2 border-t border-system-border/60">
-                <button onclick="openTutorialsModal()" class="btn-active w-full py-2.5 bg-system-850 hover:bg-system-800 border border-system-border text-system-glow text-xs font-bold rounded-xl flex items-center justify-center space-x-2 cursor-pointer">
-                    <i class="fa-brands fa-youtube text-rose-500 text-sm"></i>
-                    <span>EXERCISE TUTORIALS</span>
-                </button>
-            </div>
-
-            <div class="pt-2 border-t border-system-border/60 space-y-2">
-                <label class="text-[10px] text-system-neon font-bold uppercase tracking-wider block">Force Daily Reset (Vitals & Quests)</label>
-                <button onclick="forceMidnightReset(false)" class="btn-active w-full py-2.5 bg-rose-500/20 border border-rose-500/50 text-rose-300 font-bold text-xs rounded-xl flex items-center justify-center space-x-2 cursor-pointer">
-                    <i class="fa-solid fa-rotate text-xs"></i>
-                    <span>RESET DAILY QUESTS</span>
-                </button>
-                <p class="text-[9px] text-slate-400 leading-tight">This will safely reset your daily quests and vitals for re-rolling, but will <strong class="text-white">not</strong> reset your cleared dungeon gates.</p>
-            </div>
-
-            <div class="pt-2 border-t border-system-border/60 space-y-2">
-                <label class="text-[10px] text-system-neon font-bold uppercase tracking-wider block">Data Management</label>
-                <div class="grid grid-cols-2 gap-2">
-                    <button onclick="exportData()" class="btn-active w-full py-2 bg-system-850 hover:bg-system-800 border border-system-border text-system-neon font-bold text-xs rounded-xl flex items-center justify-center space-x-2 cursor-pointer transition">
-                        <i class="fa-solid fa-download"></i>
-                        <span>BACKUP</span>
-                    </button>
-                    <label class="btn-active w-full py-2 bg-system-850 hover:bg-system-800 border border-system-border text-amber-400 font-bold text-xs rounded-xl flex items-center justify-center space-x-2 cursor-pointer transition">
-                        <i class="fa-solid fa-upload"></i>
-                        <span>RESTORE</span>
-                        <input type="file" id="import-file" style="display:none" accept=".json" onchange="importData(event)">
-                    </label>
-                </div>
-            </div>
-
-            <div class="pt-2 border-t border-system-border/60 space-y-2">
-                <button onclick="closeSettingsModal(); openFeaturesModal();" class="btn-active w-full py-2.5 bg-system-850 hover:bg-system-800 border border-system-border text-system-neon font-bold text-xs rounded-xl flex items-center justify-center space-x-2 cursor-pointer transition-colors">
-                    <i class="fa-solid fa-star text-amber-400"></i>
-                    <span>SYSTEM FEATURE OVERVIEW</span>
-                </button>
-                <button onclick="clearAllData()" class="btn-active w-full py-2.5 bg-rose-950/40 hover:bg-rose-900/50 border border-rose-500/40 text-rose-300 font-bold text-xs rounded-xl flex items-center justify-center space-x-2 cursor-pointer">
-                    <i class="fa-solid fa-triangle-exclamation"></i>
-                    <span>RESET ALL DATA / NEW ACCOUNT</span>
-                </button>
+                </section>
+                <section class="slset-sec" id="slset-alerts">
+                    <header class="slset-sec-hd"><span class="slset-ico"><i class="fa-solid fa-bell"></i></span><div><h4>System Alerts</h4><p>Push notifications</p></div><span class="slset-num">04</span></header>
+                    <div class="slset-sec-bd">
+                        <div class="slset-row"><span><i class="fa-solid fa-scroll text-system-neon"></i> Daily Quests</span><button onclick="toggleNotification('daily')" id="notif-toggle-daily" class="w-8 h-4 bg-system-900 border border-system-border rounded-full relative cursor-pointer"><div class="w-2.5 h-2.5 bg-slate-500 rounded-full absolute left-1 top-0.5 transition-transform"></div></button></div>
+                        <div class="slset-row"><span><i class="fa-solid fa-flask text-sky-400"></i> Vitals Reminder</span><button onclick="toggleNotification('vitals')" id="notif-toggle-vitals" class="w-8 h-4 bg-system-900 border border-system-border rounded-full relative cursor-pointer"><div class="w-2.5 h-2.5 bg-slate-500 rounded-full absolute left-1 top-0.5 transition-transform"></div></button></div>
+                        <div class="slset-row"><span><i class="fa-solid fa-skull text-rose-500"></i> Dungeon Breaks</span><button onclick="toggleNotification('raid')" id="notif-toggle-raid" class="w-8 h-4 bg-system-900 border border-system-border rounded-full relative cursor-pointer"><div class="w-2.5 h-2.5 bg-slate-500 rounded-full absolute left-1 top-0.5 transition-transform"></div></button></div>
+                    </div>
+                </section>
+                <section class="slset-sec" id="slset-data">
+                    <header class="slset-sec-hd"><span class="slset-ico"><i class="fa-solid fa-database"></i></span><div><h4>Data &amp; Reset</h4><p>Backup, restore &amp; resets</p></div><span class="slset-num">05</span></header>
+                    <div class="slset-sec-bd">
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="exportData()" class="slset-btn"><i class="fa-solid fa-download text-system-neon"></i><span>Backup</span></button>
+                            <label class="slset-btn cursor-pointer"><i class="fa-solid fa-upload text-amber-400"></i><span>Restore</span><input type="file" id="import-file" style="display:none" accept=".json" onchange="importData(event)"></label>
+                        </div>
+                        <button onclick="forceMidnightReset(false)" class="slset-btn warn"><i class="fa-solid fa-rotate"></i><span>Reset Daily Quests &amp; Vitals</span></button>
+                        <p class="slset-hint">Re-rolls today's quests and vitals. Cleared dungeon gates are <strong class="text-white">not</strong> reset.</p>
+                        <button onclick="clearAllData()" class="slset-btn danger"><i class="fa-solid fa-triangle-exclamation"></i><span>Reset All Data / New Account</span></button>
+                    </div>
+                </section>
+                <section class="slset-sec" id="slset-about">
+                    <header class="slset-sec-hd"><span class="slset-ico"><i class="fa-solid fa-circle-info"></i></span><div><h4>About</h4><p>Build information</p></div><span class="slset-num">06</span></header>
+                    <div class="slset-sec-bd">
+                        <div class="slset-about">
+                            <div class="slset-logo"><i class="fa-solid fa-atom"></i></div>
+                            <div class="slset-app">SOLO LEVELING</div>
+                            <div class="slset-app-sub">Daily Quest System</div>
+                            <div class="slset-ver"><span>VERSION 0.90</span><b>PRE-RELEASE</b></div>
+                            <div class="slset-dev">DEVELOPED BY <span class="sl-devtag">OMIGHTY AI</span></div>
+                        </div>
+                        <button onclick="closeSettingsModal(); startGuidedTour(true);" class="slset-btn"><i class="fa-solid fa-route text-system-neon"></i><span>Replay Guided Tour</span><i class="fa-solid fa-chevron-right slset-go"></i></button>
+                    </div>
+                </section>
+                <div class="slset-foot">v0.90 PRE-RELEASE &middot; <span class="sl-devtag">OMIGHTY AI</span></div>
             </div>
         </div>
     </div>
@@ -2423,7 +2381,7 @@
                     if (!localStorage.getItem('solo_leveling_initialized')) {
                         document.getElementById('init-modal').classList.remove('hidden');
                     } else if (!localStorage.getItem('solo_leveling_features_seen')) {
-                        document.getElementById('features-modal').classList.remove('hidden');
+                        startGuidedTour();
                     } else if (!localStorage.getItem('solo_leveling_starter_gifts_claimed')) {
                         triggerStarterGifts(500);
                     }
@@ -2485,15 +2443,13 @@
 
         function dismissFeaturesModal() { 
             localStorage.setItem('solo_leveling_features_seen', 'true'); 
-            document.getElementById('features-modal').classList.add('hidden'); 
             if (!localStorage.getItem('solo_leveling_starter_gifts_claimed')) {
                 triggerStarterGifts(500);
             }
         }
 
-        window.openFeaturesModal = function() {
-            document.getElementById('features-modal').classList.remove('hidden');
-        };
+        window.openFeaturesModal = function() { startGuidedTour(true); };
+        window.startGuidedTour = window.startGuidedTour || function() { dismissFeaturesModal(); };
 
         function loadStateFromStorage() {
             const saved = localStorage.getItem('solo_leveling_v8_data');
@@ -2939,6 +2895,7 @@
 
         let tempInitRestDays = [];   // nothing pre-selected: the hunter picks 1-2 days themselves
         let tempInitBody = null;
+        let tempInitAvatar = null;
         let tempInitClass = 'male';
 
         
@@ -3056,7 +3013,14 @@
             const ph = BODY_DEFAULTS[cls] || BODY_DEFAULTS.male;
             const w = document.getElementById('init-weight-input'), a = document.getElementById('init-age-input');
             if (w) w.placeholder = ph.weight; if (a) a.placeholder = ph.age;
+            if (!tempInitAvatar || tempInitAvatar.forClass !== cls) tempInitAvatar = { type: cls, skin: (tempInitAvatar && tempInitAvatar.skin) || 'light', forClass: cls };
             document.getElementById('init-step-3').classList.add('hidden');
+            document.getElementById('init-step-avatar').classList.remove('hidden');
+            if (window.SLAvatar) SLAvatar.mountPicker('init-avatar-picker', tempInitAvatar, function (a) { tempInitAvatar = Object.assign({}, a, { forClass: cls }); });
+        };
+
+        window.submitInitAvatar = function() {
+            document.getElementById('init-step-avatar').classList.add('hidden');
             document.getElementById('init-step-body').classList.remove('hidden');
             updateInitBodyPreview();
         };
@@ -3080,15 +3044,16 @@
             document.getElementById('summary-alias').innerText = document.getElementById('init-username-input').value.trim() || 'SUNG JIN-WOO';
             document.getElementById('summary-class').innerText = CLASS_QUEST_CONFIGS[tempInitClass].title.toUpperCase();
             document.getElementById('summary-rest').innerText = tempInitRestDays.length > 0 ? tempInitRestDays.join(', ') : 'None';
+            if (window.SLAvatar && tempInitAvatar) SLAvatar.fillSummary('summary-avatar', tempInitAvatar);
             document.getElementById('summary-body').innerText = `${body.weight} lbs • ${body.age} yrs`;
             document.getElementById('summary-vitals').innerText = `${t.water} oz • ${t.cals.toLocaleString()} kcal`;
             document.getElementById('init-step-body').classList.add('hidden');
             document.getElementById('init-step-4').classList.remove('hidden');
         };
 
-        const INIT_STEP_IDS = ['init-step-1', 'init-step-2', 'init-step-3', 'init-step-body', 'init-step-4'];
+        const INIT_STEP_IDS = ['init-step-1', 'init-step-2', 'init-step-3', 'init-step-avatar', 'init-step-body', 'init-step-4'];
         window.prevInitStep = function(step) {
-            const target = step === 'body' ? 'init-step-body' : `init-step-${step}`;
+            const target = (step === 'body' || step === 'avatar') ? `init-step-${step}` : `init-step-${step}`;
             INIT_STEP_IDS.forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', id !== target); });
             if (step === 2) renderInitRestDaysUI();
         };
@@ -3100,6 +3065,7 @@
         window.startOverInit = function() {
             document.getElementById('init-step-4').classList.add('hidden');
             document.getElementById('init-step-body').classList.add('hidden');
+            document.getElementById('init-step-avatar').classList.add('hidden');
             document.getElementById('init-step-3').classList.add('hidden');
             document.getElementById('init-step-2').classList.add('hidden');
             document.getElementById('init-step-1').classList.remove('hidden');
@@ -3147,6 +3113,7 @@
             const initInput = document.getElementById('init-username-input'); if (initInput && initInput.value.trim()) window.appState.hunterName = initInput.value.trim();
             window.appState.profileClass = cls; window.appState.restDays = [...tempInitRestDays]; window.appState.dailyQuestState.targets = generateDailyTargets(cls);
             if (tempInitBody) { window.appState.bodyWeight = tempInitBody.weight; window.appState.age = tempInitBody.age; }
+            if (tempInitAvatar) window.appState.avatar = { type: tempInitAvatar.type, skin: tempInitAvatar.skin };
             window.appState.activeAura = (cls === 'female') ? 'pink' : 'default';
 
             // Permanently reserve unique username in local & cloud registries
@@ -3171,9 +3138,9 @@
             applyTheme(); checkRestDayAutoCompletion(); resetCurrentRoutine(); saveStateToStorage(); renderDailyQuests(); renderNutritionSection(); renderPlayerHUD();
             if (window.syncHunterToLeaderboard) window.syncHunterToLeaderboard();
             
-            // Show the Feature Overview page during initial setup
+            // Guided tour during initial setup
             if (!localStorage.getItem('solo_leveling_features_seen')) {
-                document.getElementById('features-modal').classList.remove('hidden');
+                setTimeout(() => startGuidedTour(), 450);
             } else if (!localStorage.getItem('solo_leveling_starter_gifts_claimed')) {
                 triggerStarterGifts(600);
             }
@@ -5551,15 +5518,6 @@
             fig.innerHTML = SHADOW[m[1]]();
             i.replaceWith(fig);
         });
-        const lvl = (window.appState && window.appState.playerLevel) || 1;
-        db.filter(s => lvl < s.reqLevel).forEach(s => {
-            const card = document.createElement('div');
-            card.className = 'sl-shadow-locked bg-system-950 border border-system-border/40 rounded-xl p-3 flex flex-col items-center text-center relative overflow-hidden';
-            card.innerHTML = `<span class="sl-shadow-fig text-slate-500">${(SHADOW[s.id] || SHADOW.infantry)()}</span>
-                <h4 class="font-black text-slate-500 text-xs relative z-10">${s.name}</h4>
-                <span class="text-[9px] font-bold text-slate-600 relative z-10"><i class="fa-solid fa-lock mr-1"></i>EXTRACT AT LV. ${s.reqLevel}</span>`;
-            grid.appendChild(card);
-        });
     }
 
     const INV_MAP = {
@@ -6207,7 +6165,7 @@
             window[name] = w;
         }
         wrap('renderActiveRoutine', function () { decorate(); sync(); });
-        wrap('switchRoutine', function (a) { if (!a[1]) setTimeout(function () { sync(); playEntry(); }, 320); else sync(); });
+        wrap('switchRoutine', function (a) { var first = !window.SLGateEntry || window.SLGateEntry.shouldPlay(a[0]); if (!a[1]) setTimeout(function () { sync(); if (first) playEntry(); }, 320); else sync(); });
 
         function start() {
             var watch = new MutationObserver(function () { safe(sync); });
@@ -7731,6 +7689,1063 @@
     }
     window.SLMuscle = { svg, musclesFor, computeLoads, render, LABEL };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+
+<!-- ===== SL GATES 2: darker gate panels, animated boss gate, seal-break unlock cinematic, entry-once rule ===== -->
+<style id="sl-gates2-css">
+    /* ---------- darker gate panels ---------- */
+    #gate-selection-grid [id^="gate-card-"] {
+        background-color: rgba(8, 12, 20, .84) !important;
+        -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3);
+    }
+    body[data-sl-gate] #routine-info-card { background-color: rgba(8, 12, 20, .55) !important; }
+    body[data-sl-gate] #exercise-list-container > div { background-color: rgba(8, 12, 20, .5) !important; }
+
+    /* ---------- boss gate: throne-room vortex ---------- */
+    #gate-card-boss { isolation: isolate; border-color: rgba(251, 191, 36, .35) !important; }
+    #gate-card-boss .sl-portal-art { display: none !important; }
+    #gate-card-boss > .slb-bg { position: absolute !important; inset: 0; z-index: 0 !important; pointer-events: none; overflow: hidden; border-radius: inherit; }
+    #gate-card-boss > :not(.slb-bg) { position: relative; z-index: 2; text-shadow: 0 1px 3px rgba(0,0,0,.9); }
+    .slb-bg .slb-base { position: absolute; inset: 0;
+        background:
+            radial-gradient(60% 110% at 12% 30%, rgba(127, 29, 29, .8), transparent 65%),
+            radial-gradient(30% 50% at 12% 30%, rgba(251, 146, 60, .22), transparent 70%),
+            linear-gradient(100deg, #1f0610 0%, #14040b 50%, #07030a 100%); }
+    .slb-bg .slb-vortex { position: absolute; width: 360px; height: 360px; left: -115px; top: 76px; margin-top: -180px; border-radius: 50%;
+        background: conic-gradient(from 0deg, transparent 0 8%, rgba(225, 29, 72, .55) 14%, transparent 24%, rgba(251, 191, 36, .32) 36%, transparent 46%,
+            rgba(225, 29, 72, .5) 60%, transparent 70%, rgba(251, 146, 60, .35) 82%, transparent 92%);
+        -webkit-mask: radial-gradient(circle, transparent 0 12%, #000 30%, #000 55%, transparent 70%);
+        mask: radial-gradient(circle, transparent 0 12%, #000 30%, #000 55%, transparent 70%);
+        filter: blur(3px); animation: slb-spin 9s linear infinite; }
+    .slb-bg .slb-vortex.v2 { width: 230px; height: 230px; margin-top: -115px; left: -50px; opacity: .8; animation-duration: 5.5s; animation-direction: reverse; filter: blur(1.5px); }
+    .slb-bg .slb-core { position: absolute; width: 150px; height: 150px; left: -10px; top: 76px; margin-top: -75px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(251,191,36,.55) 0%, rgba(225,29,72,.45) 35%, rgba(225, 29, 72, 0) 70%);
+        animation: slb-core 2.4s ease-in-out infinite; mix-blend-mode: screen; }
+    .slb-bg .slb-eyes { display: none; position: absolute; right: 44px; top: 50%; margin-top: -4px; width: 32px; height: 8px; animation: slb-eyes 6s ease-in-out infinite; }
+    .slb-bg .slb-eyes i { position: absolute; top: 0; width: 11px; height: 4px; background: #fef3c7; border-radius: 50% 50% 50% 50% / 80% 80% 20% 20%;
+        box-shadow: 0 0 6px #fbbf24, 0 0 14px #e11d48; }
+    .slb-bg .slb-eyes i:first-child { left: 0; transform: rotate(14deg); }
+    .slb-bg .slb-eyes i:last-child { right: 0; transform: rotate(-14deg); }
+    .slb-bg .slb-fog { position: absolute; left: -40%; right: -40%; height: 70%; bottom: -25%;
+        background: radial-gradient(50% 60% at 30% 60%, rgba(159, 18, 57, .45), transparent 70%), radial-gradient(40% 50% at 75% 40%, rgba(120, 53, 15, .35), transparent 70%);
+        filter: blur(8px); animation: slb-fog 14s ease-in-out infinite alternate; }
+    .slb-bg .slb-fog.f2 { top: -30%; bottom: auto; opacity: .6; animation-duration: 19s; animation-direction: alternate-reverse; }
+    .slb-bg .slb-ember { position: absolute; bottom: -6px; width: 3px; height: 3px; border-radius: 50%; background: #fbbf24;
+        box-shadow: 0 0 6px #f97316, 0 0 10px #e11d48; opacity: 0; animation: slb-ember linear infinite; }
+    .slb-bg .slb-bolt { position: absolute; inset: 0; background: radial-gradient(60% 90% at 12% 30%, rgba(254, 205, 211, .4), transparent 60%);
+        opacity: 0; animation: slb-bolt 7s steps(1) infinite; mix-blend-mode: screen; }
+    .slb-bg .slb-frame { position: absolute; inset: 0; border-radius: inherit; padding: 1.5px;
+        background: conic-gradient(from var(--slb-a, 0deg), #fbbf24, #e11d48 20%, transparent 35%, transparent 60%, #e11d48 75%, #fbbf24);
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+        mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+        animation: slb-frame 4s linear infinite; opacity: .9; }
+    .slb-bg .slb-tag { position: absolute; top: 0; right: 18px; padding: 2px 8px 3px; font: 900 8px ui-monospace, monospace; letter-spacing: .25em;
+        color: #1c0508; background: linear-gradient(90deg, #fbbf24, #f97316); clip-path: polygon(0 0, 100% 0, 92% 100%, 8% 100%); }
+    #gate-card-boss.grayscale .slb-bg, #gate-card-boss.gate-locked .slb-bg { filter: saturate(.35) brightness(.7); }
+    #gate-card-boss.grayscale .slb-bg *, #gate-card-boss.gate-locked .slb-bg * { animation-duration: 18s; }
+    @property --slb-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+    @keyframes slb-frame { to { --slb-a: 360deg; } }
+    @keyframes slb-spin { to { transform: rotate(360deg); } }
+    @keyframes slb-core { 50% { transform: scale(1.25); opacity: .75; } }
+    @keyframes slb-eyes { 0%, 40%, 100% { opacity: 0; } 48%, 70% { opacity: 1; } 72% { opacity: .1; } 74%, 86% { opacity: 1; } }
+    @keyframes slb-fog { to { transform: translateX(22%); } }
+    @keyframes slb-ember { 0% { transform: translate(0, 0); opacity: 0; } 12% { opacity: 1; } 100% { transform: translate(var(--dx, 10px), -150px); opacity: 0; } }
+    @keyframes slb-bolt { 0%, 61%, 66%, 100% { opacity: 0; } 62% { opacity: 1; } 63% { opacity: .2; } 64% { opacity: .9; } }
+
+    /* ---------- seal-break unlock cinematic ---------- */
+    #slu { position: fixed; inset: 0; z-index: 160; display: flex; align-items: center; justify-content: center; pointer-events: all; overflow: hidden;
+        --c: #38bdf8; --c2: #a5f3fc; font-family: ui-monospace, monospace; animation: slu-out .35s 2.6s ease forwards; }
+    #slu.red { --c: #f43f5e; --c2: #fbbf24; }
+    #slu .slu-dim { position: absolute; inset: 0; background: radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--c) 18%, rgba(2,4,8,.8)), rgba(2, 4, 8, .94) 60%);
+        -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: slu-fade .3s ease both; }
+    #slu .slu-stage { position: relative; width: 300px; height: 300px; margin-top: -60px; animation: slu-shake .42s 1.08s linear 1 both; }
+    #slu .slu-stage > * { position: absolute; inset: 0; }
+    #slu .slu-seal { color: var(--c); animation: slu-seal-in .55s cubic-bezier(.2,1.3,.4,1) both, slu-hide 0s 1.5s forwards; filter: drop-shadow(0 0 10px var(--c)); }
+    #slu .slu-seal .ring1 { transform-origin: center; animation: slb-spin 9s linear infinite; }
+    #slu .slu-seal .ring2 { transform-origin: center; animation: slb-spin 6s linear infinite reverse; }
+    #slu .slu-seal .glowup { animation: slu-glowup .5s 1s ease-in both; }
+    #slu .slu-crack { stroke: #fff; stroke-width: 2.2; fill: none; stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 0 4px var(--c2));
+        animation: slu-draw .4s ease-in forwards; }
+    #slu .slu-chain { color: color-mix(in srgb, var(--c) 55%, #94a3b8); animation: slu-hide 0s 1.5s forwards; }
+    #slu .slu-chain .l { animation: slu-chain-l .5s 1.5s cubic-bezier(.3,.6,.4,1) forwards; }
+    #slu .slu-chain .r { animation: slu-chain-r .5s 1.5s cubic-bezier(.3,.6,.4,1) forwards; }
+    #slu .slu-chain { animation: none; }
+    #slu .slu-key { display: flex; align-items: center; justify-content: center; animation: slu-key 1.15s cubic-bezier(.3,1.2,.5,1) both, slu-key-out .5s 1.5s ease-in forwards; }
+    #slu .slu-key > * { width: 74px; height: 74px; filter: drop-shadow(0 0 12px var(--c)); }
+    #slu .slu-key svg { width: 100%; height: 100%; }
+    #slu .slu-shard { opacity: 0; background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--c) 30%, #0b1220) 0 30%, color-mix(in srgb, var(--c) 55%, #0b1220) 75%, var(--c) 78%, transparent 79%);
+        animation: slu-shard .9s 1.5s cubic-bezier(.15,.7,.3,1) forwards; filter: drop-shadow(0 0 6px var(--c)); }
+    #slu .slu-wave { border-radius: 50%; border: 3px solid var(--c2); opacity: 0; animation: slu-wave .8s 1.5s ease-out forwards; box-shadow: 0 0 30px var(--c), inset 0 0 30px var(--c); }
+    #slu .slu-wave.w2 { border-color: var(--c); animation-delay: 1.62s; animation-duration: 1s; }
+    #slu .slu-beam { position: absolute; left: 50%; top: -10%; bottom: -10%; width: 120px; margin-left: -60px;
+        background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c2) 55%, transparent), #fff, color-mix(in srgb, var(--c2) 55%, transparent), transparent);
+        opacity: 0; transform: scaleX(0); animation: slu-beam .9s 1.5s ease-out forwards; mix-blend-mode: screen; }
+    #slu .slu-flash { position: absolute; inset: 0; background: radial-gradient(circle at 50% 46%, #fff, var(--c2) 30%, transparent 70%); opacity: 0; animation: slu-flash .55s 1.48s ease-out forwards; }
+    #slu .slu-text { position: absolute; left: 0; right: 0; top: 50%; margin-top: 110px; text-align: center; opacity: 0; animation: slu-text .5s 1.65s cubic-bezier(.2,1.3,.4,1) forwards; }
+    #slu .slu-text small { display: block; font-size: 10px; letter-spacing: .4em; color: var(--c2); font-weight: 900; }
+    #slu .slu-text h3 { font-family: 'Cinzel', serif; font-size: 26px; font-weight: 900; letter-spacing: .14em; color: #fff; margin: 6px 0 4px;
+        text-shadow: 0 0 18px var(--c), 2px 0 0 color-mix(in srgb, var(--c) 70%, transparent), -2px 0 0 color-mix(in srgb, var(--c2) 60%, transparent);
+        animation: slu-glitch .5s 1.7s steps(2) 2; }
+    #slu .slu-text p { font-size: 10px; letter-spacing: .3em; color: #cbd5e1; font-weight: 700; }
+    #slu .slu-status { position: absolute; left: 0; right: 0; top: 50%; margin-top: 110px; text-align: center; font-size: 10px; letter-spacing: .35em; color: var(--c); font-weight: 900;
+        animation: slu-blink .3s steps(2) infinite, slu-hide 0s 1.5s forwards; }
+    main.slu-quake { animation: slu-shake .45s 1 linear; }
+    .slu-card-burst { box-shadow: 0 0 0 2px var(--slu-c, #38bdf8), 0 0 40px var(--slu-c, #38bdf8) !important; transition: box-shadow .3s; }
+
+    @keyframes slu-fade { from { opacity: 0; } }
+    @keyframes slu-out { to { opacity: 0; visibility: hidden; } }
+    @keyframes slu-hide { to { opacity: 0; visibility: hidden; } }
+    @keyframes slu-seal-in { from { opacity: 0; transform: scale(1.7) rotate(-50deg); } }
+    @keyframes slu-glowup { to { fill: color-mix(in srgb, var(--c) 35%, transparent); } }
+    @keyframes slu-draw { to { stroke-dashoffset: 0; } }
+    @keyframes slu-key { 0% { opacity: 0; transform: translateY(170px) scale(.5) rotate(-90deg); } 45% { opacity: 1; transform: translateY(0) scale(1) rotate(-90deg); }
+        62% { transform: translateY(0) scale(.92) rotate(-90deg); } 100% { opacity: 1; transform: translateY(0) scale(.92) rotate(0deg); } }
+    @keyframes slu-key-out { to { opacity: 0; transform: scale(2.4); filter: blur(4px); } }
+    @keyframes slu-shard { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(.7); } }
+    @keyframes slu-wave { 0% { opacity: 1; transform: scale(.3); } 100% { opacity: 0; transform: scale(2.6); } }
+    @keyframes slu-beam { 0% { opacity: 0; transform: scaleX(0); } 25% { opacity: 1; transform: scaleX(1.3); } 100% { opacity: 0; transform: scaleX(.2); } }
+    @keyframes slu-flash { 0% { opacity: 0; } 20% { opacity: .95; } 100% { opacity: 0; } }
+    @keyframes slu-text { from { opacity: 0; transform: scale(1.6); letter-spacing: .6em; } to { opacity: 1; transform: none; } }
+    @keyframes slu-glitch { 50% { transform: translateX(3px) skewX(-8deg); } }
+    @keyframes slu-blink { 50% { opacity: .35; } }
+    @keyframes slu-chain-l { to { transform: translate(-150px, -40px) rotate(-25deg); opacity: 0; } }
+    @keyframes slu-chain-r { to { transform: translate(150px, 40px) rotate(25deg); opacity: 0; } }
+    @keyframes slu-shake { 0%,100% { transform: translate(0,0); } 10% { transform: translate(-4px,2px); } 20% { transform: translate(5px,-3px); } 30% { transform: translate(-6px,-2px); }
+        40% { transform: translate(6px,3px); } 50% { transform: translate(-5px,4px); } 60% { transform: translate(4px,-4px); } 70% { transform: translate(-3px,2px); } 85% { transform: translate(2px,-1px); } }
+
+    @media (prefers-reduced-motion: reduce) {
+        .slb-bg *, #slu, #slu * { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
+    }
+</style>
+<script>
+(function () {
+    function safe(fn) { try { fn(); } catch (e) { console.warn('[SL Gates2]', e); } }
+
+    /* ================= entry-intro once rule ================= */
+    var EKEY = 'sl_gate_entry_v1';
+    function readSeen() { var s; try { s = JSON.parse(localStorage.getItem(EKEY) || 'null'); } catch (e) {} if (!s || s.date !== new Date().toDateString()) s = { date: new Date().toDateString(), seen: {} }; return s; }
+    function writeSeen(s) { try { localStorage.setItem(EKEY, JSON.stringify(s)); } catch (e) {} }
+    window.SLGateEntry = {
+        // true only the first time a gate is entered (per day); re-entries skip the intro
+        shouldPlay: function (key) { var s = readSeen(); if (s.seen[key]) return false; s.seen[key] = 1; writeSeen(s); return true; },
+        markSeen: function (key) { var s = readSeen(); s.seen[key] = 1; writeSeen(s); }
+    };
+
+    /* ================= boss gate background ================= */
+    function decorateBoss() {
+        var card = document.getElementById('gate-card-boss'); if (!card || card.querySelector(':scope > .slb-bg')) return;
+        var embers = '';
+        for (var i = 0; i < 14; i++) {
+            embers += '<i class="slb-ember" style="left:' + (8 + Math.random() * 90).toFixed(1) + '%;animation-duration:' + (2.6 + Math.random() * 3).toFixed(2) +
+                's;animation-delay:' + (-Math.random() * 5).toFixed(2) + 's;--dx:' + (Math.random() * 40 - 20).toFixed(0) + 'px"></i>';
+        }
+        var bg = document.createElement('div'); bg.className = 'slb-bg';
+        bg.innerHTML = '<div class="slb-base"></div><div class="slb-fog f2"></div><div class="slb-vortex"></div><div class="slb-vortex v2"></div>' +
+            '<div class="slb-core"></div><div class="slb-eyes"><i></i><i></i></div><div class="slb-fog"></div>' + embers +
+            '<div class="slb-bolt"></div><div class="slb-frame"></div><div class="slb-tag">S-RANK THREAT</div>';
+        card.insertBefore(bg, card.firstChild);
+    }
+
+    /* ================= seal-break unlock cinematic ================= */
+    function sealSvg() {
+        var ticks = '', i, a;
+        for (i = 0; i < 60; i++) { a = i * 6; ticks += '<rect x="-1" y="-128" width="2" height="' + (i % 5 ? 6 : 12) + '" transform="rotate(' + a + ')" fill="currentColor" opacity="' + (i % 5 ? .55 : 1) + '"/>'; }
+        var runes = '';
+        for (i = 0; i < 12; i++) { a = i * 30 + 15; runes += '<path d="M-4,-104 L0,-112 L4,-104 M0,-112 L0,-98 M-4,-101 L4,-101" transform="rotate(' + a + ')" stroke="currentColor" stroke-width="1.4" fill="none"/>'; }
+        function tri(r, rot) { var p = []; for (var k = 0; k < 3; k++) { var t = (rot + k * 120) * Math.PI / 180; p.push((Math.sin(t) * r).toFixed(1) + ',' + (-Math.cos(t) * r).toFixed(1)); } return p.join(' '); }
+        var cracks = [
+            'M0,0 L18,-22 L14,-46 L34,-70 L30,-96 L48,-120', 'M0,0 L-24,-10 L-46,-4 L-70,-22 L-98,-16 L-124,-30',
+            'M0,0 L-8,26 L-30,44 L-26,72 L-50,96 L-56,122', 'M0,0 L26,14 L50,8 L66,34 L96,40 L118,62',
+            'M0,0 L6,-30 L-14,-52 L-8,-84', 'M0,0 L30,-6 L58,-30 L88,-24', 'M0,0 L-22,28 L-54,30 L-80,58', 'M0,0 L12,32 L36,50 L40,84'
+        ].map(function (d, n) { return '<path class="slu-crack" pathLength="1" d="' + d + '" style="animation-delay:' + (1.0 + n * .05).toFixed(2) + 's"/>'; }).join('');
+        return '<svg viewBox="-150 -150 300 300">' +
+            '<circle r="132" fill="none" stroke="currentColor" stroke-width="2.5"/>' +
+            '<g class="ring1">' + ticks + '</g>' +
+            '<circle r="116" fill="none" stroke="currentColor" stroke-width="1" opacity=".6"/>' +
+            '<g class="ring2">' + runes + '<polygon points="' + tri(94, 0) + '" fill="none" stroke="currentColor" stroke-width="1.6"/>' +
+            '<polygon points="' + tri(94, 60) + '" fill="none" stroke="currentColor" stroke-width="1.6"/></g>' +
+            '<circle r="94" fill="none" stroke="currentColor" stroke-width="1.4"/>' +
+            '<circle class="glowup" r="56" fill="rgba(5,10,18,.85)" stroke="currentColor" stroke-width="2.5"/>' +
+            '<circle r="44" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 5"/>' +
+            cracks + '</svg>';
+    }
+    function chainSvg() {
+        function links(x1, y1, x2, y2, n) {
+            var s = '', ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+            for (var i = 0; i < n; i++) {
+                var t = i / (n - 1), x = x1 + (x2 - x1) * t, y = y1 + (y2 - y1) * t;
+                s += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="9" ry="' + (i % 2 ? 3 : 5) + '" transform="rotate(' + ang.toFixed(1) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')" fill="none" stroke="currentColor" stroke-width="' + (i % 2 ? 3.4 : 2.4) + '"/>';
+            }
+            return s;
+        }
+        return '<svg viewBox="-150 -150 300 300" style="overflow:visible">' +
+            '<g class="l">' + links(-210, -90, -8, -4, 14) + links(-210, 90, -8, 4, 14) + '</g>' +
+            '<g class="r">' + links(8, 4, 210, 90, 14) + links(8, -4, 210, -90, 14) + '</g></svg>';
+    }
+    function shards() {
+        var out = '', n = 14, a0 = Math.random() * 30;
+        for (var i = 0; i < n; i++) {
+            var s = (a0 + i * 360 / n) * Math.PI / 180, e = (a0 + (i + 1) * 360 / n) * Math.PI / 180, m = (s + e) / 2;
+            var R = 46, jitter = 3 + Math.random() * 4;
+            var pts = ['50% 50%',
+                (50 + Math.sin(s) * R).toFixed(1) + '% ' + (50 - Math.cos(s) * R).toFixed(1) + '%',
+                (50 + Math.sin(m) * (R + jitter)).toFixed(1) + '% ' + (50 - Math.cos(m) * (R + jitter)).toFixed(1) + '%',
+                (50 + Math.sin(e) * R).toFixed(1) + '% ' + (50 - Math.cos(e) * R).toFixed(1) + '%'];
+            var dist = 170 + Math.random() * 120;
+            out += '<div class="slu-shard" style="clip-path:polygon(' + pts.join(',') + ');--dx:' + (Math.sin(m) * dist).toFixed(0) + 'px;--dy:' + (-Math.cos(m) * dist).toFixed(0) +
+                'px;--r:' + (Math.random() * 240 - 120).toFixed(0) + 'deg;animation-delay:' + (1.5 + Math.random() * .06).toFixed(2) + 's"></div>';
+        }
+        return out;
+    }
+    function gateLabel(gateId, card) {
+        var h = card && card.querySelector('h3, h4');
+        var name = h ? h.textContent.trim() : String(gateId).toUpperCase();
+        return name.toUpperCase();
+    }
+
+    window.animateGateUnlock = function (gateId, keyType, onComplete) {
+        var isRed = keyType === 'red';
+        var card = document.getElementById(gateId === 'boss' ? 'gate-card-boss' : 'gate-card-' + gateId);
+        safe(function () { if (typeof playUnlockAudio === 'function') playUnlockAudio(isRed); });
+        safe(function () { if (navigator.vibrate) setTimeout(function () { navigator.vibrate([30, 60, 30, 60, 120]); }, 1100); });
+        SLGateEntry.markSeen(gateId);   // the seal cinematic replaces the entry intro for this gate
+
+        var G = window.SLGFX, keyArt = '';
+        try { keyArt = G && G.item && G.item.key ? '<span>' + G.item.key(isRed ? '#f43f5e' : '#38bdf8') + '</span>' : ''; } catch (e) {}
+        if (!keyArt) keyArt = '<span style="display:flex;align-items:center;justify-content:center"><i class="fa-solid fa-key" style="font-size:54px;color:var(--c)"></i></span>';
+
+        var old = document.getElementById('slu'); if (old) old.remove();
+        var el = document.createElement('div'); el.id = 'slu'; if (isRed) el.className = 'red';
+        el.innerHTML = '<div class="slu-dim"></div><div class="slu-beam"></div>' +
+            '<div class="slu-stage"><div class="slu-wave"></div><div class="slu-wave w2"></div>' + shards() +
+            '<div class="slu-chain">' + chainSvg() + '</div><div class="slu-seal">' + sealSvg() + '</div><div class="slu-key">' + keyArt + '</div></div>' +
+            '<div class="slu-flash"></div>' +
+            '<div class="slu-status">[ ' + (isRed ? 'RED KEY' : 'BLUE KEY') + ' INSERTED &middot; BREAKING SEAL ]</div>' +
+            '<div class="slu-text"><small>[ SEAL SHATTERED ]</small><h3>ACCESS GRANTED</h3><p>' + gateLabel(gateId, card) + (isRed ? ' &middot; S-RANK' : '') + '</p></div>';
+        document.body.appendChild(el);
+
+        var main = document.querySelector('main');
+        setTimeout(function () { if (main) { main.classList.remove('slu-quake'); void main.offsetWidth; main.classList.add('slu-quake'); } }, 1480);
+        if (card) { card.style.setProperty('--slu-c', isRed ? '#f43f5e' : '#38bdf8'); setTimeout(function () { card.classList.add('slu-card-burst'); }, 1500); }
+
+        var done = false;
+        function finish() {
+            if (done) return; done = true;
+            if (main) main.classList.remove('slu-quake');
+            if (card) card.classList.remove('slu-card-burst');
+            if (onComplete) safe(onComplete);
+        }
+        setTimeout(finish, 2650);
+        setTimeout(function () { el.remove(); }, 3050);
+    };
+
+    /* ================= hooks ================= */
+    function wrap(name, after) {
+        var fn = window[name]; if (typeof fn !== 'function' || fn.__slg2) return;
+        var w = function () { var r = fn.apply(this, arguments); safe(after); return r; };
+        Object.keys(fn).forEach(function (p) { w[p] = fn[p]; });
+        w.__slg2 = true; window[name] = w;
+    }
+    function init() { wrap('renderGateSelection', decorateBoss); safe(decorateBoss); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+
+<!-- ===== SL AVATAR: anime hunter portraits, creation picker (setup + settings), avatar display ===== -->
+<style id="sl-avatar-css">
+    .sla-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .sla-svg .sla-eyes { transform-box: fill-box; transform-origin: center; animation: sla-blink 5.5s infinite; }
+    .sla-svg .sla-iris { filter: drop-shadow(0 0 1.6px var(--sl-neon, #38bdf8)); }
+    .sla-svg .sla-trim { filter: drop-shadow(0 0 1.5px var(--sl-neon, #38bdf8)); }
+    @keyframes sla-blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
+
+    /* ---- picker ---- */
+    .sla-picker { display: grid; grid-template-columns: 132px 1fr; gap: 12px; align-items: center; text-align: left; }
+    .sla-stage { position: relative; width: 132px; height: 152px; }
+    .sla-stage .sla-ring { position: absolute; inset: 6px; border-radius: 50%;
+        background: conic-gradient(from 0deg, transparent, color-mix(in srgb, var(--sl-neon,#38bdf8) 70%, transparent), transparent 40%, color-mix(in srgb, var(--sl-accent,#8b5cf6) 70%, transparent) 70%, transparent);
+        -webkit-mask: radial-gradient(circle, transparent 62%, #000 63%, #000 66%, transparent 67%); mask: radial-gradient(circle, transparent 62%, #000 63%, #000 66%, transparent 67%);
+        animation: sla-spin 7s linear infinite; }
+    .sla-stage .sla-halo { position: absolute; left: 14px; right: 14px; top: 10px; height: 112px; border-radius: 50%;
+        background: radial-gradient(circle, color-mix(in srgb, var(--sl-neon,#38bdf8) 28%, transparent), transparent 68%); animation: sla-breath 3s ease-in-out infinite; }
+    .sla-stage .sla-port { position: absolute; inset: 0 6px 0; animation: sla-float 3.4s ease-in-out infinite; }
+    .sla-stage .sla-port.sla-swap { animation: sla-swap .45s cubic-bezier(.2,1.3,.4,1), sla-float 3.4s .45s ease-in-out infinite; }
+    .sla-stage .sla-base { position: absolute; left: 10px; right: 10px; bottom: 0; height: 2px;
+        background: linear-gradient(90deg, transparent, var(--sl-neon,#38bdf8), transparent); box-shadow: 0 0 10px var(--sl-neon,#38bdf8); }
+    .sla-ctrls { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .sla-lbl { font-size: 9px; font-weight: 900; letter-spacing: .2em; color: #94a3b8; text-transform: uppercase; margin-bottom: 5px; }
+    .sla-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+    .sla-seg button, .sla-skin button {
+        font: 800 9.5px ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: #94a3b8; cursor: pointer;
+        background: rgba(8,12,20,.55); border: 1px solid rgba(148,163,184,.25); padding: 7px 2px 6px;
+        clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); transition: color .2s, border-color .2s, background .2s;
+        display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .sla-seg button .sla-mini { width: 26px; height: 26px; }
+    .sla-seg button.on, .sla-skin button.on { color: #fff; border-color: var(--sl-neon,#38bdf8);
+        background: linear-gradient(180deg, color-mix(in srgb, var(--sl-neon,#38bdf8) 26%, transparent), rgba(8,12,20,.6)); }
+    .sla-skin { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+    .sla-skin button { flex-direction: row; justify-content: center; gap: 6px; padding: 7px 4px; }
+    .sla-skin i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.5); display: inline-block; }
+    .sla-skin button.on i { box-shadow: 0 0 0 2px var(--sl-neon,#38bdf8); }
+    .sla-tag { font-size: 9px; color: #64748b; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; }
+    .sla-sum-mini { width: 26px; height: 30px; display: inline-block; }
+    @keyframes sla-spin { to { transform: rotate(360deg); } }
+    @keyframes sla-breath { 50% { opacity: .55; transform: scale(.94); } }
+    @keyframes sla-float { 50% { transform: translateY(-3px); } }
+    @keyframes sla-swap { from { opacity: 0; transform: scale(.85) translateY(8px); filter: brightness(2.2) blur(2px); } }
+
+    /* ---- header avatar (replaces the rank crest) ---- */
+    header .sla-hdr-box { position: relative; overflow: visible !important; padding: 0 !important;
+        background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--sl-neon,#38bdf8) 32%, #0b1220), #070b12 72%) !important; }
+    header .sla-hdr-box .sl-hdr-crest, header .sla-hdr-box > i.fa-shield-halved { display: none !important; }
+    header .sla-hdr-box .sla-hdr { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; display: block; }
+    header .sla-hdr-box .sla-hdr .sla-svg { width: 100%; height: 100%; transform: translateY(9px) scale(1.65); }
+    header .sla-hdr-box #ap-badge { z-index: 3; }
+    /* ---- avatars in the drawer and hub ---- */
+    #profile-drawer .sla-drawer { width: 64px !important; height: 64px !important; border-radius: 50% !important; overflow: hidden; padding: 0 !important;
+        background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--sl-neon,#38bdf8) 30%, #0b1220), #070b12 70%) !important;
+        border: 1.5px solid var(--sl-neon,#38bdf8); box-shadow: 0 0 14px color-mix(in srgb, var(--sl-neon,#38bdf8) 45%, transparent) !important; }
+    #profile-drawer .sla-drawer .sla-svg { width: 100%; height: 100%; transform: translateY(5px) scale(1.12); }
+    .slh-avatar .fig.sla-fig { inset: 14px 14px 10px !important; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--sl-neon) 55%, transparent)) !important;
+        clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+    @media (prefers-reduced-motion: reduce) { .sla-svg .sla-eyes, .sla-stage * { animation: none !important; } }
+</style>
+<script>
+(function () {
+    var SKIN = {
+        light: { base: '#f6d5bf', shade: '#e3ae92', deep: '#c98b6f', blush: '#f29aa8', lip: '#c2626f', mouth: '#8a3f36', label: 'Light' },
+        brown: { base: '#8d5b3d', shade: '#6d4229', deep: '#55301c', blush: '#c0645a', lip: '#5e2a1d', mouth: '#3f1a10', label: 'Brown' }
+    };
+    var TYPES = {
+        male:   { label: 'Male',   hair: '#121826', hairHi: '#3b4a66' },
+        female: { label: 'Female', hair: '#1d1830', hairHi: '#6b5aa6' },
+        child:  { label: 'Child',  hair: '#3a2416', hairHi: '#86532f' }
+    };
+    var uid = 0;
+    var NEON = 'var(--sl-neon, #38bdf8)';
+
+    function eye(o) {
+        // one eye drawn for the viewer's left; mirrored for the right
+        var id = 'slaE' + (++uid);
+        var cx = o.cx, cy = o.cy, w = o.w, h = o.h;
+        var sclera = 'M' + (cx - w) + ',' + (cy - h * .2) + ' C' + (cx - w * .5) + ',' + (cy - h) + ' ' + (cx + w * .55) + ',' + (cy - h) + ' ' + (cx + w) + ',' + (cy - h * .35) +
+            ' C' + (cx + w * .75) + ',' + (cy + h * .75) + ' ' + (cx - w * .55) + ',' + (cy + h * .85) + ' ' + (cx - w) + ',' + (cy - h * .2) + ' Z';
+        var lid = 'M' + (cx - w - .8) + ',' + (cy - h * .1) + ' C' + (cx - w * .5) + ',' + (cy - h * 1.15) + ' ' + (cx + w * .55) + ',' + (cy - h * 1.15) + ' ' + (cx + w + .6) + ',' + (cy - h * .4);
+        var s = '<clipPath id="' + id + '"><path d="' + sclera + '"/></clipPath>' +
+            '<path d="' + sclera + '" fill="#fbfdff"/>' +
+            '<g clip-path="url(#' + id + ')">' +
+                '<ellipse class="sla-iris" cx="' + (cx + .3) + '" cy="' + (cy + h * .12) + '" rx="' + o.ir + '" ry="' + (o.ir * 1.18) + '" style="fill:' + NEON + '"/>' +
+                '<ellipse cx="' + (cx + .3) + '" cy="' + (cy + h * .12 - o.ir * .35) + '" rx="' + o.ir + '" ry="' + (o.ir * .7) + '" fill="#0b1220" opacity=".45"/>' +
+                '<ellipse cx="' + (cx + .3) + '" cy="' + (cy + h * .18) + '" rx="' + (o.ir * .42) + '" ry="' + (o.ir * .62) + '" fill="#05080f"/>' +
+                '<circle cx="' + (cx - o.ir * .35) + '" cy="' + (cy - o.ir * .25) + '" r="' + (o.ir * .32) + '" fill="#fff"/>' +
+                '<circle cx="' + (cx + o.ir * .45) + '" cy="' + (cy + o.ir * .55) + '" r="' + (o.ir * .15) + '" fill="#fff" opacity=".85"/>' +
+            '</g>' +
+            '<path d="' + lid + '" fill="none" stroke="#141018" stroke-width="' + o.lw + '" stroke-linecap="round"/>';
+        if (o.lash) s += '<path d="M' + (cx - w - .6) + ',' + (cy - h * .15) + ' l-2.8,-1.6 M' + (cx - w + .6) + ',' + (cy - h * .62) + ' l-2.4,-2.4" stroke="#141018" stroke-width="1.2" stroke-linecap="round"/>';
+        return s;
+    }
+    function mirror(inner) { return '<g>' + inner + '</g><g transform="translate(120,0) scale(-1,1)">' + inner + '</g>'; }
+
+    function portrait(type, skin) {
+        var T = TYPES[type] || TYPES.male, K = SKIN[skin] || SKIN.light, H = T.hair, HH = T.hairHi;
+        var s = '<svg class="sla-svg" viewBox="0 0 120 140" aria-hidden="true">';
+        if (type === 'female') {
+            s += // long back hair
+                '<path d="M31,58 C27,33 42,17 60,16 C78,17 93,33 89,58 C91,80 95,101 100,122 C90,121 83,113 80,102 L80,72 L40,72 L40,102 C37,113 30,121 20,122 C25,101 29,80 31,58 Z" fill="' + H + '"/>' +
+                '<path d="M88,66 C90,86 93,104 98,120" stroke="' + HH + '" stroke-width="1.2" fill="none" opacity=".6"/><path d="M32,66 C30,86 27,104 22,120" stroke="' + HH + '" stroke-width="1.2" fill="none" opacity=".6"/>';
+        } else if (type === 'child') {
+            s += '<path d="M33,62 C27,36 42,22 60,22 C78,22 93,36 87,62 L84,58 L36,58 Z" fill="' + H + '"/>';
+        } else {
+            s += // spiky back hair
+                '<path d="M34,60 C29,40 36,24 46,19 L42,9 L53,16 L57,5 L63,15 L72,7 L72,18 L84,13 L80,25 C88,34 90,46 86,60 L82,52 L38,52 Z" fill="' + H + '"/>';
+        }
+        // body / coat
+        if (type === 'child') {
+            s += '<path d="M20,140 C21,122 34,111 48,108 L60,114 L72,108 C86,111 99,122 100,140 Z" fill="#141c2b"/>' +
+                 // hood around the neck
+                 '<path d="M36,110 C40,100 50,98 60,104 C70,98 80,100 84,110 C78,116 70,118 60,118 C50,118 42,116 36,110 Z" fill="#1d2738"/>' +
+                 '<path d="M55,117 L54,131 M65,117 L66,131" class="sla-trim" style="stroke:' + NEON + '" stroke-width="1.3" stroke-linecap="round"/>' +
+                 '<circle cx="54" cy="132" r="1.6" class="sla-trim" style="fill:' + NEON + '"/><circle cx="66" cy="132" r="1.6" class="sla-trim" style="fill:' + NEON + '"/>' +
+                 '<path d="M68,124 l8,0 l-2,5 l-6,0 z" fill="#253147"/>';
+        } else {
+            var sh = type === 'female' ? 'M16,140 C18,121 32,110 47,105 L60,113 L73,105 C88,110 102,121 104,140 Z' : 'M8,140 C10,118 28,106 45,102 L60,112 L75,102 C92,106 110,118 112,140 Z';
+            s += '<path d="' + sh + '" fill="#121a29"/>' +
+                 '<path d="M42,98 L60,116 L78,98 L83,110 L60,128 L37,110 Z" fill="#1c2638"/>' +
+                 '<path d="M37,110 L60,128 L83,110" fill="none" class="sla-trim" style="stroke:' + NEON + '" stroke-width="1.2"/>' +
+                 '<path d="M60,128 L60,140" stroke="#334155" stroke-width="1.2"/>' +
+                 '<path d="' + (type === 'female' ? 'M24,128 C30,118 38,112 46,110' : 'M18,126 C24,116 34,110 44,107') + '" fill="none" stroke="#2a3650" stroke-width="1.2"/>' +
+                 '<path d="' + (type === 'female' ? 'M96,128 C90,118 82,112 74,110' : 'M102,126 C96,116 86,110 76,107') + '" fill="none" stroke="#2a3650" stroke-width="1.2"/>';
+        }
+        // neck
+        var neck = type === 'child' ? 'M52,90 L52,106 L60,113 L68,106 L68,90 Z' : (type === 'female' ? 'M53,86 L53,103 L60,111 L67,103 L67,86 Z' : 'M51,86 L51,102 L60,111 L69,102 L69,86 Z');
+        s += '<path d="' + neck + '" fill="' + K.base + '"/>' +
+             '<path d="M' + (type === 'child' ? '52,92 C56,97 64,97 68,92 L68,90 L52,90' : '51,88 C55,94 65,94 69,88 L69,86 L51,86') + ' Z" fill="' + K.deep + '" opacity=".5"/>';
+        // ears + face
+        var face, ey;
+        if (type === 'child') {
+            face = 'M36,58 C36,40 46,31 60,31 C74,31 84,40 84,58 C84,71 80,80 73,86 C69,89.5 64.5,91.5 60,91.5 C55.5,91.5 51,89.5 47,86 C40,80 36,71 36,58 Z';
+            s += '<ellipse cx="36.5" cy="63" rx="4.2" ry="6" fill="' + K.shade + '"/><ellipse cx="83.5" cy="63" rx="4.2" ry="6" fill="' + K.shade + '"/>';
+            ey = 64;
+        } else if (type === 'female') {
+            face = 'M39,52 C39,36 48,28 60,28 C72,28 81,36 81,52 C81,64 78,74 72,82 C68,87.5 64,90 60,90 C56,90 52,87.5 48,82 C42,74 39,64 39,52 Z';
+            s += '<ellipse cx="39" cy="60" rx="3.4" ry="6" fill="' + K.shade + '"/><ellipse cx="81" cy="60" rx="3.4" ry="6" fill="' + K.shade + '"/>';
+            ey = 60;
+        } else {
+            face = 'M38,52 C38,36 48,28 60,28 C72,28 82,36 82,52 C82,64 79,74 72,83 C68,88.5 64,91.5 60,91.5 C56,91.5 52,88.5 48,83 C41,74 38,64 38,52 Z';
+            s += '<ellipse cx="38" cy="60" rx="3.8" ry="6.5" fill="' + K.shade + '"/><ellipse cx="82" cy="60" rx="3.8" ry="6.5" fill="' + K.shade + '"/>';
+            ey = 60;
+        }
+        var gid = 'slaG' + (++uid);
+        s += '<defs><linearGradient id="' + gid + '" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="' + K.shade + '" stop-opacity=".35"/><stop offset=".22" stop-color="' + K.shade + '" stop-opacity="0"/>' +
+             '<stop offset=".7" stop-color="' + K.shade + '" stop-opacity="0"/><stop offset="1" stop-color="' + K.shade + '" stop-opacity=".6"/></linearGradient></defs>';
+        s += '<path d="' + face + '" fill="' + K.base + '"/>' +
+             // soft jaw shading on one side
+             '<path d="' + face + '" fill="url(#' + gid + ')"/>' +
+             // hair shadow on forehead
+             '<path d="M' + (type === 'child' ? '38,52 C44,46 76,46 82,52 L82,44 L38,44 Z' : '40,48 C46,42 74,42 80,48 L80,40 L40,40 Z') + '" fill="' + K.deep + '" opacity=".35"/>';
+        // blush
+        var bl = type === 'male' ? .12 : (type === 'female' ? .3 : .34);
+        s += '<ellipse cx="' + (type === 'child' ? 45 : 46) + '" cy="' + (ey + 10) + '" rx="4.6" ry="2" fill="' + K.blush + '" opacity="' + bl + '"/>' +
+             '<ellipse cx="' + (type === 'child' ? 75 : 74) + '" cy="' + (ey + 10) + '" rx="4.6" ry="2" fill="' + K.blush + '" opacity="' + bl + '"/>';
+        // eyes
+        var E = type === 'child' ? { cx: 48.5, cy: ey, w: 6.6, h: 5.6, ir: 4.2, lw: 2.1, lash: false }
+              : type === 'female' ? { cx: 49, cy: ey, w: 6.2, h: 4.8, ir: 3.7, lw: 2.2, lash: true }
+              : { cx: 49.5, cy: ey, w: 6.2, h: 3.9, ir: 3.2, lw: 2.3, lash: false };
+        s += '<g class="sla-eyes">' + mirror(eye(E)) + '</g>';
+        // brows
+        if (type === 'male') s += mirror('<path d="M41,52.6 C45,50 50.5,50 56,52.8 L55.6,54.3 C50.5,52.4 45.5,52.4 41.6,54.2 Z" fill="' + H + '"/>');
+        else if (type === 'female') s += mirror('<path d="M42.5,51.5 C46,49.2 51,49.4 55,51.4" fill="none" stroke="' + H + '" stroke-width="1.3" stroke-linecap="round"/>');
+        else s += mirror('<path d="M42,55.5 C45.5,53.4 50,53.4 54,55" fill="none" stroke="' + H + '" stroke-width="1.4" stroke-linecap="round"/>');
+        // nose + mouth
+        var ny = type === 'child' ? 73 : 69;
+        s += '<path d="M60.5,' + (ny - 3) + ' L59,' + ny + ' L61,' + (ny + .4) + '" fill="none" stroke="' + K.deep + '" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round"/>';
+        if (type === 'female') s += '<path d="M56,79.5 C58.2,81 61.8,81 64,79.5 C62,80.2 58,80.2 56,79.5 Z" fill="' + K.lip + '" stroke="' + K.lip + '" stroke-width="1.1" stroke-linejoin="round"/>';
+        else if (type === 'child') s += '<path d="M56,80.5 C58,83.2 62,83.2 64,80.5 Z" fill="' + K.mouth + '"/><path d="M57.5,81.2 C59,82.4 61,82.4 62.5,81.2" fill="#f0a0a8" opacity=".6"/>';
+        else s += '<path d="M55.5,79.8 C58,80.8 62,80.8 64.5,79.6" fill="none" stroke="' + K.mouth + '" stroke-width="1.1" stroke-linecap="round"/>';
+        // front hair
+        if (type === 'female') {
+            s += '<path d="M36,56 C33,35 46,21 62,21 C78,22 88,35 84,58 C81,48 77,41 72,36 C70,45 63,51 54,53 C59,47 60.5,41 60,36 C54,45 46,51 38,53 Z" fill="' + H + '"/>' +
+                 '<path d="M37,50 C34,66 34,82 37,98 C40,88 41.5,72 41.5,56 Z" fill="' + H + '"/><path d="M83,50 C86,66 86,82 83,98 C80,88 78.5,72 78.5,56 Z" fill="' + H + '"/>' +
+                 '<path d="M48,27 C56,24 66,24 74,29" stroke="' + HH + '" stroke-width="1.6" fill="none" opacity=".7" stroke-linecap="round"/>' +
+                 '<path d="M76,40 l6,-5 l1.5,2.5 z" class="sla-trim" style="fill:' + NEON + '"/>';
+        } else if (type === 'child') {
+            s += '<path d="M33,60 C30,38 44,26 60,26 C77,26 90,38 87,60 C85,54 83,50 80,47 C80,52 77,55 73,57 C74,52 73,48 71,45 C69,51 64,54 58,55 C61,51 61,47 60,44 C56,50 50,54 44,55 C46,51 46,48 45,46 C41,50 37,54 33,60 Z" fill="' + H + '"/>' +
+                 '<path d="M56,26 C58,19 64,17 68,20 C64,20 61,23 60,27 Z" fill="' + H + '"/>' +
+                 '<path d="M46,32 C53,28 63,28 71,31" stroke="' + HH + '" stroke-width="1.8" fill="none" opacity=".7" stroke-linecap="round"/>';
+        } else {
+            s += '<path d="M35,56 C33,36 45,22 61,21 C77,21 88,34 85,56 L81,44 L78,57 L73,41 L68,53 L63,39 L58,52 L53,38 L48,53 L44,41 L40,56 Z" fill="' + H + '"/>' +
+                 '<path d="M47,26 C54,22 65,22 73,26" stroke="' + HH + '" stroke-width="1.6" fill="none" opacity=".7" stroke-linecap="round"/>' +
+                 '<path d="M53,30 L50,40 M64,29 L64,38" stroke="' + HH + '" stroke-width="1" opacity=".5"/>';
+        }
+        return s + '</svg>';
+    }
+
+    /* ---------------- state ---------------- */
+    function current() {
+        var S = window.appState || {};
+        var a = S.avatar || {};
+        var cls = S.profileClass;
+        return { type: TYPES[a.type] ? a.type : (TYPES[cls] ? cls : 'male'), skin: SKIN[a.skin] ? a.skin : 'light' };
+    }
+
+    /* ---------------- picker ---------------- */
+    function mountPicker(id, state, onChange) {
+        var host = document.getElementById(id); if (!host) return;
+        var st = { type: TYPES[state && state.type] ? state.type : 'male', skin: SKIN[state && state.skin] ? state.skin : 'light' };
+        host.innerHTML =
+            '<div class="sla-picker">' +
+                '<div class="sla-stage"><div class="sla-halo"></div><div class="sla-ring"></div><div class="sla-port"></div><div class="sla-base"></div></div>' +
+                '<div class="sla-ctrls">' +
+                    '<div><div class="sla-lbl">Form</div><div class="sla-seg">' +
+                        Object.keys(TYPES).map(function (t) { return '<button type="button" data-t="' + t + '"><span class="sla-mini"></span>' + TYPES[t].label + '</button>'; }).join('') +
+                    '</div></div>' +
+                    '<div><div class="sla-lbl">Skin Tone</div><div class="sla-skin">' +
+                        Object.keys(SKIN).map(function (k) { return '<button type="button" data-s="' + k + '"><i style="background:' + SKIN[k].base + '"></i>' + SKIN[k].label + '</button>'; }).join('') +
+                    '</div></div>' +
+                    '<div class="sla-tag"></div>' +
+                '</div>' +
+            '</div>';
+        var port = host.querySelector('.sla-port'), tag = host.querySelector('.sla-tag');
+        function paint(anim) {
+            port.innerHTML = portrait(st.type, st.skin);
+            if (anim) { port.classList.remove('sla-swap'); void port.offsetWidth; port.classList.add('sla-swap'); }
+            host.querySelectorAll('[data-t]').forEach(function (b) {
+                b.classList.toggle('on', b.dataset.t === st.type);
+                b.querySelector('.sla-mini').innerHTML = portrait(b.dataset.t, st.skin);
+            });
+            host.querySelectorAll('[data-s]').forEach(function (b) { b.classList.toggle('on', b.dataset.s === st.skin); });
+            tag.textContent = TYPES[st.type].label + ' • ' + SKIN[st.skin].label + ' skin';
+        }
+        host.querySelectorAll('[data-t]').forEach(function (b) { b.onclick = function () { if (st.type === b.dataset.t) return; st.type = b.dataset.t; paint(true); onChange && onChange({ type: st.type, skin: st.skin }); }; });
+        host.querySelectorAll('[data-s]').forEach(function (b) { b.onclick = function () { if (st.skin === b.dataset.s) return; st.skin = b.dataset.s; paint(true); onChange && onChange({ type: st.type, skin: st.skin }); }; });
+        paint(false);
+        onChange && onChange({ type: st.type, skin: st.skin });
+    }
+
+    /* ---------------- display ---------------- */
+    function refresh() {
+        var a = current();
+        // profile drawer
+        var box = document.querySelector('#profile-drawer .sl-avatar') || (document.querySelector('#profile-drawer .fa-user-ninja') || {}).parentElement;
+        if (box) { box.classList.add('sla-drawer'); var k = a.type + a.skin; if (box.dataset.sla !== k) { box.dataset.sla = k; box.innerHTML = portrait(a.type, a.skin); } }
+        // header avatar button (replaces the rank crest)
+        var hdr = document.querySelector('header [onclick="openProfileDrawer()"]');
+        if (hdr) {
+            hdr.classList.add('sla-hdr-box');
+            var slot = hdr.querySelector('.sla-hdr');
+            if (!slot) { slot = document.createElement('span'); slot.className = 'sla-hdr'; hdr.appendChild(slot); }
+            var k3 = a.type + a.skin; if (slot.dataset.sla !== k3) { slot.dataset.sla = k3; slot.innerHTML = portrait(a.type, a.skin); }
+        }
+        // hunter hub ID card
+        var fig = document.querySelector('#hunter-hub-modal .slh-avatar .fig');
+        if (fig) { fig.classList.add('sla-fig'); var k2 = a.type + a.skin; if (fig.dataset.sla !== k2) { fig.dataset.sla = k2; fig.innerHTML = portrait(a.type, a.skin); } }
+    }
+    function save(a) {
+        var S = window.appState; if (!S) return;
+        S.avatar = { type: a.type, skin: a.skin };
+        if (typeof saveStateToStorage === 'function') saveStateToStorage();
+        refresh();
+    }
+    function fillSummary(id, a) {
+        var el = document.getElementById(id); if (!el) return;
+        el.innerHTML = '<span class="sla-sum-mini">' + portrait(a.type, a.skin) + '</span>' + TYPES[a.type].label.toUpperCase() + ' • ' + SKIN[a.skin].label.toUpperCase();
+    }
+
+    /* ---------------- hooks ---------------- */
+    function wrap(name, after) {
+        var fn = window[name]; if (typeof fn !== 'function' || fn.__sla) return;
+        var w = function () { var r = fn.apply(this, arguments); try { after(); } catch (e) { console.warn('[SL Avatar]', e); } return r; };
+        Object.keys(fn).forEach(function (p) { w[p] = fn[p]; });
+        w.__sla = true; window[name] = w;
+    }
+    function init() {
+        wrap('openSettingsModal', function () {
+            mountPicker('settings-avatar-picker', current(), function (a) {
+                var c = current(); if (c.type === a.type && c.skin === a.skin) return;
+                save(a);
+            });
+        });
+        wrap('openProfileDrawer', refresh);
+        wrap('openHunterHubModal', refresh);
+        wrap('renderPlayerHUD', refresh);
+        wrap('selectProfileClass', refresh);
+        refresh();
+    }
+    window.SLAvatar = { portrait: portrait, mountPicker: mountPicker, refresh: refresh, current: current, fillSummary: fillSummary };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+    window.addEventListener('load', function () { setTimeout(refresh, 50); });
+})();
+</script>
+
+<!-- ===== SL SYSTEM v0.90: full-screen settings, guided tour, version + dev tag ===== -->
+<style id="sl-system-css">
+    /* ---------- dev tag ---------- */
+    .sl-devtag { font-weight: 900; letter-spacing: .18em;
+        background: linear-gradient(90deg, var(--sl-neon, #38bdf8), #c084fc, var(--sl-neon, #38bdf8)); background-size: 200% 100%;
+        -webkit-background-clip: text; background-clip: text; color: transparent; animation: sl-devtag 4s linear infinite; }
+    @keyframes sl-devtag { to { background-position: -200% 0; } }
+    #profile-drawer .sld-settings { bottom: calc(30px + env(safe-area-inset-bottom, 0px)) !important; }
+    #profile-drawer .sld-ver { position: absolute; left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 6;
+        text-align: center; font: 700 8px ui-monospace, monospace; letter-spacing: .2em; color: #64748b; }
+    #profile-drawer .sld-fade { height: 130px !important; }
+
+    /* ---------- full-screen settings ---------- */
+    #settings-modal { background: rgba(3, 6, 12, .55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+    #settings-modal .slset-shell {
+        position: absolute; inset: 0; display: flex; flex-direction: column;
+        background:
+            var(--gl-sheen, none),
+            radial-gradient(120% 40% at 0% 0%, color-mix(in srgb, var(--sl-neon, #38bdf8) 12%, transparent), transparent 70%),
+            radial-gradient(120% 35% at 100% 100%, color-mix(in srgb, var(--sl-accent, #8b5cf6) 12%, transparent), transparent 70%),
+            linear-gradient(180deg, rgba(14, 20, 31, .86), rgba(8, 12, 20, .92));
+        -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+        transform: translateY(24px); transition: transform .38s cubic-bezier(.2, 1, .3, 1);
+    }
+    #settings-modal:not(.opacity-0) .slset-shell { transform: none; }
+    #settings-modal .slset-top {
+        display: flex; align-items: center; gap: 12px; padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 10px;
+        border-bottom: 1px solid rgba(148, 163, 184, .14); max-width: 32rem; width: 100%; margin: 0 auto;
+    }
+    #settings-modal .slset-back { width: 38px; height: 38px; flex: none; display: flex; align-items: center; justify-content: center; color: #e2e8f0; cursor: pointer;
+        border: 1px solid color-mix(in srgb, var(--sl-neon, #38bdf8) 50%, transparent); background: rgba(8, 12, 20, .5);
+        clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+    #settings-modal .slset-title { flex: 1; min-width: 0; }
+    #settings-modal .slset-title span { font-size: 9px; letter-spacing: .3em; color: var(--sl-neon, #38bdf8); font-weight: 800; }
+    #settings-modal .slset-title h3 { font-family: 'Cinzel', serif; font-size: 19px; font-weight: 900; color: #fff; letter-spacing: .12em; line-height: 1.1; }
+    #settings-modal .slset-chip { font-size: 9px; font-weight: 900; letter-spacing: .14em; color: var(--sl-neon, #38bdf8); padding: 4px 8px;
+        border: 1px solid color-mix(in srgb, var(--sl-neon, #38bdf8) 45%, transparent); background: color-mix(in srgb, var(--sl-neon, #38bdf8) 10%, transparent); }
+    #settings-modal .slset-nav { display: flex; gap: 6px; overflow-x: auto; padding: 10px 16px; max-width: 32rem; width: 100%; margin: 0 auto; scrollbar-width: none; flex: none; }
+    #settings-modal .slset-nav::-webkit-scrollbar { display: none; }
+    #settings-modal .slset-nav button { flex: none; font: 800 10px ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; color: #94a3b8;
+        padding: 6px 11px; border: 1px solid rgba(148, 163, 184, .22); background: rgba(8, 12, 20, .45); cursor: pointer; transition: all .2s;
+        clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+    #settings-modal .slset-nav button.on { color: #fff; border-color: var(--sl-neon, #38bdf8); background: color-mix(in srgb, var(--sl-neon, #38bdf8) 20%, transparent); }
+    #settings-modal .slset-scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 4px 16px calc(28px + env(safe-area-inset-bottom, 0px)); }
+    #settings-modal .slset-scroll > * { max-width: 32rem; margin-left: auto; margin-right: auto; }
+    #settings-modal .slset-sec { margin-top: 12px; border: 1px solid rgba(148, 163, 184, .16); position: relative;
+        background: var(--gl-sheen, none), linear-gradient(180deg, rgba(22, 30, 45, .55), rgba(12, 17, 27, .6));
+        box-shadow: var(--gl-edge, none); animation: slset-in .45s cubic-bezier(.2, .9, .3, 1) both; }
+    #settings-modal .slset-sec::before { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 1px;
+        background: linear-gradient(90deg, transparent, var(--sl-neon, #38bdf8), transparent); opacity: .7; }
+    #settings-modal:not(.opacity-0) .slset-sec:nth-child(2) { animation-delay: .05s; }
+    #settings-modal:not(.opacity-0) .slset-sec:nth-child(3) { animation-delay: .1s; }
+    #settings-modal:not(.opacity-0) .slset-sec:nth-child(4) { animation-delay: .15s; }
+    #settings-modal:not(.opacity-0) .slset-sec:nth-child(n+5) { animation-delay: .2s; }
+    @keyframes slset-in { from { opacity: 0; transform: translateY(14px); } }
+    #settings-modal .slset-sec-hd { display: flex; align-items: center; gap: 10px; padding: 12px 14px 10px; border-bottom: 1px solid rgba(148, 163, 184, .1); }
+    #settings-modal .slset-ico { width: 30px; height: 30px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 12px;
+        color: var(--sl-neon, #38bdf8); background: color-mix(in srgb, var(--sl-neon, #38bdf8) 12%, transparent);
+        border: 1px solid color-mix(in srgb, var(--sl-neon, #38bdf8) 45%, transparent); transform: rotate(45deg); }
+    #settings-modal .slset-ico i { transform: rotate(-45deg); }
+    #settings-modal .slset-sec-hd > div { flex: 1; min-width: 0; padding-left: 4px; }
+    #settings-modal .slset-sec-hd h4 { font-size: 12px; font-weight: 900; letter-spacing: .16em; color: #fff; text-transform: uppercase; }
+    #settings-modal .slset-sec-hd p { font-size: 9px; color: #64748b; letter-spacing: .08em; text-transform: uppercase; margin-top: 1px; }
+    #settings-modal .slset-num { font-family: 'Cinzel', serif; font-size: 20px; font-weight: 900; color: rgba(148, 163, 184, .16); }
+    #settings-modal .slset-sec-bd { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 12px; }
+    #settings-modal .slset-field > label { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: .16em; color: var(--sl-neon, #38bdf8); text-transform: uppercase; margin-bottom: 6px; }
+    #settings-modal .slset-alias { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; font-size: 12px; font-weight: 800;
+        background: rgba(8, 12, 20, .5); border: 1px solid rgba(148, 163, 184, .2); }
+    #settings-modal .slset-lock { font-size: 8.5px; color: #fbbf24; letter-spacing: .12em; }
+    #settings-modal .slset-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 11px; font-size: 11.5px; font-weight: 700; color: #cbd5e1;
+        background: rgba(8, 12, 20, .45); border: 1px solid rgba(148, 163, 184, .16); }
+    #settings-modal .slset-row > span i { width: 18px; text-align: center; margin-right: 4px; }
+    #settings-modal .slset-hint { font-size: 9.5px; color: #94a3b8; line-height: 1.5; margin-top: 6px; }
+    #settings-modal .slset-sec-bd > .slset-hint { margin-top: -6px; }
+    #settings-modal .slset-btn { width: 100%; display: flex; align-items: center; gap: 10px; padding: 11px 12px; font: 800 11px ui-monospace, monospace; letter-spacing: .1em;
+        text-transform: uppercase; color: #e2e8f0; background: rgba(30, 41, 59, .5); border: 1px solid rgba(148, 163, 184, .22); cursor: pointer; text-align: left;
+        transition: border-color .2s, background .2s; }
+    #settings-modal .slset-btn span { flex: 1; }
+    #settings-modal .slset-btn:hover { border-color: var(--sl-neon, #38bdf8); }
+    #settings-modal .slset-btn .slset-go { color: #64748b; font-size: 10px; }
+    #settings-modal .slset-btn.warn { color: #fda4af; border-color: rgba(244, 63, 94, .4); background: rgba(244, 63, 94, .1); }
+    #settings-modal .slset-btn.danger { color: #fecdd3; border-color: rgba(244, 63, 94, .55); background: linear-gradient(90deg, rgba(136, 19, 55, .45), rgba(76, 5, 25, .35)); }
+    #settings-modal .slset-about { text-align: center; padding: 6px 0 2px; }
+    #settings-modal .slset-logo { width: 54px; height: 54px; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 24px; color: #0b1220;
+        background: linear-gradient(135deg, #7c3aed, var(--sl-neon, #38bdf8)); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+        box-shadow: 0 0 18px var(--sl-neon, #38bdf8); animation: slset-logo 6s ease-in-out infinite; }
+    @keyframes slset-logo { 50% { filter: brightness(1.25) drop-shadow(0 0 8px var(--sl-neon, #38bdf8)); } }
+    #settings-modal .slset-app { font-family: 'Cinzel', serif; font-size: 18px; font-weight: 900; letter-spacing: .16em; color: #fff; }
+    #settings-modal .slset-app-sub { font-size: 9px; letter-spacing: .3em; color: #94a3b8; text-transform: uppercase; }
+    #settings-modal .slset-ver { display: inline-flex; margin: 12px 0 8px; font-size: 10px; font-weight: 900; letter-spacing: .16em; border: 1px solid color-mix(in srgb, var(--sl-neon, #38bdf8) 45%, transparent); }
+    #settings-modal .slset-ver span { padding: 4px 9px; color: #e2e8f0; }
+    #settings-modal .slset-ver b { padding: 4px 9px; color: #1a1205; background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+    #settings-modal .slset-dev { font-size: 9.5px; letter-spacing: .2em; color: #94a3b8; font-weight: 700; }
+    #settings-modal .slset-foot { text-align: center; font-size: 8.5px; letter-spacing: .22em; color: #475569; font-weight: 700; padding: 18px 0 4px; }
+    #settings-modal .sla-picker { grid-template-columns: 120px 1fr; }
+
+    /* ---------- guided tour ---------- */
+    #slt { position: fixed; inset: 0; z-index: 180; pointer-events: auto; font-family: ui-monospace, monospace; }
+    #slt .slt-block { position: absolute; inset: 0; }
+    #slt .slt-spot { position: absolute; pointer-events: none; border: 1.5px solid var(--sl-neon, #38bdf8);
+        box-shadow: 0 0 0 9999px rgba(2, 5, 10, .8), 0 0 22px color-mix(in srgb, var(--sl-neon, #38bdf8) 60%, transparent), inset 0 0 14px color-mix(in srgb, var(--sl-neon, #38bdf8) 30%, transparent);
+        transition: all .45s cubic-bezier(.2, 1, .3, 1); }
+    #slt .slt-spot.none { left: 50% !important; top: 45% !important; width: 0 !important; height: 0 !important; border-color: transparent; }
+    #slt .slt-spot::before, #slt .slt-spot::after { content: ""; position: absolute; width: 12px; height: 12px; border: 2px solid var(--sl-neon, #38bdf8); }
+    #slt .slt-spot::before { left: -6px; top: -6px; border-right: 0; border-bottom: 0; }
+    #slt .slt-spot::after { right: -6px; bottom: -6px; border-left: 0; border-top: 0; }
+    #slt .slt-spot.none::before, #slt .slt-spot.none::after { display: none; }
+    #slt .slt-pulse { position: absolute; inset: -6px; border: 1px solid var(--sl-neon, #38bdf8); animation: slt-pulse 1.6s ease-out infinite; }
+    #slt .slt-spot.none .slt-pulse { display: none; }
+    @keyframes slt-pulse { from { opacity: .8; transform: scale(1); } to { opacity: 0; transform: scale(1.08); } }
+    #slt .slt-card { position: absolute; left: 16px; right: 16px; max-width: 24rem; margin: 0 auto; padding: 16px 16px 14px;
+        background: var(--gl-sheen, none), linear-gradient(180deg, rgba(22, 30, 45, .9), rgba(10, 15, 24, .95));
+        -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+        border: 1px solid color-mix(in srgb, var(--sl-neon, #38bdf8) 55%, transparent);
+        box-shadow: var(--gl-edge, none), 0 16px 40px rgba(0, 0, 0, .55), 0 0 24px color-mix(in srgb, var(--sl-neon, #38bdf8) 22%, transparent);
+        transition: top .45s cubic-bezier(.2, 1, .3, 1); }
+    #slt .slt-card.swap .slt-body { animation: slt-swap .35s ease both; }
+    @keyframes slt-swap { from { opacity: 0; transform: translateX(10px); } }
+    #slt .slt-tag { font-size: 9px; letter-spacing: .3em; font-weight: 900; color: var(--sl-neon, #38bdf8); display: flex; justify-content: space-between; }
+    #slt .slt-tag em { font-style: normal; color: #64748b; letter-spacing: .14em; }
+    #slt h3 { font-family: 'Cinzel', serif; font-size: 18px; font-weight: 900; letter-spacing: .1em; color: #fff; margin: 6px 0 6px; }
+    #slt p { font-size: 11.5px; line-height: 1.6; color: #cbd5e1; }
+    #slt p b { color: var(--sl-neon, #38bdf8); }
+    #slt .slt-hero { width: 92px; height: 106px; margin: 0 auto 6px; filter: drop-shadow(0 0 12px color-mix(in srgb, var(--sl-neon, #38bdf8) 50%, transparent)); }
+    #slt .slt-centered { text-align: center; }
+    #slt .slt-dots { display: flex; gap: 4px; margin: 14px 0 12px; }
+    #slt .slt-dots i { flex: 1; height: 3px; background: rgba(148, 163, 184, .2); transition: background .3s; }
+    #slt .slt-dots i.on { background: var(--sl-neon, #38bdf8); box-shadow: 0 0 6px var(--sl-neon, #38bdf8); }
+    #slt .slt-btns { display: flex; gap: 8px; align-items: center; }
+    #slt .slt-btns button { font: 900 10.5px ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; padding: 10px 14px; }
+    #slt .slt-skip { color: #64748b; background: none; border: 0; padding-left: 0 !important; }
+    #slt .slt-prev { color: #cbd5e1; background: rgba(30, 41, 59, .6); border: 1px solid rgba(148, 163, 184, .25); margin-left: auto; }
+    #slt .slt-next { color: #0b1220; border: 0; background: linear-gradient(90deg, #a855f7, var(--sl-neon, #38bdf8));
+        clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); padding-left: 18px !important; padding-right: 18px !important; }
+    #slt .slt-prev[hidden] + .slt-next { margin-left: auto; }
+    #slt .slt-dev { text-align: center; font-size: 8.5px; letter-spacing: .22em; color: #64748b; margin-top: 10px; font-weight: 700; }
+    #slt { animation: slt-fade .35s ease both; }
+    #slt.out { animation: slt-out .3s ease forwards; }
+    @keyframes slt-fade { from { opacity: 0; } }
+    @keyframes slt-out { to { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { #slt *, #slt { animation: none !important; transition: none !important; } }
+</style>
+<script>
+(function () {
+    function $(s, r) { return (r || document).querySelector(s); }
+
+    /* ================= settings: section nav ================= */
+    function initSettings() {
+        var scroll = $('#slset-scroll'), nav = $('#settings-modal .slset-nav'); if (!scroll || !nav) return;
+        var btns = Array.prototype.slice.call(nav.querySelectorAll('button'));
+        btns.forEach(function (b) {
+            b.onclick = function () {
+                var t = document.getElementById('slset-' + b.dataset.go); if (!t) return;
+                scroll.scrollTo({ top: t.offsetTop - 8, behavior: 'smooth' });
+            };
+        });
+        function spy() {
+            var y = scroll.scrollTop + 40, cur = btns[0];
+            btns.forEach(function (b) { var t = document.getElementById('slset-' + b.dataset.go); if (t && t.offsetTop <= y) cur = b; });
+            if (scroll.scrollTop + scroll.clientHeight >= scroll.scrollHeight - 4) cur = btns[btns.length - 1];
+            btns.forEach(function (b) { b.classList.toggle('on', b === cur); });
+            if (cur && cur.scrollIntoView && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = cur.offsetLeft - 16;
+        }
+        scroll.addEventListener('scroll', spy, { passive: true });
+        var orig = window.openSettingsModal;
+        if (typeof orig === 'function' && !orig.__slsys) {
+            var w = function () { var r = orig.apply(this, arguments); scroll.scrollTop = 0; spy(); return r; };
+            w.__slsys = true; window.openSettingsModal = w;
+        }
+        spy();
+    }
+
+    /* ================= guided tour ================= */
+    var STEPS = [
+        { title: 'SYSTEM AWAKENED', hero: true, text: 'Welcome, <b>Hunter</b>. The System has chosen you. This briefing will show you how to grow stronger every day.' },
+        { tab: 'quest', sel: 'header [onclick="openProfileDrawer()"]', title: 'HUNTER LICENSE', text: 'Tap your avatar to open the <b>profile pane</b>: level, EXP, HP / MP, lifetime records and System Configuration.' },
+        { tab: 'quest', sel: 'header [onclick="openInventoryModal()"]', title: 'INVENTORY', text: 'Potions, <b>Blue &amp; Red Gate Keys</b> and runestones you earn are stored here. Tap an item to use it.' },
+        { tab: 'quest', sel: '#tab-quest > div:first-child', title: 'DAILY QUEST', text: 'Complete every quota before midnight. Tap <b>+</b> to log reps. Fail, and the System sends you to the <b>Penalty Zone</b>.' },
+        { tab: 'vitals', sel: '#slv-signs, #tab-vitals > div:first-child', title: 'VITALS', text: 'Log <b>water</b> (Mana) and <b>meals</b> (Energy). Targets are calibrated from your weight and age.' },
+        { tab: 'workout', sel: '#gate-card-pull, #gate-card-survival, #gate-selection-grid', title: 'DUNGEON GATES', text: 'Clear E- to C-Rank gates for EXP and key drops. A <b>Red Key</b> opens the S-Rank Boss Room. Watch for random <b>Dungeon Breaks</b>.' },
+        { tab: 'shadows', sel: '#tab-shadows > div', title: 'SHADOW ARMY', text: 'As you level up, you extract <b>shadows</b>. Equip one to gain its buff.' },
+        { tab: 'stats', sel: '#tab-stats > div:first-child', title: 'STATUS', text: 'Track your rank. Tap here for the <b>Hunter\'s Pathway</b>. Below: the muscle activation scan, leaderboard and dungeon history.' },
+        { tab: 'quest', sel: 'nav.fixed', title: 'NAVIGATION', text: 'Move between <b>Quest, Vitals, Dungeons, Shadows</b> and <b>Status</b> at any time.' },
+        { title: 'ARISE', hero: true, last: true, text: 'The System is now online. Train daily, level up, and become the strongest Hunter.' }
+    ];
+    var el, idx = 0, replay = false;
+
+    function target(step) {
+        if (!step.sel) return null;
+        var list = step.sel.split(',');
+        for (var i = 0; i < list.length; i++) {
+            var t = $(list[i].trim());
+            if (t && t.getClientRects().length && t.getBoundingClientRect().height > 0 && getComputedStyle(t).visibility !== 'hidden') return t;
+        }
+        return null;
+    }
+    function heroArt() {
+        try { if (window.SLAvatar) { var a = SLAvatar.current(); return SLAvatar.portrait(a.type, a.skin); } } catch (e) {}
+        try { return window.SLGFX ? SLGFX.emblem() : ''; } catch (e) { return ''; }
+    }
+    function render() {
+        var st = STEPS[idx];
+        if (st.tab && typeof switchTab === 'function') { try { switchTab(st.tab); } catch (e) {} }
+        var spot = el.querySelector('.slt-spot'), card = el.querySelector('.slt-card');
+        var body = card.querySelector('.slt-body');
+        body.innerHTML = (st.hero ? '<div class="slt-hero">' + heroArt() + '</div>' : '') +
+            '<div class="' + (st.hero ? 'slt-centered' : '') + '"><div class="slt-tag"><span>[ SYSTEM GUIDE ]</span><em>' + (idx + 1) + ' / ' + STEPS.length + '</em></div>' +
+            '<h3>' + st.title + '</h3><p>' + st.text + '</p></div>' +
+            (st.last ? '<div class="slt-dev">v0.90 PRE-RELEASE &middot; <span class="sl-devtag">OMIGHTY AI</span></div>' : '');
+        card.classList.remove('swap'); void card.offsetWidth; card.classList.add('swap');
+        card.querySelectorAll('.slt-dots i').forEach(function (d, i) { d.classList.toggle('on', i <= idx); });
+        card.querySelector('.slt-prev').hidden = idx === 0;
+        card.querySelector('.slt-next').textContent = st.last ? 'BEGIN' : (idx === 0 ? 'START' : 'NEXT');
+        card.querySelector('.slt-skip').style.visibility = st.last ? 'hidden' : 'visible';
+
+        setTimeout(function () {
+            var t = target(st);
+            if (t) {
+                var r0 = t.getBoundingClientRect();
+                if (r0.top < 70 || r0.bottom > innerHeight - 90) { t.scrollIntoView({ block: 'center' }); }
+            } else if (st.tab) window.scrollTo(0, 0);
+            requestAnimationFrame(function () { place(st, t, spot, card); });
+        }, st.tab ? 120 : 0);
+    }
+    function place(st, t, spot, card) {
+        var vh = innerHeight, pad = 6;
+        if (!t) {
+            spot.classList.add('none');
+            card.style.top = Math.max(16, (vh - card.offsetHeight) / 2) + 'px';
+            return;
+        }
+        spot.classList.remove('none');
+        var r = t.getBoundingClientRect();
+        var top = Math.max(4, r.top - pad), bottom = Math.min(vh - 4, r.bottom + pad);
+        spot.style.left = Math.max(4, r.left - pad) + 'px'; spot.style.top = top + 'px';
+        spot.style.width = (Math.min(innerWidth - 4, r.right + pad) - Math.max(4, r.left - pad)) + 'px';
+        spot.style.height = (bottom - top) + 'px';
+        var ch = card.offsetHeight, below = vh - bottom, above = top;
+        var y = below >= ch + 20 ? bottom + 14 : (above >= ch + 20 ? top - ch - 14 : Math.max(16, (vh - ch) / 2));
+        card.style.top = y + 'px';
+    }
+    function go(d) {
+        idx = Math.max(0, Math.min(STEPS.length - 1, idx + d));
+        render();
+    }
+    function finish() {
+        if (!el) return;
+        var e = el; el = null;
+        e.classList.add('out');
+        setTimeout(function () { e.remove(); }, 300);
+        window.removeEventListener('resize', onResize);
+        try { switchTab('quest'); window.scrollTo(0, 0); } catch (err) {}
+        if (!replay && typeof dismissFeaturesModal === 'function') dismissFeaturesModal();
+        else localStorage.setItem('solo_leveling_features_seen', 'true');
+    }
+    function onResize() { if (el) { var st = STEPS[idx]; place(st, target(st), el.querySelector('.slt-spot'), el.querySelector('.slt-card')); } }
+
+    window.startGuidedTour = function (isReplay) {
+        replay = !!isReplay;
+        if (el) el.remove();
+        idx = 0;
+        try { if (typeof closeProfileDrawer === 'function') closeProfileDrawer(); } catch (e) {}
+        el = document.createElement('div'); el.id = 'slt';
+        el.innerHTML = '<div class="slt-block"></div><div class="slt-spot none"><span class="slt-pulse"></span></div>' +
+            '<div class="slt-card"><div class="slt-body"></div><div class="slt-dots">' + STEPS.map(function () { return '<i></i>'; }).join('') + '</div>' +
+            '<div class="slt-btns"><button class="slt-skip" type="button">Skip</button><button class="slt-prev" type="button">Back</button><button class="slt-next" type="button">Next</button></div></div>';
+        document.body.appendChild(el);
+        el.querySelector('.slt-next').onclick = function () { if (STEPS[idx].last) finish(); else go(1); };
+        el.querySelector('.slt-prev').onclick = function () { go(-1); };
+        el.querySelector('.slt-skip').onclick = finish;
+        window.addEventListener('resize', onResize);
+        render();
+    };
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initSettings); else initSettings();
+})();
+</script>
+
+<!-- ===== SL VITALS: vital-signs monitor, mana orb (water), energy core (calories) ===== -->
+<style id="sl-vitals-css">
+    /* hide the flat bar the orb replaces (kept in the DOM for the original code) */
+    #tab-vitals #water-progress-bar { }
+    #tab-vitals .slv-hidebar { display: none !important; }
+
+    /* ---- vital signs monitor ---- */
+    #slv-signs { position: relative; overflow: hidden; }
+    #slv-signs .slv-hd { display: flex; justify-content: space-between; align-items: flex-start; }
+    #slv-signs .slv-cond { font-size: 9.5px; font-weight: 900; letter-spacing: .18em; padding: 3px 8px; border: 1px solid currentColor; background: color-mix(in srgb, currentColor 12%, transparent); }
+    #slv-signs .slv-ecg { position: relative; height: 54px; margin: 8px -4px 4px; overflow: hidden;
+        background-image: linear-gradient(rgba(148,163,184,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,.07) 1px, transparent 1px);
+        background-size: 12px 12px; border-top: 1px solid rgba(148,163,184,.1); border-bottom: 1px solid rgba(148,163,184,.1);
+        -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+    #slv-signs .slv-ecg svg { position: absolute; left: 0; top: 0; height: 54px; width: 200%; animation: slv-scroll var(--slv-rate, 2.4s) linear infinite; }
+    #slv-signs .slv-ecg path { fill: none; stroke: var(--slv-c, #34d399); stroke-width: 2; stroke-linejoin: round; filter: drop-shadow(0 0 3px var(--slv-c, #34d399)); }
+    @keyframes slv-scroll { to { transform: translateX(-50%); } }
+    #slv-signs .slv-heart { color: var(--slv-c, #34d399); animation: slv-beat var(--slv-rate, 2.4s) ease-in-out infinite; display: inline-block; filter: drop-shadow(0 0 5px currentColor); }
+    @keyframes slv-beat { 0%, 100% { transform: scale(1); } 8% { transform: scale(1.3); } 16% { transform: scale(1); } 24% { transform: scale(1.18); } 32% { transform: scale(1); } }
+    #slv-signs .slv-meters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    #slv-signs .slv-m { font-size: 9px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    #slv-signs .slv-m .t { display: flex; justify-content: space-between; margin-bottom: 4px; }
+    #slv-signs .slv-m .bar { height: 6px; background: rgba(8,12,20,.6); border: 1px solid rgba(148,163,184,.2); display: flex; gap: 2px; padding: 1px; }
+    #slv-signs .slv-m .bar i { flex: 1; background: rgba(148,163,184,.12); transition: background .4s; }
+    #slv-signs .slv-m.hp .bar i.on { background: #fb7185; box-shadow: 0 0 4px #fb7185; }
+    #slv-signs .slv-m.mp .bar i.on { background: #38bdf8; box-shadow: 0 0 4px #38bdf8; }
+
+    /* ---- mana orb ---- */
+    .slv-row { display: grid; grid-template-columns: 116px 1fr; gap: 14px; align-items: center; }
+    .slv-orb { position: relative; width: 116px; height: 116px; }
+    .slv-orb svg { width: 100%; height: 100%; overflow: visible; }
+    .slv-orb .ring { transform-origin: 60px 60px; animation: slv-spin 14s linear infinite; }
+    .slv-orb .ring2 { transform-origin: 60px 60px; animation: slv-spin 9s linear infinite reverse; }
+    .slv-orb .level { transition: transform 1s cubic-bezier(.3,1.2,.4,1); }
+    .slv-orb .w1 { animation: slv-wave 3.2s linear infinite; }
+    .slv-orb .w2 { animation: slv-wave 2.1s linear infinite reverse; opacity: .55; }
+    .slv-orb .bub { animation: slv-bub linear infinite; opacity: 0; }
+    .slv-orb .pct { font: 900 20px ui-monospace, monospace; fill: #fff; text-anchor: middle; paint-order: stroke; stroke: rgba(3,7,18,.7); stroke-width: 3px; }
+    .slv-orb .lbl { font: 800 6.5px ui-monospace, monospace; fill: #bae6fd; text-anchor: middle; letter-spacing: 1.4px; }
+    .slv-orb.full .glass { filter: drop-shadow(0 0 10px #38bdf8); }
+    @keyframes slv-spin { to { transform: rotate(360deg); } }
+    @keyframes slv-wave { to { transform: translateX(-60px); } }
+    @keyframes slv-bub { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .8; } 100% { transform: translateY(-70px); opacity: 0; } }
+    .slv-drop { position: absolute; left: 50%; top: -8px; width: 10px; height: 14px; margin-left: -5px; background: #7dd3fc;
+        border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; clip-path: polygon(50% 0, 100% 60%, 85% 95%, 50% 100%, 15% 95%, 0 60%);
+        box-shadow: 0 0 8px #38bdf8; animation: slv-drop .7s cubic-bezier(.5,0,1,1) forwards; pointer-events: none; }
+    @keyframes slv-drop { to { transform: translateY(70px) scale(.6); opacity: 0; } }
+    .slv-ripple { position: absolute; inset: 10px; border-radius: 50%; border: 2px solid #7dd3fc; animation: slv-rip .8s ease-out forwards; pointer-events: none; }
+    @keyframes slv-rip { from { transform: scale(.4); opacity: .9; } to { transform: scale(1.25); opacity: 0; } }
+    .slv-glasses { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-top: 6px; }
+    .slv-glasses i { height: 22px; position: relative; border: 1px solid rgba(56,189,248,.35); background: rgba(8,12,20,.5);
+        clip-path: polygon(0 0, 100% 0, 85% 100%, 15% 100%); overflow: hidden; }
+    .slv-glasses i::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--f, 0%);
+        background: linear-gradient(180deg, #7dd3fc, #0284c7); box-shadow: 0 0 6px #38bdf8; transition: height .6s ease; }
+    .slv-side .k { font-size: 9px; font-weight: 800; letter-spacing: .16em; color: #94a3b8; text-transform: uppercase; }
+    .slv-side .v { font-size: 13px; font-weight: 900; color: #e2e8f0; margin-top: 2px; }
+    .slv-side .v small { font-size: 9px; color: #64748b; font-weight: 700; letter-spacing: .1em; }
+
+    /* ---- energy core ---- */
+    .slv-core { position: relative; width: 116px; height: 116px; }
+    .slv-core svg { width: 100%; height: 100%; overflow: visible; }
+    .slv-core .runes { transform-origin: 60px 60px; animation: slv-spin 18s linear infinite; }
+    .slv-core .prog { transition: stroke-dashoffset 1s cubic-bezier(.3,1.1,.4,1); filter: drop-shadow(0 0 4px #f59e0b); }
+    .slv-core .flame { transform-origin: 60px 60px; animation: slv-flame 1.8s ease-in-out infinite; }
+    @keyframes slv-flame { 50% { transform: scale(1.08); opacity: .8; } }
+    .slv-core .pct { font: 900 20px ui-monospace, monospace; fill: #fff; text-anchor: middle; paint-order: stroke; stroke: rgba(3,7,18,.7); stroke-width: 3px; }
+    .slv-core .lbl { font: 800 6.5px ui-monospace, monospace; fill: #fde68a; text-anchor: middle; letter-spacing: 1.4px; }
+    .slv-core.over .prog { stroke: #f43f5e !important; filter: drop-shadow(0 0 5px #f43f5e); }
+    .slv-ember { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; border-radius: 50%; background: #fbbf24;
+        box-shadow: 0 0 6px #f97316; animation: slv-ember .9s ease-out forwards; pointer-events: none; }
+    @keyframes slv-ember { from { transform: translate(-50%, -50%); opacity: 1; } to { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
+    .slv-meals { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
+    .slv-meal { display: grid; grid-template-columns: 16px 1fr 44px; gap: 6px; align-items: center; font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #94a3b8; }
+    .slv-meal i { text-align: center; }
+    .slv-meal .b { height: 5px; background: rgba(8,12,20,.6); border: 1px solid rgba(148,163,184,.18); position: relative; overflow: hidden; }
+    .slv-meal .b span { position: absolute; inset: 0 auto 0 0; width: 0; transition: width .8s ease; }
+    .slv-meal em { font-style: normal; text-align: right; color: #e2e8f0; }
+
+    @media (prefers-reduced-motion: reduce) { #tab-vitals [class^="slv"] *, #slv-signs * { animation: none !important; } }
+</style>
+<script>
+(function () {
+    function $(s, r) { return (r || document).querySelector(s); }
+    var built = false;
+
+    function ecgPath() {
+        // two identical heartbeat periods so the strip can loop seamlessly
+        var seg = 'l22,0 l4,-4 l4,4 l6,0 l3,6 l5,-34 l5,40 l4,-12 l6,0 l8,-6 l8,6 l25,0';
+        var d = 'M0,30 ';
+        for (var i = 0; i < 6; i++) d += seg + ' ';
+        return d;
+    }
+    function build() {
+        var tab = document.getElementById('tab-vitals'); if (!tab || built) return;
+        var cards = tab.querySelectorAll(':scope > div');
+        var hydro = cards[0], cal = cards[1];
+        if (!hydro || !cal) return;
+        built = true;
+
+        // vital signs monitor
+        var sig = document.createElement('div');
+        sig.id = 'slv-signs';
+        sig.className = 'bg-system-900 border border-system-border rounded-2xl p-4 font-mono';
+        sig.innerHTML =
+            '<div class="slv-hd"><div><span class="text-[10px] text-system-neon uppercase font-bold tracking-wider">[ VITAL SIGNS MONITOR ]</span>' +
+            '<h3 class="text-base font-extrabold text-slate-100 system-title"><span class="slv-heart"><i class="fa-solid fa-heart-pulse"></i></span> CONDITION</h3></div>' +
+            '<span class="slv-cond" id="slv-cond">STABLE</span></div>' +
+            '<div class="slv-ecg"><svg viewBox="0 0 720 54" preserveAspectRatio="none"><path d="' + ecgPath() + '"/></svg></div>' +
+            '<div class="slv-meters"><div class="slv-m hp"><div class="t"><span style="color:#fb7185">HP · Energy</span><span id="slv-hp-t">0%</span></div><div class="bar">' + new Array(11).join('<i></i>') + '</div></div>' +
+            '<div class="slv-m mp"><div class="t"><span style="color:#38bdf8">MP · Mana</span><span id="slv-mp-t">0%</span></div><div class="bar">' + new Array(11).join('<i></i>') + '</div></div></div>';
+        tab.insertBefore(sig, hydro);
+
+        // mana orb inside the hydration card
+        var bar = document.getElementById('water-progress-bar');
+        if (bar && bar.parentElement) bar.parentElement.classList.add('slv-hidebar');
+        var bubbles = '';
+        for (var i = 0; i < 7; i++) bubbles += '<circle class="bub" cx="' + (30 + Math.random() * 60).toFixed(0) + '" cy="104" r="' + (1 + Math.random() * 2).toFixed(1) + '" fill="#e0f2fe" style="animation-duration:' + (2 + Math.random() * 2.5).toFixed(1) + 's;animation-delay:' + (-Math.random() * 4).toFixed(1) + 's"/>';
+        var wave = 'M-60,8 Q-45,0 -30,8 T0,8 T30,8 T60,8 T90,8 T120,8 T150,8 T180,8 T210,8 V140 H-60 Z';
+        var orbRow = document.createElement('div');
+        orbRow.className = 'slv-row';
+        orbRow.innerHTML =
+            '<div class="slv-orb" id="slv-orb"><svg viewBox="0 0 120 120">' +
+                '<defs><clipPath id="slv-orb-clip"><circle cx="60" cy="60" r="45"/></clipPath>' +
+                '<linearGradient id="slv-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#0369a1"/></linearGradient>' +
+                '<radialGradient id="slv-glass" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="rgba(255,255,255,.18)"/><stop offset=".5" stop-color="rgba(255,255,255,.02)"/><stop offset="1" stop-color="rgba(56,189,248,.12)"/></radialGradient></defs>' +
+                '<g class="ring"><circle cx="60" cy="60" r="57" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="2 5" opacity=".7"/></g>' +
+                '<g class="ring2"><circle cx="60" cy="60" r="52" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="40 14 6 14" opacity=".55"/></g>' +
+                '<circle class="glass" cx="60" cy="60" r="46" fill="rgba(3,10,22,.75)" stroke="#38bdf8" stroke-width="1.5"/>' +
+                '<g clip-path="url(#slv-orb-clip)"><g class="level" style="transform:translateY(105px)">' +
+                    '<path class="w2" d="' + wave + '" fill="#0ea5e9"/><path class="w1" d="' + wave + '" fill="url(#slv-water)"/>' +
+                '</g>' + bubbles + '</g>' +
+                '<circle cx="60" cy="60" r="45" fill="url(#slv-glass)"/>' +
+                '<path d="M34,40 A32,32 0 0 1 52,25" stroke="rgba(255,255,255,.45)" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+                '<text class="pct" x="60" y="64" id="slv-orb-pct">0%</text><text class="lbl" x="60" y="76">MANA</text>' +
+            '</svg></div>' +
+            '<div class="slv-side"><div class="k">Remaining</div><div class="v" id="slv-water-left">0 <small>OZ</small></div>' +
+            '<div class="k" style="margin-top:8px">Glasses (8 oz)</div><div class="slv-glasses" id="slv-glasses">' + new Array(9).join('<i></i>') + '</div></div>';
+        var note = document.getElementById('vitals-calibration-note');
+        (note ? note.parentElement : hydro).insertBefore(orbRow, note ? note.nextSibling : null);
+
+        // energy core inside the calorie card
+        var runes = '';
+        for (var k = 0; k < 24; k++) runes += '<rect x="59.2" y="3" width="1.6" height="' + (k % 3 ? 4 : 7) + '" fill="#fbbf24" opacity="' + (k % 3 ? .45 : .9) + '" transform="rotate(' + (k * 15) + ' 60 60)"/>';
+        var coreRow = document.createElement('div');
+        coreRow.className = 'slv-row';
+        coreRow.innerHTML =
+            '<div class="slv-core" id="slv-core"><svg viewBox="0 0 120 120">' +
+                '<defs><linearGradient id="slv-fire" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f43f5e"/><stop offset=".55" stop-color="#f97316"/><stop offset="1" stop-color="#fde047"/></linearGradient>' +
+                '<radialGradient id="slv-heat" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="rgba(251,146,60,.55)"/><stop offset="1" stop-color="rgba(251,146,60,0)"/></radialGradient></defs>' +
+                '<g class="runes">' + runes + '</g>' +
+                '<circle cx="60" cy="60" r="44" fill="none" stroke="rgba(148,163,184,.15)" stroke-width="9"/>' +
+                '<circle class="prog" id="slv-core-prog" cx="60" cy="60" r="44" fill="none" stroke="url(#slv-fire)" stroke-width="9" stroke-linecap="butt" stroke-dasharray="276.5" stroke-dashoffset="276.5" transform="rotate(-90 60 60)"/>' +
+                '<circle class="flame" cx="60" cy="60" r="34" fill="url(#slv-heat)"/>' +
+                '<path class="flame" d="M60,38 C66,46 70,50 68,58 C67,54 64,52 63,50 C63,56 58,58 58,63 C55,60 54,56 55,52 C51,56 50,60 52,65 C48,61 47,54 51,48 C54,44 58,42 60,38 Z" fill="#f97316" opacity=".35"/>' +
+                '<text class="pct" x="60" y="64" id="slv-core-pct">0%</text><text class="lbl" x="60" y="76">ENERGY</text>' +
+            '</svg></div>' +
+            '<div class="slv-side"><div class="k">Remaining</div><div class="v" id="slv-cal-left">0 <small>KCAL</small></div>' +
+            '<div class="slv-meals" id="slv-meals"></div></div>';
+        var calHd = cal.firstElementChild;
+        cal.insertBefore(coreRow, calHd ? calHd.nextSibling : null);
+    }
+
+    function num(id) { var e = document.getElementById(id); return e ? parseFloat(String(e.textContent).replace(/[^0-9.]/g, '')) || 0 : 0; }
+    var MEALS = [
+        { k: 'Breakfast', icon: 'fa-sun', c: '#fbbf24' }, { k: 'Lunch', icon: 'fa-bowl-food', c: '#fb923c' },
+        { k: 'Dinner', icon: 'fa-moon', c: '#c084fc' }, { k: 'Snack', icon: 'fa-cookie-bite', c: '#34d399' }
+    ];
+    function update() {
+        build(); if (!built) return;
+        var w = num('water-current'), wt = num('water-target') || 1, c = num('cal-current'), ct = num('cal-target') || 1;
+        var wp = Math.round(w / wt * 100), cp = Math.round(c / ct * 100);
+        // orb
+        var lvl = 105 - Math.min(100, wp) / 100 * 92;
+        var g = $('#slv-orb .level'); if (g) g.style.transform = 'translateY(' + lvl.toFixed(1) + 'px)';
+        $('#slv-orb-pct').textContent = wp + '%';
+        $('#slv-orb').classList.toggle('full', wp >= 100);
+        $('#slv-water-left').innerHTML = Math.max(0, Math.round(wt - w)) + ' <small>OZ</small>';
+        var per = wt / 8;
+        document.querySelectorAll('#slv-glasses i').forEach(function (gl, i) { gl.style.setProperty('--f', Math.max(0, Math.min(1, (w - i * per) / per)) * 100 + '%'); });
+        // core
+        var prog = $('#slv-core-prog'); if (prog) prog.style.strokeDashoffset = (276.5 * (1 - Math.min(100, cp) / 100)).toFixed(1);
+        $('#slv-core-pct').textContent = cp + '%';
+        $('#slv-core').classList.toggle('over', cp > 110);
+        $('#slv-cal-left').innerHTML = (c > ct ? '+' + Math.round(c - ct) + ' <small>KCAL OVER</small>' : Math.round(ct - c) + ' <small>KCAL</small>');
+        var by = { Breakfast: 0, Lunch: 0, Dinner: 0, Snack: 0 };
+        ((window.appState && window.appState.meals) || []).forEach(function (m) { var k = by[m.type] !== undefined ? m.type : 'Snack'; by[k] += m.cals || 0; });
+        $('#slv-meals').innerHTML = MEALS.map(function (M) {
+            return '<div class="slv-meal"><i class="fa-solid ' + M.icon + '" style="color:' + M.c + '"></i><div class="b"><span style="background:' + M.c + ';box-shadow:0 0 5px ' + M.c + ';width:' + Math.min(100, by[M.k] / ct * 100 * 2.5).toFixed(0) + '%"></span></div><em>' + by[M.k] + '</em></div>';
+        }).join('');
+        // monitor
+        var avg = (Math.min(100, wp) + Math.min(100, cp)) / 2;
+        var C = avg < 25 ? ['CRITICAL', '#f43f5e', '1s'] : avg < 60 ? ['LOW', '#f59e0b', '1.5s'] : avg < 90 ? ['STABLE', '#38bdf8', '2s'] : ['OPTIMAL', '#34d399', '2.6s'];
+        var sig = $('#slv-signs'); sig.style.setProperty('--slv-c', C[1]); sig.style.setProperty('--slv-rate', C[2]);
+        var cond = $('#slv-cond'); cond.textContent = C[0]; cond.style.color = C[1];
+        $('#slv-hp-t').textContent = Math.min(100, cp) + '%'; $('#slv-mp-t').textContent = Math.min(100, wp) + '%';
+        document.querySelectorAll('#slv-signs .hp .bar i').forEach(function (b, i) { b.classList.toggle('on', i < Math.round(Math.min(100, cp) / 10)); });
+        document.querySelectorAll('#slv-signs .mp .bar i').forEach(function (b, i) { b.classList.toggle('on', i < Math.round(Math.min(100, wp) / 10)); });
+    }
+
+    function splash() {
+        var orb = $('#slv-orb'); if (!orb) return;
+        for (var i = 0; i < 3; i++) (function (i) { setTimeout(function () { var d = document.createElement('div'); d.className = 'slv-drop'; d.style.marginLeft = (i - 1) * 12 - 5 + 'px'; orb.appendChild(d); setTimeout(function () { d.remove(); }, 800); }, i * 110); })(i);
+        setTimeout(function () { var r = document.createElement('div'); r.className = 'slv-ripple'; orb.appendChild(r); setTimeout(function () { r.remove(); }, 900); }, 500);
+    }
+    function embers() {
+        var core = $('#slv-core'); if (!core) return;
+        for (var i = 0; i < 14; i++) {
+            var e = document.createElement('div'); e.className = 'slv-ember';
+            var a = Math.random() * Math.PI * 2, d = 45 + Math.random() * 30;
+            e.style.setProperty('--dx', (Math.cos(a) * d - 2).toFixed(0) + 'px'); e.style.setProperty('--dy', (Math.sin(a) * d - 2).toFixed(0) + 'px');
+            e.style.animationDelay = (Math.random() * .15).toFixed(2) + 's';
+            core.appendChild(e); setTimeout(function (x) { return function () { x.remove(); }; }(e), 1200);
+        }
+    }
+
+    function wrap(name, after) {
+        var fn = window[name]; if (typeof fn !== 'function' || fn.__slv) return;
+        var w = function () { var r = fn.apply(this, arguments); try { after(arguments); } catch (e) { console.warn('[SL Vitals]', e); } return r; };
+        Object.keys(fn).forEach(function (p) { w[p] = fn[p]; });
+        w.__slv = true; window[name] = w;
+    }
+    function init() {
+        wrap('renderNutritionSection', update);
+        wrap('addWater', splash);
+        wrap('logMeal', embers);
+        wrap('quickAddMeal', embers);
+        update();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+    window.addEventListener('load', function () { setTimeout(update, 60); });
 })();
 </script>
 
