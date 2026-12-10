@@ -8749,5 +8749,94 @@
 })();
 </script>
 
+<!-- ===== SL FIXES: 7-day calendar + shadow army layout ===== -->
+<style id="sl-fixes-css">
+    /* ---------- 7-day quest tracker ---------- */
+    .slc-card .slc-head { display: flex; flex-direction: column; align-items: stretch !important; gap: 8px; }
+    .slc-card .slc-head > div { display: flex; flex-wrap: wrap; gap: 6px; }
+    .slc-card .slc-head span[id] { white-space: nowrap; }
+    #weekly-calendar .grid { display: grid !important; grid-template-columns: repeat(7, minmax(0, 1fr)) !important; gap: 5px !important; }
+    #weekly-calendar .grid > div { min-width: 0; padding: 7px 0 6px !important; border-radius: 4px !important; position: relative; overflow: hidden; }
+    #weekly-calendar .grid > div > span { font-size: 9px !important; letter-spacing: .04em; white-space: nowrap; }
+    #weekly-calendar .grid > div > div { height: 18px !important; margin-top: 4px !important; font-size: 13px; }
+    #weekly-calendar .slc-date { display: block; font-size: 8px; color: #64748b; font-weight: 700; margin-top: 1px; }
+    #weekly-calendar .slc-done { background: linear-gradient(180deg, rgba(16, 185, 129, .16), rgba(8, 12, 20, .5)) !important; border-color: rgba(52, 211, 153, .5) !important; }
+    #weekly-calendar .slc-rest { background: linear-gradient(180deg, rgba(168, 85, 247, .14), rgba(8, 12, 20, .5)) !important; border-color: rgba(192, 132, 252, .35) !important; }
+    #weekly-calendar .slc-today::after { content: ""; position: absolute; left: 20%; right: 20%; bottom: 0; height: 2px; background: var(--sl-neon, #38bdf8); box-shadow: 0 0 6px var(--sl-neon, #38bdf8); }
+    .slc-sum { display: flex; justify-content: space-between; font-size: 9px; font-weight: 800; letter-spacing: .14em; color: #94a3b8; text-transform: uppercase; margin-top: 8px; }
+    .slc-sum b { color: #34d399; }
+    @media (max-width: 360px) { #weekly-calendar .grid { gap: 3px !important; } #weekly-calendar .grid > div > span { font-size: 8px !important; } }
+
+    /* ---------- shadow army ---------- */
+    #shadow-army-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+    #shadow-army-grid > * { min-width: 0; width: 100%; }
+    #shadow-army-grid .sl-shadow-fig { width: 64px !important; height: 64px !important; flex: none; }
+    #shadow-army-grid .sl-shadow-fig svg { display: block; width: 100% !important; height: 100% !important; }
+    #shadow-army-grid h4 { overflow-wrap: anywhere; line-height: 1.25; }
+    #shadow-army-grid button > span:last-child { overflow-wrap: anywhere; line-height: 1.3; }
+    #shadow-army-grid > .col-span-2 { grid-column: 1 / -1; }
+    .sl-shadow-next { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 10px; color: #94a3b8;
+        border: 1px dashed rgba(168, 85, 247, .35); background: rgba(8, 12, 20, .35); letter-spacing: .06em; }
+    .sl-shadow-next i { color: #c084fc; }
+    .sl-shadow-next b { color: #e9d5ff; }
+</style>
+<script>
+(function () {
+    function wrap(name, after) {
+        var fn = window[name]; if (typeof fn !== 'function' || fn.__slfx) return;
+        var w = function () { var r = fn.apply(this, arguments); try { after(arguments); } catch (e) { console.warn('[SL Fixes]', e); } return r; };
+        Object.keys(fn).forEach(function (p) { w[p] = fn[p]; });
+        w.__slfx = true; window[name] = w;
+    }
+
+    /* ---- calendar ---- */
+    function decorateCalendar() {
+        var cal = document.getElementById('weekly-calendar'); if (!cal) return;
+        var card = cal.parentElement; card.classList.add('slc-card');
+        var head = card.firstElementChild; if (head && head !== cal) head.classList.add('slc-head');
+        var cells = cal.querySelectorAll('.grid > div'); if (!cells.length) return;
+        var dates = typeof getCurrentWeekDates === 'function' ? getCurrentWeekDates() : [];
+        var done = 0, due = 0, today = new Date().toDateString();
+        cells.forEach(function (c, i) {
+            var d = dates[i]; if (!d) return;
+            if (!c.querySelector('.slc-date')) { var s = document.createElement('span'); s.className = 'slc-date'; s.textContent = d.getDate(); c.firstElementChild.after(s); }
+            var isDone = !!c.querySelector('.fa-check'), isRest = !!c.querySelector('.fa-moon');
+            c.classList.toggle('slc-done', isDone); c.classList.toggle('slc-rest', isRest);
+            c.classList.toggle('slc-today', d.toDateString() === today);
+            if (!isRest && (d <= new Date() || d.toDateString() === today)) { due++; if (isDone) done++; }
+        });
+        var sum = card.querySelector('.slc-sum');
+        if (!sum) { sum = document.createElement('div'); sum.className = 'slc-sum'; cal.after(sum); }
+        sum.innerHTML = '<span>This week</span><span><b>' + done + '</b> / ' + due + ' cleared</span>';
+    }
+
+    /* ---- shadow army: hint for the next extraction (only unlocked shadows are listed) ---- */
+    function decorateShadows() {
+        var grid = document.getElementById('shadow-army-grid'); if (!grid) return;
+        var old = grid.querySelector('.sl-shadow-next'); if (old) old.remove();
+        if (typeof SHADOWS_DB === 'undefined' || !window.appState) return;
+        var lvl = window.appState.playerLevel || 1;
+        var next = SHADOWS_DB.filter(function (s) { return s.reqLevel > lvl; }).sort(function (a, b) { return a.reqLevel - b.reqLevel; })[0];
+        if (!next || !grid.querySelector('button')) return;
+        var el = document.createElement('div'); el.className = 'sl-shadow-next';
+        el.innerHTML = '<i class="fa-solid fa-ghost"></i><span>Next extraction unlocks at <b>Lv. ' + next.reqLevel + '</b></span>';
+        grid.appendChild(el);
+    }
+
+    function init() {
+        wrap('renderWeeklyCalendar', decorateCalendar);
+        wrap('renderShadows', decorateShadows);
+        // keep both views current whenever their tab is opened (e.g. after midnight or a quest clear)
+        wrap('switchTab', function (a) {
+            if (a[0] === 'stats' && typeof renderWeeklyCalendar === 'function') window.renderWeeklyCalendar();
+            if (a[0] === 'shadows' && typeof renderShadows === 'function') window.renderShadows();
+        });
+        try { window.renderWeeklyCalendar && window.renderWeeklyCalendar(); window.renderShadows && window.renderShadows(); } catch (e) {}
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+    window.addEventListener('load', function () { setTimeout(function () { try { renderWeeklyCalendar(); renderShadows(); } catch (e) {} }, 80); });
+})();
+</script>
+
 </body>
 </html>
