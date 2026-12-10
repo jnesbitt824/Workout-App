@@ -8838,5 +8838,281 @@
 })();
 </script>
 
+<!-- ===== SL COMPANION: avatar speech pop-ups (congrats, reminders, motivation), auto-clear ~5s ===== -->
+<style id="sl-companion-css">
+    #slk-host { position: fixed; left: 0; right: 0; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); z-index: 75; pointer-events: none;
+        display: flex; justify-content: center; padding: 0 12px; }
+    .slk { pointer-events: auto; width: 100%; max-width: 26rem; display: flex; align-items: flex-end; gap: 8px; cursor: pointer;
+        animation: slk-in .5s cubic-bezier(.2, 1.3, .4, 1) both; --kc: var(--sl-neon, #38bdf8); }
+    .slk.out { animation: slk-out .35s ease forwards; }
+    .slk.gold { --kc: #fbbf24; } .slk.green { --kc: #34d399; } .slk.blue { --kc: #38bdf8; } .slk.red { --kc: #fb7185; } .slk.violet { --kc: #c084fc; }
+    @keyframes slk-in { from { opacity: 0; transform: translateY(26px) scale(.96); } }
+    @keyframes slk-out { to { opacity: 0; transform: translateX(-30px); } }
+    .slk-ava { position: relative; width: 62px; height: 70px; flex: none; animation: slk-bob 2.6s ease-in-out infinite; }
+    .slk-ava .halo { position: absolute; inset: 6px 2px 0; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--kc) 45%, transparent), transparent 70%); }
+    .slk-ava .ring { position: absolute; left: 3px; right: 3px; bottom: 0; height: 56px; border-radius: 50%; border: 1.5px solid var(--kc);
+        box-shadow: 0 0 10px var(--kc), inset 0 0 8px color-mix(in srgb, var(--kc) 40%, transparent);
+        background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--kc) 25%, #0b1220), #060a12 75%); overflow: hidden; }
+    .slk-ava .ring .sla-svg { width: 100%; height: 100%; transform: translateY(4px) scale(1.18); }
+    .slk.talking .slk-ava { animation: slk-bob 2.6s ease-in-out infinite, slk-talk .28s steps(2) infinite; }
+    @keyframes slk-bob { 50% { transform: translateY(-3px); } }
+    @keyframes slk-talk { 50% { filter: brightness(1.15); } }
+    .slk-bub { position: relative; flex: 1; min-width: 0; padding: 9px 12px 11px; margin-bottom: 6px;
+        background-color: #0b111c; background-image: linear-gradient(160deg, rgba(255,255,255,.07), transparent 45%), linear-gradient(180deg, rgba(22, 30, 45, .97), rgba(10, 15, 24, .98));
+        -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+        border: 1px solid color-mix(in srgb, var(--kc) 60%, transparent);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 10px 26px rgba(0, 0, 0, .5), 0 0 16px color-mix(in srgb, var(--kc) 25%, transparent);
+        clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+    .slk-bub::before { content: ""; position: absolute; left: -1px; bottom: 12px; width: 3px; height: 22px; background: var(--kc); box-shadow: 0 0 8px var(--kc); }
+    .slk-tag { display: flex; justify-content: space-between; gap: 8px; font: 900 8.5px ui-monospace, monospace; letter-spacing: .24em; color: var(--kc); text-transform: uppercase; }
+    .slk-tag em { font-style: normal; color: #64748b; letter-spacing: .12em; }
+    .slk-txt { font: 700 12px/1.45 ui-monospace, monospace; color: #e2e8f0; margin-top: 4px; min-height: 1.45em; }
+    .slk-txt b { color: var(--kc); }
+    .slk-txt .cur { display: inline-block; width: 6px; height: 11px; background: var(--kc); margin-left: 2px; vertical-align: -1px; animation: slk-cur .6s steps(2) infinite; }
+    @keyframes slk-cur { 50% { opacity: 0; } }
+    .slk-bar { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--kc); transform-origin: left; box-shadow: 0 0 6px var(--kc); }
+    .slk-act { margin-top: 7px; display: inline-flex; gap: 6px; align-items: center; font: 900 9px ui-monospace, monospace; letter-spacing: .16em; text-transform: uppercase;
+        color: #0b1220; background: var(--kc); padding: 4px 9px; clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); }
+    @media (prefers-reduced-motion: reduce) { .slk, .slk * { animation: none !important; } }
+</style>
+<script>
+(function () {
+    var DURATION = 5200, GAP_AMBIENT = 45 * 1000;
+    var KEY = 'sl_companion_v1';
+    function S() { return window.appState || {}; }
+    function name() { var n = (S().hunterName || 'Hunter').split(' ')[0]; return n.charAt(0).toUpperCase() + n.slice(1).toLowerCase(); }
+    function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+    function fill(t, v) { return t.replace(/\{(\w+)\}/g, function (m, k) { return v && v[k] !== undefined ? v[k] : (k === 'name' ? name() : m); }); }
+    function store() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
+    function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+    function enabled() { return store().off !== true; }
+    // per-category cooldowns survive reloads, so a refresh doesn't replay reminders
+    function cool(cat, ms) { var o = store(); o.cd = o.cd || {}; var now = Date.now(); if (o.cd[cat] && now - o.cd[cat] < ms) return false; o.cd[cat] = now; save(o); return true; }
+    function onceToday(tag) { var o = store(), d = new Date().toDateString(); o.once = o.once && o.once.d === d ? o.once : { d: d, t: {} }; if (o.once.t[tag]) return false; o.once.t[tag] = 1; save(o); return true; }
+
+    /* ================= lines ================= */
+    var L = {
+        set: ['Clean rep. Keep that form, {name}.', 'Another set down. Your muscles remember this.', 'That\'s how levels are earned.', 'Breathe. Reset. Next set.', 'Solid. The System is watching.'],
+        exDone: ['<b>{ex}</b> cleared. On to the next.', 'All sets of <b>{ex}</b> done. Nice work.', '<b>{ex}</b> conquered. Stay hungry.'],
+        gate: ['Gate cleared! You\'re stronger than when you walked in.', 'Dungeon subjugated. That\'s a Hunter\'s work, {name}.', 'Gate down. Grab your loot and recover.'],
+        questItem: ['<b>{item}</b> quota complete!', '<b>{item}</b> done. One step closer.', 'That\'s <b>{item}</b> handled. What\'s next?'],
+        questAll: ['Daily Quest complete! Go claim your reward, {name}.', 'Every quota met. The Penalty Zone can\'t touch you today.', 'Quest cleared. That\'s how you become strong.'],
+        waterHalf: ['Halfway to your hydration goal. Mana is flowing.', 'Half your water done. Keep sipping.'],
+        waterFull: ['Hydration target reached! Mana fully restored.', 'Water goal complete. Your body thanks you.'],
+        calFull: ['Energy target reached. Fuel is set for recovery.', 'Calorie goal met. Good fuel, good gains.'],
+        calOver: ['You\'re well past your calorie target. Maybe go lighter on the next meal.', 'Energy overflow detected. Ease up on the snacks, {name}.'],
+        level: ['LEVEL UP! You reached <b>Lv. {lvl}</b>. Arise.', 'Lv. {lvl}! The gap between you and the S-Ranks is closing.'],
+        waterLow: ['Mana is running low: <b>{pct}%</b> of your water goal. Drink up.', 'Hydration check: only <b>{left} oz</b> logged of {target}. Grab some water.', 'A dehydrated Hunter is a slow Hunter. Water break?'],
+        calLow: ['Energy is low today: <b>{pct}%</b> of target. Don\'t train on empty.', 'You\'ve logged <b>{cur} kcal</b>. Time to refuel.'],
+        questPending: ['Daily Quest still open: <b>{left}</b> left. You\'ve got this.', 'Don\'t forget your quest: <b>{left}</b> remaining.', 'The quest won\'t finish itself. <b>{left}</b> to go.'],
+        questLate: ['<b>{hrs}h</b> until the quest deadline. Penalty Zone is waiting if you stop now.', 'Late hours, {name}. Finish the quest before midnight. <b>{left}</b> left.'],
+        gateNudge: ['No gates cleared yet today. A quick E-Rank run?', 'The dungeons are open. Ready to raid?'],
+        rest: ['Rest day. Recovery is training too.', 'Let your muscles rebuild today. Hydrate and eat well.'],
+        morning: ['Morning, {name}. A new quest has been issued.', 'Rise and grind, {name}. Today\'s quest awaits.'],
+        random: ['Every rep is XP. Every day is a level.', 'Weak today, strong tomorrow. Keep going.', 'The only Hunter you have to beat is yesterday\'s you.',
+            'Discipline is the real S-Rank skill.', 'Small wins, every single day.', 'You didn\'t come this far to only come this far.',
+            'Shadows follow the strong. Become worth following.', 'Consistency beats intensity. Show up.', 'Stay focused, {name}. The System rewards persistence.']
+    };
+    var STYLE = { set: 'green', exDone: 'green', gate: 'gold', questItem: 'green', questAll: 'gold', waterHalf: 'blue', waterFull: 'blue', calFull: 'gold',
+        calOver: 'red', level: 'gold', waterLow: 'blue', calLow: 'red', questPending: 'violet', questLate: 'red', gateNudge: 'violet', rest: 'violet', morning: 'violet', random: '' };
+    var TAG = { set: 'Set Complete', exDone: 'Exercise Clear', gate: 'Gate Cleared', questItem: 'Quota Met', questAll: 'Quest Complete', waterHalf: 'Hydration',
+        waterFull: 'Hydration', calFull: 'Energy', calOver: 'Energy Warning', level: 'Level Up', waterLow: 'Vitals Reminder', calLow: 'Vitals Reminder',
+        questPending: 'Quest Reminder', questLate: 'Deadline Warning', gateNudge: 'Dungeon Call', rest: 'Recovery', morning: 'New Day', random: 'Motivation' };
+    var ACT = { waterLow: ['Log Water', 'vitals'], calLow: ['Log Meal', 'vitals'], questPending: ['Open Quest', 'quest'], questLate: ['Open Quest', 'quest'], gateNudge: ['Enter Gates', 'workout'] };
+
+    /* ================= display ================= */
+    var queue = [], busy = false, lastShown = 0;
+    function blocked() {
+        var vis = function (id) { var e = document.getElementById(id); return e && !e.classList.contains('hidden') && !e.classList.contains('opacity-0') && getComputedStyle(e).display !== 'none'; };
+        return !!(document.getElementById('slt') || document.getElementById('slu') || document.getElementById('sl-gate-entry') ||
+            vis('init-modal') || vis('splash-screen') || vis('system-dialog-modal') || vis('reward-summary-modal') || vis('settings-modal') || window.isSystemDialogActive);
+    }
+    function host() { var h = document.getElementById('slk-host'); if (!h) { h = document.createElement('div'); h.id = 'slk-host'; document.body.appendChild(h); } return h; }
+    function say(cat, vars, opts) {
+        if (!enabled()) return;
+        opts = opts || {};
+        var text = fill(pick(L[cat]), vars || {});
+        var item = { cat: cat, text: text, at: Date.now() };
+        if (opts.priority) queue.unshift(item); else queue.push(item);
+        if (queue.length > 3) queue.length = 3;   // never build a backlog
+        pump();
+    }
+    function pump() {
+        if (busy || !queue.length) return;
+        if (blocked()) { setTimeout(pump, 1500); return; }
+        var it = queue.shift();
+        if (Date.now() - it.at > 30000) return pump();   // stale event: drop it
+        busy = true; lastShown = Date.now();
+        render(it);
+    }
+    function avatarSvg() { try { var a = SLAvatar.current(); return SLAvatar.portrait(a.type, a.skin); } catch (e) { return ''; } }
+    function render(it) {
+        var h = host();
+        var el = document.createElement('div');
+        el.className = 'slk talking ' + (STYLE[it.cat] || '');
+        var act = ACT[it.cat];
+        el.innerHTML = '<div class="slk-ava"><div class="halo"></div><div class="ring">' + avatarSvg() + '</div></div>' +
+            '<div class="slk-bub"><div class="slk-tag"><span>[ ' + TAG[it.cat] + ' ]</span><em>' + name().toUpperCase() + '</em></div>' +
+            '<div class="slk-txt"></div>' + (act ? '<span class="slk-act">' + act[0] + ' <i class="fa-solid fa-chevron-right"></i></span>' : '') +
+            '<div class="slk-bar"></div></div>';
+        h.appendChild(el);
+        // typewriter (keeps the <b> tags intact)
+        var txt = el.querySelector('.slk-txt'), parts = it.text.split(/(<[^>]+>)/), out = '', pi = 0, ci = 0;
+        var tick = setInterval(function () {
+            if (pi >= parts.length) { clearInterval(tick); txt.innerHTML = out; el.classList.remove('talking'); return; }
+            var p = parts[pi];
+            if (p.charAt(0) === '<') { out += p; pi++; ci = 0; return; }
+            out += p.charAt(ci++); if (ci >= p.length) { pi++; ci = 0; }
+            txt.innerHTML = out + '<span class="cur"></span>';
+        }, 18);
+        var bar = el.querySelector('.slk-bar');
+        bar.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: DURATION, easing: 'linear', fill: 'forwards' });
+        var closed = false;
+        function close() {
+            if (closed) return; closed = true; clearInterval(tick); clearTimeout(timer);
+            el.classList.add('out');
+            setTimeout(function () { el.remove(); busy = false; setTimeout(pump, 350); }, 350);
+        }
+        var timer = setTimeout(close, DURATION);
+        el.addEventListener('click', function () {
+            if (act && typeof switchTab === 'function') { try { switchTab(act[1]); window.scrollTo(0, 0); } catch (e) {} }
+            close();
+        });
+    }
+
+    /* ================= state helpers ================= */
+    function questItems() {
+        var st = S().dailyQuestState || {}, t = st.targets || {}, fem = S().profileClass === 'female', out = [];
+        var add = function (k, n) { if (t[k] > 0) out.push({ key: k, name: n, cur: st[k] || 0, max: t[k] }); };
+        add('pushups', 'Push-ups'); add('pullups', fem ? 'Dead Hangs' : 'Pull-ups'); add('squats', 'Squats'); add('planks', 'Planks');
+        if (t.runMiles > 0) add('runMiles', 'Running'); else add('jumprope', 'Jump Rope');
+        return out;
+    }
+    function questLeft() {
+        return questItems().filter(function (i) { return i.cur < i.max; }).map(function (i) {
+            var r = Math.round((i.max - i.cur) * 100) / 100; return r + ' ' + i.name.toLowerCase();
+        });
+    }
+    function num(id) { var e = document.getElementById(id); return e ? parseFloat(String(e.textContent).replace(/[^0-9.]/g, '')) || 0 : 0; }
+    function vitals() { return { w: num('water-current'), wt: num('water-target') || 1, c: num('cal-current'), ct: num('cal-target') || 1 }; }
+    function isRest() { try { return typeof isTodayRestDay === 'function' && isTodayRestDay(); } catch (e) { return false; } }
+
+    /* ================= event hooks ================= */
+    function wrap(nm, before, after) {
+        var fn = window[nm]; if (typeof fn !== 'function' || fn.__slk) return;
+        var w = function () { var ctx = before ? before.apply(this, arguments) : null; var r = fn.apply(this, arguments); try { after(ctx, arguments); } catch (e) { console.warn('[SL Companion]', e); } return r; };
+        Object.keys(fn).forEach(function (p) { w[p] = fn[p]; });
+        w.__slk = true; window[nm] = w;
+    }
+    function init() {
+        // gate sets
+        wrap('toggleSetDone', function (exI, setI) {
+            var d = S().activeRoutineData, ex = d && d.exercises[exI], st = ex && ex.sets[setI];
+            return st && !st.done ? { exI: exI } : null;
+        }, function (ctx) {
+            if (!ctx) return;
+            var d = S().activeRoutineData; if (!d) return;
+            var ex = d.exercises[ctx.exI]; if (!ex) return;
+            var allEx = d.exercises.every(function (e) { return e.sets.every(function (s) { return s.done; }); });
+            var exDone = ex.sets.every(function (s) { return s.done; });
+            if (allEx) say('gate', {}, { priority: true });
+            else if (exDone) say('exDone', { ex: ex.name });
+            else if (Math.random() < .3 && cool('set', 40000)) say('set');
+        });
+        // daily quest
+        wrap('addQuestProgress', function (key) {
+            var before = {}; questItems().forEach(function (i) { before[i.key] = i.cur >= i.max; }); return before;
+        }, function (before, a) {
+            var items = questItems(), key = a[0];
+            var all = items.length && items.every(function (i) { return i.cur >= i.max; });
+            var wasAll = items.every(function (i) { return before[i.key]; });
+            if (all && !wasAll) { say('questAll', {}, { priority: true }); return; }
+            var it = items.filter(function (i) { return i.key === key; })[0];
+            if (it && it.cur >= it.max && !before[key]) say('questItem', { item: it.name });
+        });
+        // vitals
+        wrap('addWater', function () { var v = vitals(); return v.w / v.wt; }, function (p0) {
+            var v = vitals(), p = v.w / v.wt;
+            if (p0 < 1 && p >= 1) say('waterFull', {}, { priority: true });
+            else if (p0 < .5 && p >= .5) say('waterHalf');
+        });
+        var mealBefore = function () { var v = vitals(); return v.c / v.ct; };
+        var mealAfter = function (p0) {
+            var v = vitals(), p = v.c / v.ct;
+            if (p0 < 1 && p >= 1) say('calFull');
+            else if (p > 1.15 && cool('calOver', 3 * 3600000)) say('calOver');
+        };
+        wrap('logMeal', mealBefore, mealAfter);
+        wrap('quickAddMeal', mealBefore, mealAfter);
+        // level up
+        var lastLvl = S().playerLevel || 1;
+        wrap('renderPlayerHUD', null, function () {
+            var l = S().playerLevel || 1;
+            if (l > lastLvl) say('level', { lvl: l }, { priority: true });
+            lastLvl = l;
+        });
+
+        // ambient checks: soon after start, then on a slow, slightly random clock
+        setTimeout(ambient, 9000);
+        (function loop() { setTimeout(function () { ambient(); loop(); }, 75000 + Math.random() * 60000); })();
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(ambient, 2500); });
+    }
+
+    /* ================= ambient (time-aware) checks ================= */
+    function ambient() {
+        if (!enabled() || document.hidden || busy || blocked()) return;
+        if (!localStorage.getItem('solo_leveling_initialized')) return;
+        if (Date.now() - lastShown < GAP_AMBIENT) return;
+        var now = new Date(), h = now.getHours() + now.getMinutes() / 60;
+        var rest = isRest(), penalty = S().penaltyActive;
+
+        if (h >= 5 && h < 11 && onceToday('morning')) { say(rest ? 'rest' : 'morning'); return; }
+        if (rest) { if (h >= 12 && onceToday('rest')) say('rest'); }
+
+        // quest deadline
+        var left = questLeft();
+        if (!rest && !penalty && left.length && !(S().dailyQuestState || {}).claimed) {
+            if (h >= 20 && cool('questLate', 45 * 60000)) { say('questLate', { left: left.slice(0, 2).join(', '), hrs: Math.max(1, Math.ceil(24 - h)) }); return; }
+            if (h >= 13 && cool('questPending', 2.5 * 3600000)) { say('questPending', { left: left.slice(0, 2).join(', ') }); return; }
+        }
+        // vitals pacing: expected share of the daily goal by this hour (7am → 9pm)
+        var exp = Math.max(0, Math.min(1, (h - 7) / 14)), v = vitals();
+        var wp = v.w / v.wt, cp = v.c / v.ct;
+        if (exp > .2 && wp < exp - .25 && cool('waterLow', 90 * 60000)) {
+            say('waterLow', { pct: Math.round(wp * 100), left: Math.round(v.w), target: Math.round(v.wt) }); return;
+        }
+        if (exp > .35 && cp < exp - .35 && cool('calLow', 3 * 3600000)) { say('calLow', { pct: Math.round(cp * 100), cur: Math.round(v.c) }); return; }
+        // dungeon nudge in the afternoon/evening if nothing cleared
+        var cleared = S().clearedGates || {}, any = Object.keys(cleared).some(function (k) { return cleared[k]; });
+        if (!rest && !any && h >= 15 && h < 21 && cool('gateNudge', 4 * 3600000)) { say('gateNudge'); return; }
+        // otherwise: an occasional random line
+        if (Math.random() < .35 && cool('random', 12 * 60000)) say('random');
+    }
+
+    /* ================= settings toggle ================= */
+    function addToggle() {
+        var sec = document.querySelector('#slset-alerts .slset-sec-bd'); if (!sec || document.getElementById('slk-toggle')) return;
+        var row = document.createElement('div'); row.className = 'slset-row';
+        row.innerHTML = '<span><i class="fa-solid fa-comment-dots" style="color:var(--sl-neon,#38bdf8)"></i> Avatar Companion Pop-ups</span>' +
+            '<button id="slk-toggle" type="button" class="w-8 h-4 border border-system-border rounded-full relative cursor-pointer"><div class="w-2.5 h-2.5 rounded-full absolute left-1 top-0.5 transition-transform"></div></button>';
+        sec.insertBefore(row, sec.firstChild);
+        var btn = row.querySelector('button'), knob = btn.firstElementChild;
+        function paint() {
+            var on = enabled();
+            btn.style.background = on ? 'color-mix(in srgb, var(--sl-neon,#38bdf8) 35%, #0b1220)' : '#0f172a';
+            btn.style.borderColor = on ? 'var(--sl-neon,#38bdf8)' : '';
+            knob.style.background = on ? 'var(--sl-neon,#38bdf8)' : '#64748b';
+            knob.style.transform = on ? 'translateX(14px)' : 'none';
+        }
+        btn.onclick = function () { var o = store(); o.off = enabled(); save(o); paint(); if (enabled()) say('random', {}, { priority: true }); };
+        paint();
+    }
+
+    window.SLCompanion = { say: say, ambient: ambient, lines: L };
+    function boot() { init(); addToggle(); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
+
 </body>
 </html>
