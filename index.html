@@ -10,7 +10,7 @@
     <meta name="application-name" content="Solo Leveling">
     <meta name="theme-color" content="#0a1020">
     <meta name="author" content="Omighty AI">
-    <meta name="application-version" content="0.90 pre-release">
+    <meta name="application-version" content="0.95 pre-release">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -398,7 +398,7 @@
         <div class="space-y-2">
             <span class="text-[11px] text-system-neon uppercase font-bold tracking-widest">[ SYSTEM BOOT SEQUENCE ]</span>
             <h1 class="text-2xl font-black text-white system-title">SOLO LEVELING</h1>
-            <p class="text-xs text-slate-400 max-w-xs mx-auto">v0.90 &middot; PRE-RELEASE</p>
+            <p class="text-xs text-slate-400 max-w-xs mx-auto">v0.95 &middot; PRE-RELEASE</p>
             <p class="sl-splash-dev text-[10px] text-slate-500 tracking-widest uppercase">Developed by <span class="sl-devtag">Omighty AI</span></p>
         </div>
         
@@ -800,7 +800,7 @@
             <i class="fa-solid fa-gear text-system-neon"></i>
             <span>SYSTEM CONFIGURATION</span>
         </button>
-        <div class="sld-ver">v0.90 PRE-RELEASE &middot; <span class="sl-devtag">OMIGHTY AI</span></div>
+        <div class="sld-ver">v0.95 PRE-RELEASE &middot; <span class="sl-devtag">OMIGHTY AI</span></div>
     </div>
 
     <!-- HUNTER HUB MODAL (Access to AP and Titles) -->
@@ -1083,7 +1083,7 @@
             <div class="slset-top">
                 <button onclick="closeSettingsModal()" class="slset-back" aria-label="Close settings"><i class="fa-solid fa-arrow-left"></i></button>
                 <div class="slset-title"><span>[ SYSTEM ]</span><h3>CONFIGURATION</h3></div>
-                <span class="slset-chip">v0.90</span>
+                <span class="slset-chip">v0.95</span>
             </div>
             <nav class="slset-nav">
                 <button data-go="profile">Profile</button><button data-go="body">Body</button><button data-go="training">Training</button><button data-go="alerts">Alerts</button><button data-go="codex">Codex</button><button data-go="data">Data</button><button data-go="about">About</button>
@@ -1169,13 +1169,13 @@
                             <div class="slset-logo"><i class="fa-solid fa-atom"></i></div>
                             <div class="slset-app">SOLO LEVELING</div>
                             <div class="slset-app-sub">Daily Quest System</div>
-                            <div class="slset-ver"><span>VERSION 0.90</span><b>PRE-RELEASE</b></div>
+                            <div class="slset-ver"><span>VERSION 0.95</span><b>PRE-RELEASE</b></div>
                             <div class="slset-dev">DEVELOPED BY <span class="sl-devtag">OMIGHTY AI</span></div>
                         </div>
                         <button onclick="closeSettingsModal(); startGuidedTour(true);" class="slset-btn"><i class="fa-solid fa-route text-system-neon"></i><span>Replay Guided Tour</span><i class="fa-solid fa-chevron-right slset-go"></i></button>
                     </div>
                 </section>
-                <div class="slset-foot">v0.90 PRE-RELEASE &middot; <span class="sl-devtag">OMIGHTY AI</span></div>
+                <div class="slset-foot">v0.95 PRE-RELEASE &middot; <span class="sl-devtag">OMIGHTY AI</span></div>
             </div>
         </div>
     </div>
@@ -8279,7 +8279,7 @@
 })();
 </script>
 
-<!-- ===== SL SYSTEM v0.90: full-screen settings, guided tour, version + dev tag ===== -->
+<!-- ===== SL SYSTEM v0.95: full-screen settings, guided tour, version + dev tag ===== -->
 <style id="sl-system-css">
     /* ---------- dev tag ---------- */
     .sl-devtag { font-weight: 900; letter-spacing: .18em;
@@ -8455,6 +8455,10 @@
     var ALL_STEPS = [
         { title: 'SYSTEM AWAKENED', hero: true, text: 'Welcome, <b>Hunter</b>. The System has chosen you. This briefing will show you how to grow stronger every day.' },
         { tab: 'quest', sel: 'header [onclick="openProfileDrawer()"]', title: 'HUNTER LICENSE', text: 'Tap your avatar to open the <b>profile pane</b>: level, EXP, HP / MP, lifetime records and System Configuration.' },
+        { tab: 'quest', sel: '#profile-drawer [onclick="openHunterHubModal()"]', title: 'SIDE PANEL', panel: 'drawer',
+          text: 'The <b>side panel</b> holds your license, lifetime records and settings. Tap your <b>license card</b> to enter the Hunter Hub.' },
+        { tab: 'quest', sel: '#hunter-hub-modal .slh-sec:has(.slh-auras), #hunter-hub-modal > div', title: 'HUNTER HUB', panel: 'hub',
+          text: 'Spend <b>AP</b> on your stats, attune an <b>Aura Resonance</b> (seasonal auras appear here in their month), equip <b>Titles</b> and follow your <b>Pathway</b>.' },
         { tab: 'quest', sel: 'header [onclick="openInventoryModal()"]', title: 'INVENTORY', text: 'Potions, <b>Blue &amp; Red Gate Keys</b> and runestones you earn are stored here. Tap an item to use it.' },
         { tab: 'quest', sel: '#tab-quest > div:first-child', title: 'DAILY QUEST', text: 'Complete every quota before midnight. Tap <b>+</b> to log reps. Fail, and the System sends you to the <b>Penalty Zone</b>.' },
         { tab: 'vitals', sel: '#slv-signs, #tab-vitals > div:first-child', title: 'VITALS', text: 'Log <b>water</b> (Mana) and <b>meals</b> (Energy). Targets are calibrated from your weight and age.' },
@@ -8479,15 +8483,28 @@
         try { if (window.SLAvatar) { var a = SLAvatar.current(); return SLAvatar.portrait(a.type, a.skin); } } catch (e) {}
         try { return window.SLGFX ? SLGFX.emblem() : ''; } catch (e) { return ''; }
     }
+    // steps that live inside the side panel / Hunter Hub open them, others close them
+    var openPanel = null;
+    function setPanel(p) {
+        if (p === openPanel) return false;
+        try {
+            if (openPanel === 'hub' && typeof closeHunterHubModal === 'function') closeHunterHubModal();
+            if (openPanel === 'drawer' && p !== 'drawer' && typeof closeProfileDrawer === 'function') closeProfileDrawer();
+            if (p === 'drawer' && typeof openProfileDrawer === 'function') openProfileDrawer();
+            if (p === 'hub' && typeof openHunterHubModal === 'function') { openHunterHubModal(); var m = document.querySelector('#hunter-hub-modal > div'); if (m) m.scrollTop = 0; }
+        } catch (e) {}
+        openPanel = p || null; return true;
+    }
     function render() {
         var st = STEPS[idx];
-        if (st.tab && typeof switchTab === 'function') { try { switchTab(st.tab); } catch (e) {} }
+        if (st.tab && typeof switchTab === 'function' && !st.panel) { try { switchTab(st.tab); } catch (e) {} }
+        var moved = setPanel(st.panel);
         var spot = el.querySelector('.slt-spot'), card = el.querySelector('.slt-card');
         var body = card.querySelector('.slt-body');
         body.innerHTML = (st.hero ? '<div class="slt-hero">' + heroArt() + '</div>' : '') +
             '<div class="' + (st.hero ? 'slt-centered' : '') + '"><div class="slt-tag"><span>[ SYSTEM GUIDE ]</span><em>' + (idx + 1) + ' / ' + STEPS.length + '</em></div>' +
             '<h3>' + st.title + '</h3><p>' + st.text + '</p></div>' +
-            (st.last ? '<div class="slt-dev">v0.90 PRE-RELEASE &middot; <span class="sl-devtag">OMIGHTY AI</span></div>' : '');
+            (st.last ? '<div class="slt-dev">v0.95 PRE-RELEASE &middot; <span class="sl-devtag">OMIGHTY AI</span></div>' : '');
         card.classList.remove('swap'); void card.offsetWidth; card.classList.add('swap');
         card.querySelectorAll('.slt-dots i').forEach(function (d, i) { d.classList.toggle('on', i <= idx); });
         card.querySelector('.slt-prev').hidden = idx === 0;
@@ -8501,7 +8518,7 @@
                 if (r0.top < 70 || r0.bottom > innerHeight - 90) { t.scrollIntoView({ block: 'center' }); }
             } else if (st.tab) window.scrollTo(0, 0);
             requestAnimationFrame(function () { place(st, t, spot, card); });
-        }, st.tab ? 120 : 0);
+        }, st.panel && moved ? (st.panel === 'hub' ? 820 : 520) : (st.tab ? 120 : 0));
     }
     function place(st, t, spot, card) {
         var vh = innerHeight, pad = 6;
@@ -8528,6 +8545,7 @@
         if (!el) return;
         var e = el; el = null;
         e.classList.add('out');
+        setPanel(null);
         setTimeout(function () { e.remove(); }, 300);
         window.removeEventListener('resize', onResize);
         try { switchTab('quest'); window.scrollTo(0, 0); } catch (err) {}
@@ -8546,7 +8564,7 @@
             return (!sh && st.title === 'NAVIGATION') ? Object.assign({}, st, { text: 'Move between <b>Quest, Vitals, Dungeons</b> and <b>Status</b> at any time. A new tab appears when you extract your first <b>shadow</b>.' }) : st;
         });
         if (el) el.remove();
-        idx = 0;
+        idx = 0; openPanel = null;
         try { if (typeof closeProfileDrawer === 'function') closeProfileDrawer(); } catch (e) {}
         el = document.createElement('div'); el.id = 'slt';
         el.innerHTML = '<div class="slt-block"></div><div class="slt-spot none"><span class="slt-pulse"></span></div>' +
@@ -10472,6 +10490,8 @@
         .slql-hd .slql-chev { color: #64748b; font-size: 11px; transition: transform .35s ease; }
         #quest-controls-card.slql.open .slql-chev { transform: rotate(180deg); }
         #quest-controls-card.slql.open .slql-lock { background: color-mix(in srgb, var(--sl-neon, #38bdf8) 22%, transparent); }
+        .slql-hd .slql-lock i { transition: transform .35s cubic-bezier(.3, 1.4, .5, 1); }
+        #quest-controls-card.slql.open .slql-lock i { transform: rotate(135deg); }
         #quest-controls-card.slql > .slql-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s ease, opacity .3s ease; opacity: 0; margin: 0 !important; }
         #quest-controls-card.slql.open > .slql-body { grid-template-rows: 1fr; opacity: 1; }
         #quest-controls-card.slql > .slql-body > .slql-in { overflow: hidden; min-height: 0; }
@@ -10532,7 +10552,7 @@
             var card = questCard(); if (!card || card.classList.contains('slql')) return;
             var h3 = card.querySelector(':scope > h3'); if (!h3) return;
             var hd = document.createElement('button'); hd.type = 'button'; hd.className = 'slql-hd'; hd.setAttribute('aria-expanded', 'false');
-            var lock = document.createElement('span'); lock.className = 'slql-lock'; lock.innerHTML = '<i class="fa-solid fa-lock"></i>';
+            var lock = document.createElement('span'); lock.className = 'slql-lock'; lock.innerHTML = '<i class="fa-solid fa-plus"></i>';
             var txt = document.createElement('span'); txt.style.flex = '1'; txt.style.minWidth = '0';
             txt.appendChild(h3); var sub = document.createElement('span'); sub.className = 'slql-sub'; txt.appendChild(sub);
             hd.appendChild(lock); hd.appendChild(txt);
@@ -10552,8 +10572,7 @@
             var card = questCard(); if (!card || !card.classList.contains('slql')) return;
             card.classList.toggle('open', !!open);
             var hd = card.querySelector('.slql-hd'); hd.setAttribute('aria-expanded', open ? 'true' : 'false');
-            hd.querySelector('.slql-lock').innerHTML = open ? '<i class="fa-solid fa-lock-open"></i>' : '<i class="fa-solid fa-lock"></i>';
-            hd.querySelector('.slql-sub').textContent = open ? 'Unsealed · auto-locks when idle' : 'Sealed · tap to log reps manually';
+            hd.querySelector('.slql-sub').textContent = open ? 'Closes automatically when idle' : 'Tap to log reps manually';
             if (open) armIdle(); else { clearTimeout(idleT); if (barAnim) barAnim.cancel(); }
         }
         function armIdle() {
@@ -11283,13 +11302,6 @@
             if (!isSeasonal(S.activeAura)) S.preSeasonAura = S.activeAura || 'default';
             S.activeAura = k;
             try { saveStateToStorage(); applyTheme(); } catch (e) {}
-            // announce once the splash is gone
-            (function announce(n) {
-                var sp = document.getElementById('splash-screen');
-                var up = sp && sp.isConnected && getComputedStyle(sp).display !== 'none' && getComputedStyle(sp).opacity !== '0';
-                if (up && n < 240) { setTimeout(function () { announce(n + 1); }, 500); return; }
-                setTimeout(function () { try { showToast('SEASONAL RESONANCE AWAKENED: ' + SEASONS[k].name.toUpperCase()); } catch (e) {} }, 1200);
-            })(0);
         }
 
         /* ---------- hooks ---------- */
@@ -11404,7 +11416,7 @@
         var fx = function (cls, html) { var d = document.createElement('div'); d.className = 'slx-fx ' + cls; d.innerHTML = html || ''; return d; };
         var after = bg ? bg.nextSibling : sp.firstChild;
         [fx('slx-rings', '<i></i><i></i><i></i>'), fx('slx-sweep'), fx('slx-scan'), fx('slx-vig'),
-         fx('slx-hud', '<b></b><b></b><b></b><b></b><span class="tl rec">LIVE TRANSMISSION</span><span class="br">SYS//0.90</span>')]
+         fx('slx-hud', '<b></b><b></b><b></b><b></b><span class="tl rec">LIVE TRANSMISSION</span><span class="br">SYS//0.95</span>')]
             .forEach(function (n) { sp.insertBefore(n, after); });
         var flash = document.createElement('div'); flash.className = 'slx-flash'; sp.appendChild(flash);
 
