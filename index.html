@@ -2396,7 +2396,7 @@
                 loadStateFromStorage(); checkDailyMidnightReset(); checkRestDayAutoCompletion(); checkTitleUnlocks(); applyTheme();
                 renderPlayerHUD(); renderDailyQuests(); renderGateSelection(); renderNutritionSection(); renderStatsSection(); renderShadows(); updateTopRightTimerVisibility();
                 updateRPGNotifications(); checkDungeonBreakStatus(); checkBossRaidTimerStatus(); checkGateTimersStatus(); startCombatTimerGlobalInterval(); initNotifications(); setTimeout(() => checkConsecutiveLoginBonus(), 1800); if (window.renderLeaderboard) window.renderLeaderboard();
-            } catch (err) { console.error("Soft recovery executed.", err); } finally { setTimeout(forceHideSplash, 1500); }
+            } catch (err) { console.error("Soft recovery executed.", err); } finally { setTimeout(() => window.forceHideSplash(), 1500); }
         }
 
         if (document.readyState === 'loading') {
@@ -2406,7 +2406,7 @@
         }
 
         window.addEventListener('load', initSystemApp);
-        setTimeout(forceHideSplash, 3500);
+        setTimeout(() => window.forceHideSplash(), 3500);
 
         function triggerStarterGifts(delay = 500) {
             if (localStorage.getItem('solo_leveling_starter_gifts_claimed') === 'true') return;
@@ -6730,7 +6730,7 @@
             var tries = 0, wait = setInterval(function () {
                 var sp = document.getElementById('splash-screen');
                 var gone = !sp || sp.classList.contains('hidden') || getComputedStyle(sp).opacity === '0' || getComputedStyle(sp).display === 'none';
-                if (gone || ++tries > 40) { clearInterval(wait); var t = document.getElementById('tab-quest'); if (t && !t.classList.contains('hidden')) safe(replay); }
+                if (gone || ++tries > 2400) { clearInterval(wait); var t = document.getElementById('tab-quest'); if (t && !t.classList.contains('hidden')) safe(replay); }
             }, 150);
         }
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
@@ -9112,6 +9112,141 @@
 
     window.SLCompanion = { say: say, ambient: ambient, lines: L };
     function boot() { init(); addToggle(); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
+
+<!-- ===== SL SPLASH: live app background + transmission boot sequence + tap to enter ===== -->
+<style id="sl-splash-css">
+    #splash-screen.slx { overflow: hidden; cursor: default; }   /* keeps the app's own bg-system-950 base */
+    #splash-screen.slx > *:not(#sl-bg):not(.slx-fx) { position: relative; z-index: 2; }
+    #splash-screen.slx #sl-bg { z-index: 0; }
+    #splash-screen.slx #sl-bg .sl-hex { animation: slx-hexdrift 18s linear infinite; }   /* same opacity as in-app */
+    @keyframes slx-hexdrift { to { background-position: 0 -200px; } }
+    /* overlay effects */
+    .slx-fx, .slx-flash, #splash-screen.slx #sl-bg { margin: 0 !important; }
+    .slx-fx { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+    .slx-vig { display: none; }
+    .slx-scan { background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .018) 0 1px, transparent 1px 3px); }
+    .slx-sweep { overflow: hidden; }
+    .slx-sweep::after { content: ""; position: absolute; left: 0; right: 0; height: 120px; top: -120px;
+        background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--sl-neon, #38bdf8) 18%, transparent) 85%, color-mix(in srgb, var(--sl-neon, #38bdf8) 60%, transparent));
+        animation: slx-sweep 3.2s cubic-bezier(.5, 0, .5, 1) infinite; }
+    @keyframes slx-sweep { to { top: 110%; } }
+    .slx-rings { display: flex; align-items: center; justify-content: center; }
+    .slx-rings i { position: absolute; top: 50%; left: 50%; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--sl-neon, #38bdf8) 40%, transparent);
+        transform: translate(-50%, -50%) scale(.2); opacity: 0; animation: slx-ring 4s ease-out infinite; }
+    .slx-rings i:nth-child(1) { width: 260px; height: 260px; }
+    .slx-rings i:nth-child(2) { width: 260px; height: 260px; animation-delay: 1.33s; }
+    .slx-rings i:nth-child(3) { width: 260px; height: 260px; animation-delay: 2.66s; }
+    @keyframes slx-ring { 10% { opacity: .9; } 100% { transform: translate(-50%, -50%) scale(2.6); opacity: 0; } }
+    /* HUD corners */
+    .slx-hud { inset: 18px; }
+    .slx-hud b { position: absolute; width: 26px; height: 26px; border: 2px solid var(--sl-neon, #38bdf8); filter: drop-shadow(0 0 6px var(--sl-neon, #38bdf8)); opacity: .8; }
+    .slx-hud b:nth-child(1) { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+    .slx-hud b:nth-child(2) { top: 0; right: 0; border-left: 0; border-bottom: 0; }
+    .slx-hud b:nth-child(3) { bottom: 0; left: 0; border-right: 0; border-top: 0; }
+    .slx-hud b:nth-child(4) { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+    .slx-hud span { position: absolute; font: 800 8.5px ui-monospace, monospace; letter-spacing: .28em; color: color-mix(in srgb, var(--sl-neon, #38bdf8) 70%, #64748b); }
+    .slx-hud .tl { top: 6px; left: 36px; } .slx-hud .br { bottom: 6px; right: 36px; }
+    .slx-hud .rec::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #f43f5e; margin-right: 6px; box-shadow: 0 0 6px #f43f5e; animation: slk-cur 1s steps(2) infinite; }
+    @keyframes slk-cur { 50% { opacity: 0; } }
+    /* emblem + title */
+    #splash-screen.slx .sl-splash-emblem { animation: slx-emb 1.1s cubic-bezier(.2, 1.4, .4, 1) both, slx-float 4s 1.1s ease-in-out infinite; }
+    @keyframes slx-emb { from { transform: scale(.4); opacity: 0; filter: blur(8px) drop-shadow(0 0 14px var(--sl-neon)); } }
+    @keyframes slx-float { 50% { transform: translateY(-6px); } }
+    #splash-screen.slx h1 { position: relative; animation: slx-in .8s .35s both, slx-glitch 4.5s 1.4s infinite; letter-spacing: .14em; text-shadow: 0 0 18px color-mix(in srgb, var(--sl-neon, #38bdf8) 70%, transparent); }
+    @keyframes slx-in { from { opacity: 0; letter-spacing: .6em; filter: blur(6px); } }
+    @keyframes slx-glitch { 0%, 92%, 100% { transform: none; text-shadow: 0 0 18px color-mix(in srgb, var(--sl-neon, #38bdf8) 70%, transparent); }
+        93% { transform: translateX(-3px) skewX(-8deg); text-shadow: 3px 0 #f43f5e, -3px 0 #22d3ee; }
+        95% { transform: translateX(3px); text-shadow: -3px 0 #f43f5e, 3px 0 #22d3ee; } 97% { transform: none; } }
+    /* tap to enter */
+    .slx-enter { margin-top: 6px; display: flex; flex-direction: column; align-items: center; gap: 10px; opacity: 0; transform: translateY(10px); transition: opacity .5s, transform .5s; pointer-events: none; }
+    .slx-ready .slx-enter { opacity: 1; transform: none; pointer-events: auto; }
+    .slx-btn { position: relative; font: 900 12px ui-monospace, monospace; letter-spacing: .4em; padding: 12px 26px 12px 32px; color: #fff; background: color-mix(in srgb, var(--sl-neon, #38bdf8) 16%, rgba(4, 8, 14, .7));
+        border: 1px solid var(--sl-neon, #38bdf8); box-shadow: 0 0 18px color-mix(in srgb, var(--sl-neon, #38bdf8) 45%, transparent), inset 0 0 14px color-mix(in srgb, var(--sl-neon, #38bdf8) 25%, transparent);
+        clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); animation: slx-pulse 1.6s ease-in-out infinite; cursor: pointer; outline: none; }
+    .slx-btn i { margin-left: 8px; }
+    @keyframes slx-pulse { 50% { box-shadow: 0 0 32px var(--sl-neon, #38bdf8), inset 0 0 20px color-mix(in srgb, var(--sl-neon, #38bdf8) 45%, transparent); } }
+    .slx-hint { font: 700 8.5px ui-monospace, monospace; letter-spacing: .3em; color: #64748b; text-transform: uppercase; animation: slk-cur 1.4s steps(2) infinite; }
+    .slx-ready { cursor: pointer; }
+    /* entering burst */
+    .slx-flash { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0;
+        background: radial-gradient(circle at 50% 42%, #fff 0, color-mix(in srgb, var(--sl-neon, #38bdf8) 70%, transparent) 18%, transparent 60%); }
+    .slx-going .slx-flash { animation: slx-flash .8s ease-out forwards; }
+    @keyframes slx-flash { 20% { opacity: 1; } 100% { opacity: 0; transform: scale(1.8); } }
+    .slx-going .sl-splash-emblem { animation: slx-out-emb .7s ease-in forwards !important; }
+    @keyframes slx-out-emb { to { transform: scale(2.4); opacity: 0; filter: blur(6px); } }
+    .slx-going .slx-enter, .slx-going h1, .slx-going .space-y-2 { transition: opacity .35s, transform .5s; opacity: 0 !important; transform: scale(.94); }
+    @media (prefers-reduced-motion: reduce) { #splash-screen.slx *, #splash-screen.slx *::after { animation: none !important; } }
+</style>
+<script>
+(function () {
+    var MIN_SHOW = 1800;               // let the intro animation land before the prompt appears
+    var t0 = Date.now(), appReady = false, logDone = false, entered = false, armed = false;
+    var sp, bgHome = null;
+
+    function $(s, r) { return (r || document).querySelector(s); }
+    function S() { return window.appState || {}; }
+
+    function build() {
+        sp = document.getElementById('splash-screen'); if (!sp || sp.classList.contains('slx')) return;
+        sp.classList.add('slx');
+        sp.setAttribute('role', 'button'); sp.setAttribute('aria-label', 'Tap to enter');
+        // borrow the live app background (hex lattice, aura haze, mana motes)
+        var bg = document.getElementById('sl-bg');
+        if (bg) { bgHome = bg.parentNode; sp.insertBefore(bg, sp.firstChild); }
+        var fx = function (cls, html) { var d = document.createElement('div'); d.className = 'slx-fx ' + cls; d.innerHTML = html || ''; return d; };
+        var after = bg ? bg.nextSibling : sp.firstChild;
+        [fx('slx-rings', '<i></i><i></i><i></i>'), fx('slx-sweep'), fx('slx-scan'), fx('slx-vig'),
+         fx('slx-hud', '<b></b><b></b><b></b><b></b><span class="tl rec">LIVE TRANSMISSION</span><span class="br">SYS//0.90</span>')]
+            .forEach(function (n) { sp.insertBefore(n, after); });
+        var flash = document.createElement('div'); flash.className = 'slx-flash'; sp.appendChild(flash);
+
+        // replace the plain loader with the enter prompt; drop the boot-sequence label
+        var old = sp.querySelector('.loading-bar'); old = old && old.closest('.max-w-\\[160px\\]');
+        var box = document.createElement('div'); box.style.width = '100%';
+        box.innerHTML = '<div class="slx-enter"><button type="button" class="slx-btn" id="slx-btn">TAP TO ENTER<i class="fa-solid fa-chevron-right"></i></button><span class="slx-hint">Touch anywhere to accept</span></div>';
+        if (old) old.replaceWith(box); else sp.appendChild(box);
+        Array.prototype.forEach.call(sp.querySelectorAll('span'), function (e) { if (/SYSTEM BOOT SEQUENCE/.test(e.textContent)) e.remove(); });
+
+        sp.addEventListener('click', enter);
+        document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && armed) enter(); });
+        setTimeout(function () { logDone = true; tryArm(); }, MIN_SHOW);
+    }
+
+    function tryArm() {
+        if (armed || !logDone || !appReady || !sp) return;
+        armed = true; sp.classList.add('slx-ready');
+        try { document.getElementById('slx-btn').focus({ preventScroll: true }); } catch (e) {}
+    }
+
+    var realHide = null;
+    function enter() {
+        if (!armed || entered) return;
+        entered = true;
+        try { navigator.vibrate && navigator.vibrate(25); } catch (e) {}
+        sp.classList.add('slx-going');
+        setTimeout(function () { if (realHide) realHide(); }, 420);
+        // give the background back to the app once the splash has faded
+        setTimeout(function () {
+            var bg = document.getElementById('sl-bg');
+            if (bg && bg.parentNode === sp) document.body.insertBefore(bg, document.body.firstChild);
+        }, 420 + 720);
+    }
+
+    // The app calls forceHideSplash on its own timers; turn those into "ready" signals instead.
+    function hook() {
+        var fn = window.forceHideSplash; if (typeof fn !== 'function' || fn.__slx) return;
+        realHide = fn;
+        var w = function () { appReady = true; tryArm(); };
+        w.__slx = true; window.forceHideSplash = w;
+    }
+    hook();
+    // safety net: never strand the user on the splash
+    setTimeout(function () { appReady = true; tryArm(); }, 6000);
+
+    function boot() { build(); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 </script>
