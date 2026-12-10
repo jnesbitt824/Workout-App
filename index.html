@@ -628,7 +628,7 @@
     </div>
 
     <!-- EXERCISE TUTORIALS DIRECTORY MODAL -->
-    <div id="workouts-modal" class="fixed inset-0 z-[55] bg-system-950/90 backdrop-blur-md flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300 font-mono">
+    <div id="workouts-modal" class="fixed inset-0 z-[65] bg-system-950/90 backdrop-blur-md flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300 font-mono">
         <div class="bg-system-900 border border-system-neon rounded-3xl p-5 w-full max-w-sm text-center shadow-[0_0_25px_rgba(56,189,248,0.2)] relative space-y-3.5 max-h-[88vh] flex flex-col">
             <button onclick="closeWorkoutsModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1 cursor-pointer">
                 <i class="fa-solid fa-xmark text-lg"></i>
@@ -8751,6 +8751,8 @@
 
 <!-- ===== SL FIXES: 7-day calendar + shadow army layout ===== -->
 <style id="sl-fixes-css">
+    /* exercise library must open above the full-screen settings page (z 60) */
+    #workouts-modal { z-index: 65 !important; }
     /* ---------- 7-day quest tracker ---------- */
     .slc-card .slc-head { display: flex; flex-direction: column; align-items: stretch !important; gap: 8px; }
     .slc-card .slc-head > div { display: flex; flex-wrap: wrap; gap: 6px; }
