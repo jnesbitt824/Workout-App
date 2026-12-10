@@ -10353,6 +10353,91 @@
 })();
 </script>
 
+    <!-- ============================================================
+         SOLO LEVELING — MOBILE-SAFE RENDERING
+         Phones (iOS Safari in particular) break down when dozens of
+         backdrop-filter layers are stacked: panels flicker, go blank,
+         the header stops blurring and scrolling stutters. Gates were the
+         worst case (~50 blur layers). This keeps the glass look but
+         limits real blur to the few surfaces that need it.
+         ============================================================ -->
+    <style id="sl-mobile-style">
+        /* 1. invisible popups/overlays keep no live blur while hidden */
+        .opacity-0.pointer-events-none,
+        .opacity-0.pointer-events-none * {
+            -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+        }
+
+        /* 2. small controls never blur (inputs, buttons, chips) */
+        main input, main select, main textarea, main button,
+        main [class~="bg-system-950"], main [class~="bg-system-950/80"],
+        main [class~="bg-system-850"], main [class~="bg-system-800"] {
+            -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+        }
+
+        /* 3. inside gates: solid tinted panels instead of stacked glass */
+        body[data-sl-gate] #active-dungeon-screen,
+        body[data-sl-gate] #active-dungeon-screen * {
+            -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+        }
+        body[data-sl-gate] #routine-info-card { --gl-win: rgba(22, 30, 45, .9); --gl-win2: rgba(12, 17, 27, .94); }
+        body[data-sl-gate] #exercise-list-container > div {
+            background:
+                var(--gl-sheen),
+                linear-gradient(90deg, color-mix(in srgb, var(--sl-gate) 12%, transparent), transparent 45%),
+                linear-gradient(180deg, rgba(29, 38, 54, .9), rgba(18, 24, 36, .93)) !important;
+        }
+        body[data-sl-gate] #active-dungeon-screen [class~="bg-system-900/80"] { background-color: rgba(14, 20, 31, .9) !important; }
+        body[data-sl-gate] #exercise-list-container [class~="bg-system-950"] { background-color: rgba(8, 12, 19, .72) !important; }
+        body[data-sl-gate] #exercise-list-container input { background-color: rgba(6, 9, 15, .85) !important; }
+
+        /* reset button sat see-through on top of the gate emblem */
+        body[data-sl-gate] #routine-reset-btn {
+            position: relative; z-index: 2; white-space: nowrap; flex: none;
+            background: rgba(10, 14, 22, .94) !important;
+            border-color: color-mix(in srgb, var(--sl-gate) 45%, transparent) !important;
+            color: var(--sl-gate) !important;
+        }
+        body[data-sl-gate] .sl-gate-art { opacity: .22; }
+
+        /* exercise header: keep "+ Add Set" on one line next to the title */
+        #exercise-list-container .flex.justify-between.items-start > div:first-child { min-width: 0; flex: 1 1 auto; }
+        #exercise-list-container button[onclick^="addSetToExercise"] { white-space: nowrap; flex: none; margin-left: 8px; }
+        /* the tutorial icon follows the end of the title instead of drifting right when it wraps */
+        #exercise-list-container .flex.justify-between.items-start > div:first-child > .flex.items-center.gap-2 { display: block; }
+        #exercise-list-container .flex.justify-between.items-start > div:first-child > .flex.items-center.gap-2 > h3 { display: inline; }
+        #exercise-list-container .flex.justify-between.items-start > div:first-child > .flex.items-center.gap-2 > a { display: inline-block; margin-left: 6px; vertical-align: baseline; }
+
+        /* 4. header & bottom nav: dense enough that content scrolling under them never reads through */
+        header.sticky {
+            background: var(--gl-sheen), linear-gradient(180deg, rgba(12, 17, 27, .9), rgba(20, 27, 39, .84)) !important;
+        }
+        nav.fixed {
+            background: linear-gradient(0deg, rgba(9, 13, 21, .94), rgba(20, 27, 39, .86)) !important;
+        }
+        /* gates are dense with text: header/nav go fully solid there */
+        body[data-sl-gate] header.sticky { background: var(--gl-sheen), linear-gradient(180deg, rgb(12, 17, 27), rgb(18, 24, 35)) !important; }
+        body[data-sl-gate] nav.fixed { background: linear-gradient(0deg, rgb(9, 13, 21), rgb(17, 23, 34)) !important; }
+
+        /* 5. narrow phones (≤360px): keep set rows and the header inside the screen */
+        @media (max-width: 360px) {
+            #exercise-list-container .w-12 { width: 2.6rem !important; font-size: 10px; }
+            #exercise-list-container .w-14 { width: 2.9rem !important; }
+            #exercise-list-container .w-16 { width: 3.4rem !important; }
+            #exercise-list-container .space-x-2 > * + * { margin-left: .3rem !important; }
+            /* header: the rest-timer pill (shown after a set) pushed the bar off-screen */
+            header.sticky > div > div:first-child { min-width: 0; flex: 1 1 auto; }
+            header.sticky > div > div:last-child { flex: none; }
+            header.sticky > div > div:last-child.space-x-2 > * + * { margin-left: .35rem !important; }
+            #player-rank { white-space: nowrap; flex: none; }
+            header.sticky > div > div:first-child > div:first-child { flex: none; }
+            header.sticky > div > div:first-child > div:last-child { min-width: 0; flex: 1 1 auto; }
+            #header-username { min-width: 0; max-width: 100% !important; }
+            #open-timer-btn { padding-left: .5rem !important; padding-right: .5rem !important; }
+            #open-timer-btn .fa-clock { display: none; }
+        }
+    </style>
+
 <!-- ===== SL SPLASH: live app background + transmission boot sequence + tap to enter ===== -->
 <style id="sl-splash-css">
     #splash-screen.slx { overflow: hidden; cursor: default; }   /* keeps the app's own bg-system-950 base */
