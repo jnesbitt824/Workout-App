@@ -352,11 +352,16 @@
 
 
         
+        // Alias registry epoch: bump to start a fresh name registry (old entries are ignored)
+        const NAME_REGISTRY_EPOCH = 2;
+        const NAME_REGISTRY = NAME_REGISTRY_EPOCH > 1 ? `usernames_r${NAME_REGISTRY_EPOCH}` : 'usernames';
+        window.SL_NAME_REGISTRY_EPOCH = NAME_REGISTRY_EPOCH;
+
         window.checkFirestoreUsernameAvailable = async function(rawName) {
             if (!db) return true;
             try {
                 const normalized = rawName.trim().toLowerCase();
-                const usernameRef = doc(db, `artifacts/${appId}/public/data/usernames`, normalized);
+                const usernameRef = doc(db, `artifacts/${appId}/public/data/${NAME_REGISTRY}`, normalized);
                 const snap = await getDoc(usernameRef);
                 if (snap.exists()) {
                     const data = snap.data();
@@ -375,7 +380,7 @@
             if (!db || !window.currentUser) return;
             try {
                 const normalized = rawName.trim().toLowerCase();
-                const usernameRef = doc(db, `artifacts/${appId}/public/data/usernames`, normalized);
+                const usernameRef = doc(db, `artifacts/${appId}/public/data/${NAME_REGISTRY}`, normalized);
                 await setDoc(usernameRef, {
                     uid: window.currentUser.uid,
                     name: rawName.trim(),
@@ -8963,6 +8968,39 @@
 })();
 </script>
 
+<!-- ===== SL NAME REGISTRY RESET: when the alias registry epoch changes, clear this device's
+     list of taken aliases once, then re-claim the alias this hunter already uses ===== -->
+<script>
+(function () {
+    var EPOCH = '2';   // keep in step with NAME_REGISTRY_EPOCH in the Firebase script
+    try {
+        if (localStorage.getItem('sl_name_registry_epoch') !== EPOCH) {
+            localStorage.removeItem('solo_leveling_registered_usernames');
+            localStorage.setItem('sl_name_registry_epoch', EPOCH);
+            localStorage.setItem('sl_name_registry_rereserve', '1');
+        }
+    } catch (e) {}
+    var tries = 0;
+    function rereserve() {
+        try {
+            if (localStorage.getItem('sl_name_registry_rereserve') !== '1') return;
+            var st = window.appState;
+            if (!localStorage.getItem('solo_leveling_initialized') || !st || !st.hunterName) { localStorage.removeItem('sl_name_registry_rereserve'); return; }
+            var nm = st.hunterName.trim();
+            var reg = []; try { reg = JSON.parse(localStorage.getItem('solo_leveling_registered_usernames') || '[]'); } catch (e) {}
+            if (!reg.some(function (r) { return ((typeof r === 'string' ? r : r.name) || '').trim().toLowerCase() === nm.toLowerCase(); })) {
+                reg.push({ name: nm, registeredAt: new Date().toISOString() });
+                localStorage.setItem('solo_leveling_registered_usernames', JSON.stringify(reg));
+            }
+            if (window.currentUser && typeof window.reserveFirestoreUsername === 'function') {
+                window.reserveFirestoreUsername(nm).then(function () { localStorage.removeItem('sl_name_registry_rereserve'); });
+            } else if (++tries < 24) setTimeout(rereserve, 5000);   // wait for the cloud connection (up to ~2 min per launch)
+        } catch (e) {}
+    }
+    setTimeout(rereserve, 3000);
+})();
+</script>
+
 <!-- ===== SL COMPANION: avatar speech pop-ups (congrats, reminders, motivation), auto-clear ~5s ===== -->
 <style id="sl-companion-css">
     #slk-host { position: fixed; inset: 0; z-index: 75; pointer-events: none; }
@@ -10802,6 +10840,13 @@
             #open-timer-btn { padding-left: .5rem !important; padding-right: .5rem !important; }
             #open-timer-btn .fa-clock { display: none; }
         }
+        /* ---- iOS GPU budget: nothing invisible may keep animating ----
+           Seasonal layers are fully removed inside gates (opacity 0 still costs
+           compositing layers on iOS), and closed overlays stop their animations. */
+        body[data-sl-gate] #sl-season, body[data-sl-gate] #sl-season-fx { display: none !important; }
+        .opacity-0.pointer-events-none, .opacity-0.pointer-events-none *,
+        .hidden.fixed *, #timeout-warning-overlay.hidden * { animation: none !important; }
+        #profile-drawer.-translate-x-full * { animation: none !important; }
     </style>
 
     <!-- ============================================================
@@ -11243,7 +11288,7 @@
         else if (!on && scar) scar.remove();
         if (on && !document.getElementById('slbr-amb')) {
             var a = document.createElement('div'); a.id = 'slbr-amb';
-            var e = ''; for (var i = 0; i < 18; i++) e += '<i class="emb" style="--x:' + rnd(0, 100).toFixed(1) + '%;--z:' + rnd(2, 4).toFixed(1) + 'px;--d:' + rnd(7, 14).toFixed(1) + 's;--dl:-' + rnd(0, 14).toFixed(1) + 's;--dx:' + rnd(-40, 40).toFixed(0) + 'px"></i>';
+            var e = ''; for (var i = 0; i < 10; i++) e += '<i class="emb" style="--x:' + rnd(0, 100).toFixed(1) + '%;--z:' + rnd(2, 4).toFixed(1) + 'px;--d:' + rnd(7, 14).toFixed(1) + 's;--dl:-' + rnd(0, 14).toFixed(1) + 's;--dx:' + rnd(-40, 40).toFixed(0) + 'px"></i>';
             a.innerHTML = '<div class="sky">' + ambSvg() + '</div><div class="flash"></div><div class="vig"></div>' + e;
             document.body.appendChild(a);
         }
