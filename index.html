@@ -8459,9 +8459,9 @@
     /* ================= guided tour ================= */
     var ALL_STEPS = [
         { title: 'SYSTEM AWAKENED', hero: true, text: 'Welcome, <b>Hunter</b>. The System has chosen you. This briefing will show you how to grow stronger every day.' },
-        { tab: 'quest', sel: 'header [onclick="openProfileDrawer()"]', title: 'HUNTER LICENSE', text: 'Tap your avatar to open the <b>profile pane</b>: level, EXP, HP / MP, lifetime records and System Configuration.' },
+        { tab: 'quest', sel: 'header [onclick="openProfileDrawer()"]', title: 'HUNTER LICENSE', text: 'Tap your avatar to open the <b>profile pane</b>: level, EXP, HP / MP, this week\'s totals and System Configuration.' },
         { tab: 'quest', sel: '#profile-drawer [onclick="openHunterHubModal()"]', title: 'SIDE PANEL', panel: 'drawer',
-          text: 'The <b>side panel</b> holds your license, lifetime records and settings. Tap your <b>license card</b> to enter the Hunter Hub.' },
+          text: 'The <b>side panel</b> holds your license, weekly totals and settings. Tap your <b>license card</b> to enter the Hunter Hub.' },
         { tab: 'quest', sel: '#hunter-hub-modal .slh-sec:has(.slh-auras), #hunter-hub-modal > div', title: 'HUNTER HUB', panel: 'hub',
           text: 'Spend <b>AP</b> on your stats, attune an <b>Aura Resonance</b> (seasonal auras appear here in their month), equip <b>Titles</b> and follow your <b>Pathway</b>.' },
         { tab: 'quest', sel: 'header [onclick="openInventoryModal()"]', title: 'INVENTORY', text: 'Potions, <b>Blue &amp; Red Gate Keys</b> and runestones you earn are stored here. Tap an item to use it.' },
@@ -8469,7 +8469,7 @@
         { tab: 'vitals', sel: '#slv-signs, #tab-vitals > div:first-child', title: 'VITALS', text: 'Log <b>water</b> (Mana) and <b>meals</b> (Energy). Targets are calibrated from your weight and age.' },
         { tab: 'workout', sel: '#gate-card-pull, #gate-card-survival, #gate-selection-grid', title: 'DUNGEON GATES', text: 'Clear E- to C-Rank gates for EXP and key drops. A <b>Red Key</b> opens the S-Rank Boss Room. Watch for random <b>Dungeon Breaks</b>.' },
         { tab: 'shadows', sel: '#tab-shadows > div', title: 'SHADOW ARMY', text: 'As you level up, you extract <b>shadows</b>. Equip one to gain its buff.' },
-        { tab: 'stats', sel: '#tab-stats > div:first-child', title: 'STATUS', text: 'Track your rank. Tap here for the <b>Hunter\'s Pathway</b>. Below: the muscle activation scan, leaderboard and dungeon history.' },
+        { tab: 'stats', sel: '#tab-stats > div:first-child', title: 'STATUS', text: 'Track your rank. Tap here for the <b>Hunter\'s Pathway</b>. Below: your <b>hunter file</b> (start date &amp; weight), <b>lifetime records</b>, muscle scan, leaderboard and dungeon history.' },
         { tab: 'quest', sel: 'nav.fixed', title: 'NAVIGATION', text: 'Move between <b>Quest, Vitals, Dungeons, Shadows</b> and <b>Status</b> at any time.' },
         { title: 'ARISE', hero: true, last: true, text: 'The System is now online. Train daily, level up, and become the strongest Hunter.' }
     ];
@@ -8856,6 +8856,12 @@
     #weekly-calendar .slc-today::after { content: ""; position: absolute; left: 20%; right: 20%; bottom: 0; height: 2px; background: var(--sl-neon, #38bdf8); box-shadow: 0 0 6px var(--sl-neon, #38bdf8); }
     .slc-sum { display: flex; justify-content: space-between; font-size: 9px; font-weight: 800; letter-spacing: .14em; color: #94a3b8; text-transform: uppercase; margin-top: 8px; }
     .slc-sum b { color: #34d399; }
+    .slc-sum em { font-style: normal; color: #fb7185; }
+    #weekly-calendar .slc-miss { border-color: rgba(251, 113, 133, .28) !important; }
+    #weekly-calendar .slc-pre { opacity: .45; }
+    #weekly-calendar .slc-pre .slc-pre, #weekly-calendar span.slc-pre { color: #475569; font-weight: 800; }
+    #weekly-calendar .slc-pulse { color: var(--sl-neon, #38bdf8); font-size: 11px; animation: slcPulse 1.6s ease-in-out infinite; }
+    @keyframes slcPulse { 50% { opacity: .35; } }
     @media (max-width: 360px) { #weekly-calendar .grid { gap: 3px !important; } #weekly-calendar .grid > div > span { font-size: 8px !important; } }
 
     /* ---------- shadow army ---------- */
@@ -8887,18 +8893,48 @@
         var head = card.firstElementChild; if (head && head !== cal) head.classList.add('slc-head');
         var cells = cal.querySelectorAll('.grid > div'); if (!cells.length) return;
         var dates = typeof getCurrentWeekDates === 'function' ? getCurrentWeekDates() : [];
-        var done = 0, due = 0, today = new Date().toDateString();
+        var st = window.appState || {};
+        // a day counts as cleared only when its daily quest reward was claimed (stored in completedDates)
+        var doneSet = {}; (st.completedDates || []).forEach(function (x) { var t = Date.parse(x); if (t) doneSet[new Date(t).toDateString()] = 1; });
+        var today = new Date().toDateString();
+        var dq = st.dailyQuestState || {};
+        var todayRest = typeof isTodayRestDay === 'function' && isTodayRestDay();
+        if (dq.claimed && !todayRest && !doneSet[today] && (st.lastActiveDate === today || !st.lastActiveDate)) {
+            // claimed today but never stamped (older saves): repair the record
+            doneSet[today] = 1; (st.completedDates = st.completedDates || []).push(today);
+            try { saveStateToStorage(); } catch (e) {}
+        }
+        var rest = (st.restDays || []).map(function (r) { return String(r).slice(0, 3).toUpperCase(); });
+        var start = st.startedAt ? new Date(st.startedAt) : null; if (start && isNaN(start)) start = null;
+        if (start) start.setHours(0, 0, 0, 0);
+        var mid = new Date(); mid.setHours(0, 0, 0, 0);
+        var LBL = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+        var ICON = {
+            done: '<i class="fa-solid fa-check text-emerald-400"></i>',
+            rest: '<i class="fa-solid fa-moon text-purple-400"></i>',
+            miss: '<i class="fa-solid fa-xmark text-rose-400/80"></i>',
+            open: '<i class="fa-solid fa-hourglass-half slc-pulse"></i>',
+            future: '<span class="w-1.5 h-1.5 rounded-full bg-slate-700 inline-block"></span>',
+            pre: '<span class="slc-pre">–</span>'
+        };
+        var done = 0, due = 0;
         cells.forEach(function (c, i) {
             var d = dates[i]; if (!d) return;
+            var ds = d.toDateString(), day = new Date(d); day.setHours(0, 0, 0, 0);
             if (!c.querySelector('.slc-date')) { var s = document.createElement('span'); s.className = 'slc-date'; s.textContent = d.getDate(); c.firstElementChild.after(s); }
-            var isDone = !!c.querySelector('.fa-check'), isRest = !!c.querySelector('.fa-moon');
-            c.classList.toggle('slc-done', isDone); c.classList.toggle('slc-rest', isRest);
-            c.classList.toggle('slc-today', d.toDateString() === today);
-            if (!isRest && (d <= new Date() || d.toDateString() === today)) { due++; if (isDone) done++; }
+            var isToday = ds === today, isRest = rest.indexOf(LBL[i]) >= 0, isDone = !!doneSet[ds];
+            var k = isDone ? 'done' : isRest ? 'rest' : day > mid ? 'future' : (start && day < start) ? 'pre' : isToday ? 'open' : 'miss';
+            var box = c.lastElementChild; if (box && box.getAttribute('data-k') !== k) { box.innerHTML = ICON[k]; box.setAttribute('data-k', k); }
+            c.title = ({ done: 'Daily quest cleared', rest: 'Rest day', miss: 'Missed', open: 'In progress', future: 'Upcoming', pre: 'Before you awakened' })[k];
+            c.classList.toggle('slc-done', k === 'done'); c.classList.toggle('slc-rest', k === 'rest');
+            c.classList.toggle('slc-miss', k === 'miss'); c.classList.toggle('slc-pre', k === 'pre');
+            c.classList.toggle('slc-today', isToday);
+            if (k === 'done') { done++; due++; } else if (k === 'miss') due++;
         });
+        var left = 0; cells.forEach(function (c) { var bx = c.lastElementChild; var kk = bx && bx.getAttribute('data-k'); if (kk === 'open' || kk === 'future') left++; });
         var sum = card.querySelector('.slc-sum');
         if (!sum) { sum = document.createElement('div'); sum.className = 'slc-sum'; cal.after(sum); }
-        sum.innerHTML = '<span>This week</span><span><b>' + done + '</b> / ' + due + ' cleared</span>';
+        sum.innerHTML = '<span>This week</span><span><b>' + done + '</b> cleared' + (due > done ? ' · <em>' + (due - done) + ' missed</em>' : '') + (left ? ' · ' + left + ' to go' : '') + '</span>';
     }
 
     /* ---- shadow army: hint for the next extraction (only unlocked shadows are listed) ---- */
@@ -10510,7 +10546,7 @@
     // daily quest weighting: focus multiplier per quest key
     var DAILY = {
         chest: { pushups: 1.7 }, back: { pullups: 1.7 }, arms: { pushups: 1.35, pullups: 1.35 },
-        shoulders: { pushups: 1.5 }, legs: { squats: 1.8, jumprope: 1.2, runMiles: 1.2 }, core: { planks: 1 }
+        shoulders: { pushups: 1.5 }, legs: { squats: 1.8, runMiles: 1.2 }, core: { planks: 1 }
     };
     var PLANK_BASE = { male: 90, female: 120, child: 45 };
     var NONFOCUS = 0.75;
@@ -10754,6 +10790,178 @@
     }
     window.SLFocus = { get: focus, set: setFocus, groups: GROUPS };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+
+<!-- ===== SL RECORDS: lifetime records + hunter file (start date / start weight) on the Status tab,
+     weekly totals in the side pane, and no jump rope in daily quests (needs equipment) ===== -->
+<style id="sl-records-css">
+    .slr-card { background: var(--gl-win, #0b1220); border: 1px solid rgba(59, 73, 97, .8); border-radius: 16px; padding: 16px; font-family: ui-monospace, monospace; }
+    .slr-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+    .slr-hd .sum { flex: 1; text-align: right; font-size: 9px; font-weight: 800; letter-spacing: .08em; color: #94a3b8; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity .25s; }
+    .slr-hd .chev { color: #64748b; font-size: 11px; transition: transform .35s ease; flex: none; }
+    .slr-card.open .slr-hd .chev { transform: rotate(180deg); }
+    .slr-card:not(.open) .slr-hd { margin-bottom: 0; }
+    .slr-card:not(.open) .slr-hd .tag { display: none; }
+    .slr-card:not(.open) .slr-hd .sum { opacity: 1; }
+    .slr-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s ease, opacity .3s ease; opacity: 0; }
+    .slr-card.open .slr-body { grid-template-rows: 1fr; opacity: 1; }
+    .slr-body > div { min-height: 0; overflow: hidden; }
+    .slr-card:not(.open) .slr-body * { pointer-events: none; }
+    .slr-hd h3 { font-size: 12px; font-weight: 800; letter-spacing: .1em; color: var(--sl-neon, #38bdf8); text-transform: uppercase; }
+    .slr-hd .tag { font-size: 8px; font-weight: 900; letter-spacing: .18em; text-transform: uppercase; color: var(--sl-neon, #38bdf8); padding: 2px 6px; border-radius: 4px;
+        background: color-mix(in srgb, var(--sl-neon, #38bdf8) 10%, transparent); border: 1px solid color-mix(in srgb, var(--sl-neon, #38bdf8) 40%, transparent); }
+    /* moved lifetime grid */
+    #slr-life .slr-grid, #slr-week .slr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+    #slr-life .slr-cell, #slr-week .slr-cell { background: rgba(5, 8, 15, .6); border: 1px solid rgba(59, 73, 97, .45); border-radius: 10px; padding: 9px 4px 8px; }
+    #slr-life .slr-cell .l, #slr-week .slr-cell .l { font-size: 8.5px; font-weight: 700; letter-spacing: .1em; color: #94a3b8; text-transform: uppercase; }
+    #slr-life .slr-cell .v { font-size: 18px; font-weight: 900; margin-top: 2px; }
+    #slr-week .slr-cell .v { font-size: 14px; font-weight: 900; margin-top: 1px; }
+    /* hunter file */
+    .slr-file { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .slr-f { background: rgba(5, 8, 15, .6); border: 1px solid rgba(59, 73, 97, .45); border-radius: 10px; padding: 9px 10px; }
+    .slr-f .l { font-size: 8px; font-weight: 800; letter-spacing: .16em; color: #64748b; text-transform: uppercase; display: flex; align-items: center; gap: 5px; }
+    .slr-f .v { margin-top: 3px; font-size: 14px; font-weight: 900; color: #f1f5f9; }
+    .slr-f .s { font-size: 9px; font-weight: 700; color: #64748b; margin-top: 1px; }
+    .slr-f.edit { cursor: pointer; }
+    .slr-f.edit .l::after { content: '\f303'; font-family: 'Font Awesome 6 Free'; font-weight: 900; margin-left: auto; color: #475569; font-size: 8px; }
+    .slr-f.wide { grid-column: span 2; display: flex; align-items: center; justify-content: space-between; }
+    .slr-delta.down { color: #34d399; } .slr-delta.up { color: #fbbf24; } .slr-delta.same { color: #94a3b8; }
+    /* weekly (side pane) */
+    #slr-week .slr-sub { font-size: 8.5px; font-weight: 700; color: #64748b; letter-spacing: .08em; text-transform: uppercase; }
+    #slr-week .slr-days { display: flex; gap: 4px; margin-top: 8px; }
+    #slr-week .slr-days i { flex: 1; height: 5px; border-radius: 3px; background: rgba(59, 73, 97, .6); }
+    #slr-week .slr-days i.on { background: var(--sl-neon, #38bdf8); box-shadow: 0 0 6px var(--sl-neon, #38bdf8); }
+    #slr-week .slr-days i.today { outline: 1px solid rgba(148, 163, 184, .7); outline-offset: 1px; }
+</style>
+<script>
+(function () {
+    'use strict';
+    function S() { return window.appState || {}; }
+    function $(id) { return document.getElementById(id); }
+    function fmtN(n) { n = Math.round(n || 0); return n >= 10000 ? (n / 1000).toFixed(1) + 'k' : n.toLocaleString(); }
+    function monday(d) { d = new Date(d || Date.now()); var w = d.getDay() || 7; d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - w + 1); return d; }
+    function fmtDate(t) { return new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
+
+    /* ---------------- start date / weight ---------------- */
+    function ensureStart() {
+        var st = S(); if (!st || !localStorage.getItem('solo_leveling_initialized')) return;
+        var changed = false;
+        if (!st.startedAt) {
+            // best guess for existing hunters: the earliest thing they ever logged
+            var c = [Date.now()];
+            (st.completedDates || []).forEach(function (d) { var t = Date.parse(d); if (t) c.push(t); });
+            (st.history || []).forEach(function (h) { if (h.id > 1e12) c.push(h.id); });
+            st.startedAt = new Date(Math.min.apply(null, c)).toISOString(); changed = true;
+        }
+        if (!st.startWeight && st.bodyWeight) { st.startWeight = st.bodyWeight; changed = true; }
+        if (changed) try { saveStateToStorage(); } catch (e) {}
+    }
+
+    /* ---------------- status tab: hunter file + lifetime records ---------------- */
+    function buildStatus() {
+        var tab = $('tab-stats'); if (!tab || $('slr-file')) return;
+        var anchor = tab.children[0];
+        var file = document.createElement('div'); file.id = 'slr-file'; file.className = 'slr-card';
+        file.innerHTML = '<div class="slr-hd" role="button" aria-expanded="false"><h3>Hunter File</h3><span class="sum"></span><span class="tag">Since awakening</span><i class="fa-solid fa-chevron-down chev"></i></div><div class="slr-body"><div><div class="slr-file"></div></div></div>';
+        var life = document.createElement('div'); life.id = 'slr-life'; life.className = 'slr-card';
+        life.innerHTML = '<div class="slr-hd" role="button" aria-expanded="false"><h3>Lifetime Records</h3><span class="sum"></span><span class="tag">All-time</span><i class="fa-solid fa-chevron-down chev"></i></div><div class="slr-body"><div><div class="slr-grid">' +
+            [['Push-ups', 'drawer-life-push', '#fb7185'], ['Pull-ups', 'drawer-life-pull', '#34d399', 'drawer-life-pull-label'], ['Squats', 'drawer-life-squat', '#38bdf8'],
+             ['Quests', 'drawer-life-quests', '#fbbf24'], ['Gates', 'drawer-life-gates', '#22d3ee'], ['Volume', 'drawer-life-volume', '#c084fc']].map(function (x) {
+                return '<div class="slr-cell"><div class="l"' + (x[3] ? ' id="' + x[3] + '"' : '') + '>' + x[0] + '</div><div class="v" id="' + x[1] + '" style="color:' + x[2] + '">0</div></div>';
+            }).join('') + '</div></div></div>';
+        // drop the old drawer block (its ids now live on the Status tab)
+        var old = document.querySelector('#profile-drawer #drawer-life-push'); old = old && old.closest('.space-y-2');
+        if (old) old.parentNode.replaceChild(weekBlock(), old);
+        tab.appendChild(file); tab.appendChild(life);   // bottom of the Status page
+        [file, life].forEach(function (card) {
+            var key = 'sl_status_open_' + card.id;
+            var set = function (o) { card.classList.toggle('open', o); card.querySelector('.slr-hd').setAttribute('aria-expanded', o ? 'true' : 'false'); };
+            set(localStorage.getItem(key) === '1');   // collapsed by default, remembers your choice
+            card.querySelector('.slr-hd').addEventListener('click', function () { var o = !card.classList.contains('open'); set(o); try { localStorage.setItem(key, o ? '1' : '0'); } catch (e) {} });
+        });
+        file.addEventListener('click', function (e) {
+            var f = e.target.closest('[data-edit]'); if (!f) return;
+            var cur = S().startWeight || S().bodyWeight || '';
+            var v = prompt('Start weight (lbs)', cur); if (v === null) return;
+            v = parseFloat(v); if (!(v >= 40 && v <= 600)) { try { showToast('ENTER A WEIGHT BETWEEN 40 AND 600 LBS'); } catch (e2) {} return; }
+            S().startWeight = Math.round(v * 10) / 10; try { saveStateToStorage(); } catch (e3) {} renderFile();
+        });
+        renderFile();
+    }
+    function renderFile() {
+        var box = document.querySelector('#slr-file .slr-file'); if (!box) return;
+        var st = S(), start = st.startedAt ? Date.parse(st.startedAt) : Date.now();
+        var days = Math.max(1, Math.floor((Date.now() - start) / 864e5) + 1);
+        var sw = st.startWeight, cw = st.bodyWeight, d = sw && cw ? Math.round((cw - sw) * 10) / 10 : null;
+        var cls = { male: 'Shadow Monarch', female: 'Shadow Assassin', child: 'Shadow Apprentice' }[st.profileClass] || 'Hunter';
+        var focus = (st.trainingFocus || []).map(function (g) { return g.charAt(0).toUpperCase() + g.slice(1); }).join(' + ') || 'Balanced';
+        var trained = (st.completedDates || []).length;
+        var fs = document.querySelector('#slr-file .sum'); if (fs) fs.textContent = 'Day ' + days + (cw ? ' · ' + cw + ' lbs' + (d ? ' (' + (d > 0 ? '+' : '') + d + ')' : '') : '');
+        var ls = document.querySelector('#slr-life .sum'), lr = st.lifetimeReps || {};
+        if (ls) ls.textContent = fmtN((lr.pushups || 0) + (lr.pullups || 0) + (lr.squats || 0)) + ' reps · ' + (st.completedQuestsCount || 0) + ((st.completedQuestsCount === 1) ? ' quest' : ' quests');
+        box.innerHTML =
+            '<div class="slr-f"><div class="l"><i class="fa-solid fa-calendar-day"></i>Start date</div><div class="v">' + fmtDate(start) + '</div><div class="s">Day ' + days + '</div></div>' +
+            '<div class="slr-f"><div class="l"><i class="fa-solid fa-fire"></i>Quest days</div><div class="v">' + trained + '</div><div class="s">' + Math.round(trained / days * 100) + '% of days</div></div>' +
+            '<div class="slr-f edit" data-edit="1"><div class="l"><i class="fa-solid fa-weight-scale"></i>Start weight</div><div class="v">' + (sw ? sw + ' lbs' : '—') + '</div><div class="s">Tap to edit</div></div>' +
+            '<div class="slr-f"><div class="l"><i class="fa-solid fa-person"></i>Current weight</div><div class="v">' + (cw ? cw + ' lbs' : '—') + '</div><div class="s slr-delta ' + (d === null ? 'same' : d < 0 ? 'down' : d > 0 ? 'up' : 'same') + '">' +
+                (d === null ? 'Set in Settings' : d === 0 ? 'No change' : (d > 0 ? '+' : '') + d + ' lbs since start') + '</div></div>' +
+            '<div class="slr-f wide"><div><div class="l"><i class="fa-solid fa-user-shield"></i>Class · Focus</div><div class="v" style="font-size:12px">' + cls + '</div></div><div class="s" style="text-align:right;color:#cbd5e1;font-weight:900;font-size:10px;letter-spacing:.08em;text-transform:uppercase">' + focus + '</div></div>';
+    }
+
+    /* ---------------- side pane: this week ---------------- */
+    function weekBlock() {
+        var w = document.createElement('div'); w.id = 'slr-week'; w.className = 'space-y-2';
+        w.innerHTML = '<div class="flex items-center justify-between"><span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">This Week</span>' +
+            '<span class="slr-sub" id="slr-week-range"></span></div>' +
+            '<div class="bg-system-950 p-2.5 rounded-xl border border-system-border/40"><div class="slr-grid">' +
+            [['Push-ups', 'slr-w-push', '#fb7185'], ['Pull-ups', 'slr-w-pull', '#34d399', 'slr-w-pull-l'], ['Squats', 'slr-w-squat', '#38bdf8'],
+             ['Quests', 'slr-w-quests', '#fbbf24'], ['Gates', 'slr-w-gates', '#22d3ee'], ['Volume', 'slr-w-vol', '#c084fc']].map(function (x) {
+                return '<div class="slr-cell"><div class="l"' + (x[3] ? ' id="' + x[3] + '"' : '') + '>' + x[0] + '</div><div class="v" id="' + x[1] + '" style="color:' + x[2] + '">0</div></div>';
+            }).join('') + '</div></div>';
+        return w;
+    }
+    function renderWeek() {
+        if (!$('slr-week')) return;
+        var st = S(), mon = monday(), monT = mon.getTime(), wr = st.weeklyReps || {}, q = st.dailyQuestState || {};
+        var sameWeek = wr.weekStartStr === mon.toDateString();
+        var r = { pushups: sameWeek ? wr.pushups || 0 : 0, pullups: sameWeek ? wr.pullups || 0 : 0, squats: sameWeek ? wr.squats || 0 : 0 };
+        if (!q.claimed && !(typeof isTodayRestDay === 'function' && isTodayRestDay())) ['pushups', 'pullups', 'squats'].forEach(function (k) { r[k] += q[k] || 0; });   // today's progress, not yet banked
+        var dates = (st.completedDates || []).map(function (d) { return Date.parse(d); }).filter(function (t) { return t >= monT; });
+        var hist = (st.history || []).filter(function (h) { return h.id >= monT; });
+        $('slr-w-push').textContent = fmtN(r.pushups); $('slr-w-pull').textContent = fmtN(r.pullups); $('slr-w-squat').textContent = fmtN(r.squats);
+        $('slr-w-pull-l').textContent = st.profileClass === 'female' ? 'Dead hangs' : 'Pull-ups';
+        $('slr-w-quests').textContent = dates.length + '/' + Math.max(dates.length, 7 - (st.restDays || []).length);   // same count as the 7-day tracker
+        $('slr-w-gates').textContent = hist.filter(function (h) { return !/penalty/i.test(h.title || ''); }).length;
+        $('slr-w-vol').textContent = fmtN(hist.reduce(function (a, h) { return a + (h.volume || 0); }, 0));
+        var sun = new Date(monT + 6 * 864e5);
+        $('slr-week-range').textContent = mon.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' – ' + sun.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    /* ---------------- no jump rope in daily quests ---------------- */
+    function noRope(t) { if (t && t.jumprope) { t = Object.assign({}, t); t.jumprope = 0; } return t; }
+    function fixToday() {
+        var q = S().dailyQuestState; if (q && q.targets && q.targets.jumprope > 0) { q.targets = noRope(q.targets); try { saveStateToStorage(); } catch (e) {} return true; }
+        return false;
+    }
+
+    /* ---------------- hooks ---------------- */
+    function wrap(name, make) { var fn = window[name]; if (typeof fn !== 'function' || fn.__slr) return; var w = make(fn); Object.keys(fn).forEach(function (k) { w[k] = fn[k]; }); w.__slr = true; window[name] = w; }
+    function init() {
+        wrap('generateDailyTargets', function (fn) { return function () { return noRope(fn.apply(this, arguments)); }; });
+        wrap('selectProfileClass', function (fn) { return function () {
+            var r = fn.apply(this, arguments); var st = S();
+            st.startedAt = new Date().toISOString(); if (st.bodyWeight) st.startWeight = st.bodyWeight;
+            try { saveStateToStorage(); } catch (e) {} renderFile(); return r; }; });
+        wrap('renderPlayerHUD', function (fn) { return function () { var r = fn.apply(this, arguments); try { renderWeek(); renderFile(); } catch (e) {} return r; }; });
+        wrap('openProfileDrawer', function (fn) { return function () { var r = fn.apply(this, arguments); try { renderWeek(); } catch (e) {} return r; }; });
+        wrap('switchTab', function (fn) { return function (t) { var r = fn.apply(this, arguments); if (t === 'stats') try { renderFile(); } catch (e) {} return r; }; });
+        ensureStart(); buildStatus();
+        if (fixToday()) try { renderDailyQuests(); } catch (e) {}
+        try { renderPlayerHUD(); } catch (e) { renderWeek(); }
+    }
+    window.SLRecords = { renderWeek: renderWeek, renderFile: renderFile };
+    if (document.readyState === 'complete') setTimeout(init, 0); else window.addEventListener('load', function () { setTimeout(init, 0); });
 })();
 </script>
 
