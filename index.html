@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
+<style id="sl-prepaint">html,body{background:#1a212d}#splash-screen{background:#1a212d}#splash-screen:not(.slx)>*{visibility:hidden!important}</style>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Solo Leveling Daily Quest Tracker</title>
@@ -8468,9 +8469,9 @@
         { tab: 'quest', sel: '#tab-quest > div:first-child', title: 'DAILY QUEST', text: 'Complete every quota before midnight. Tap <b>+</b> to log reps. Fail, and the System sends you to the <b>Penalty Zone</b>.' },
         { tab: 'vitals', sel: '#slv-signs, #tab-vitals > div:first-child', title: 'VITALS', text: 'Log <b>water</b> (Mana) and <b>meals</b> (Energy). Targets are calibrated from your weight and age.' },
         { tab: 'workout', sel: '#gate-card-pull, #gate-card-survival, #gate-selection-grid', title: 'DUNGEON GATES', text: 'Clear E- to C-Rank gates for EXP and key drops. A <b>Red Key</b> opens the S-Rank Boss Room. Watch for random <b>Dungeon Breaks</b>.' },
-        { tab: 'shadows', sel: '#tab-shadows > div', title: 'SHADOW ARMY', text: 'As you level up, you extract <b>shadows</b>. Equip one to gain its buff.' },
+        { tab: 'quest', sel: '#sls-btn', title: 'SHADOW ARMY', text: 'As you level up, you extract <b>shadows</b>. This figure lights up once your first shadow rises (Lv. 5). Tap it to equip one and gain its buff.' },
         { tab: 'stats', sel: '#tab-stats > div:first-child', title: 'STATUS', text: 'Track your rank. Tap here for the <b>Hunter\'s Pathway</b>. Below: your <b>hunter file</b> (start date &amp; weight), <b>lifetime records</b>, muscle scan, leaderboard and dungeon history.' },
-        { tab: 'quest', sel: 'nav.fixed', title: 'NAVIGATION', text: 'Move between <b>Quest, Vitals, Dungeons, Shadows</b> and <b>Status</b> at any time.' },
+        { tab: 'quest', sel: 'nav.fixed', title: 'NAVIGATION', text: 'Move between <b>Quest, Vitals, Dungeons</b> and <b>Status</b> at any time.' },
         { title: 'ARISE', hero: true, last: true, text: 'The System is now online. Train daily, level up, and become the strongest Hunter.' }
     ];
     var el, idx = 0, replay = false;
@@ -8560,14 +8561,9 @@
     function onResize() { if (el) { var st = STEPS[idx]; place(st, target(st), el.querySelector('.slt-spot'), el.querySelector('.slt-card')); } }
 
     var STEPS = ALL_STEPS;
-    function shadowsOpen() { try { return !window.SLShadowTab || window.SLShadowTab.unlocked(); } catch (e) { return true; } }
     window.startGuidedTour = function (isReplay) {
         replay = !!isReplay;
-        // the Shadows tab stays hidden until the first shadow is extracted: skip it in the tour until then
-        var sh = shadowsOpen();
-        STEPS = ALL_STEPS.filter(function (st) { return sh || st.tab !== 'shadows'; }).map(function (st) {
-            return (!sh && st.title === 'NAVIGATION') ? Object.assign({}, st, { text: 'Move between <b>Quest, Vitals, Dungeons</b> and <b>Status</b> at any time. A new tab appears when you extract your first <b>shadow</b>.' }) : st;
-        });
+        STEPS = ALL_STEPS;
         if (el) el.remove();
         idx = 0; openPanel = null;
         try { if (typeof closeProfileDrawer === 'function') closeProfileDrawer(); } catch (e) {}
@@ -8965,44 +8961,7 @@
 })();
 </script>
 
-<style id="sl-shadowtab-css">
-    #nav-btn-shadows.slst-new { animation: slst-reveal 1.1s ease-out 4; color: #c084fc !important; }
-    #nav-btn-shadows.slst-new i { filter: drop-shadow(0 0 8px #c084fc); }
-    @keyframes slst-reveal { 0% { transform: scale(.6); opacity: 0; } 40% { transform: scale(1.15); opacity: 1; text-shadow: 0 0 14px #c084fc; } 100% { transform: none; } }
-</style>
-<script>
-/* ===== Shadows tab: hidden until the first shadow is unlocked ===== */
-(function () {
-    function unlocked() {
-        try { var lv = (window.appState && window.appState.playerLevel) || 1; return SHADOWS_DB.some(function (s) { return lv >= s.reqLevel; }); }
-        catch (e) { return true; }   // if the data is missing, never hide the tab
-    }
-    function sync(boot) {
-        var btn = document.getElementById('nav-btn-shadows'); if (!btn) return;
-        var on = unlocked(), grid = btn.parentElement;
-        btn.style.display = on ? '' : 'none';
-        if (grid) grid.style.gridTemplateColumns = 'repeat(' + (on ? 5 : 4) + ', minmax(0, 1fr))';
-        var tab = document.getElementById('tab-shadows');
-        if (!on && tab && !tab.classList.contains('hidden') && typeof switchTab === 'function') switchTab('quest');
-        // first time it appears: pulse once so the new tab gets noticed
-        if (on && !localStorage.getItem('sl_shadowtab_revealed') && localStorage.getItem('solo_leveling_initialized')) {
-            try { localStorage.setItem('sl_shadowtab_revealed', '1'); } catch (e) {}
-            btn.classList.add('slst-new');
-            setTimeout(function () { btn.classList.remove('slst-new'); }, 4600);
-        }
-    }
-    window.SLShadowTab = { unlocked: unlocked, sync: sync };
-    function init() {
-        sync(true);
-        var fn = window.renderPlayerHUD;
-        if (typeof fn === 'function' && !fn.__slst) {
-            var w = function () { var r = fn.apply(this, arguments); try { sync(false); } catch (e) {} return r; };
-            Object.keys(fn).forEach(function (k) { w[k] = fn[k]; }); w.__slst = true; window.renderPlayerHUD = w;
-        }
-    }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-})();
-</script>
+
 
 <!-- ===== SL NAME REGISTRY RESET: when the alias registry epoch changes, clear this device's
      list of taken aliases once, then re-claim the alias this hunter already uses ===== -->
@@ -9130,7 +9089,7 @@
     var queue = [], busy = false, lastShown = 0;
     function blocked() {
         var vis = function (id) { var e = document.getElementById(id); return e && !e.classList.contains('hidden') && !e.classList.contains('opacity-0') && getComputedStyle(e).display !== 'none'; };
-        return !!(document.getElementById('slt') || document.getElementById('slcq') || document.getElementById('slcx') || document.getElementById('slu') || document.getElementById('slso') || document.getElementById('sl-gate-entry') ||
+        return !!(document.getElementById('slt') || document.getElementById('slcq') || document.getElementById('slcx') || document.getElementById('slu') || document.getElementById('slso') || document.querySelector('#sls-modal.open') || document.getElementById('sl-gate-entry') ||
             vis('init-modal') || vis('splash-screen') || vis('system-dialog-modal') || vis('reward-summary-modal') || vis('settings-modal') || window.isSystemDialogActive);
     }
     function host() { var h = document.getElementById('slk-host'); if (!h) { h = document.createElement('div'); h.id = 'slk-host'; document.body.appendChild(h); } return h; }
@@ -10977,6 +10936,124 @@
 })();
 </script>
 
+<!-- ===== SL SHADOWS: no more Shadows tab — a shadow-figure button next to the loot bag opens the Shadow Army ===== -->
+<style id="sl-shadows-css">
+    #nav-btn-shadows, #tab-shadows { display: none !important; }
+    #sls-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; color: #c084fc; transition: color .3s, opacity .3s, filter .3s; }
+    #sls-btn svg { width: 18px; height: 18px; margin: -1px; display: block; filter: drop-shadow(0 0 5px rgba(192, 132, 252, .75)); }
+    #sls-btn .eye { fill: #f5e8ff; animation: sls-eye 3.6s ease-in-out infinite; }
+    #sls-btn.off { color: #475569 !important; opacity: .55; filter: grayscale(1); }
+    #sls-btn.off svg { filter: none; }
+    #sls-btn.off .eye { fill: #1e293b; animation: none; }
+    #sls-btn .dot { position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 50%; background: #c084fc; border: 1px solid #0b1220; box-shadow: 0 0 8px #c084fc; animation: sls-dot 1.4s ease-in-out infinite; }
+    @keyframes sls-eye { 0%, 92%, 100% { opacity: 1; } 95% { opacity: .15; } }
+    @keyframes sls-dot { 50% { transform: scale(.7); opacity: .6; } }
+
+    #sls-modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(8, 10, 18, .88);
+        -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); opacity: 0; pointer-events: none; transition: opacity .25s; font-family: ui-monospace, monospace; }
+    #sls-modal.open { opacity: 1; pointer-events: auto; }
+    #sls-modal .sls-win { position: relative; width: 100%; max-width: 24rem; max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain;
+        background: linear-gradient(180deg, rgba(46, 16, 101, .35), rgba(11, 18, 32, .98) 38%), #0b1220; border: 1px solid rgba(168, 85, 247, .45); border-radius: 24px; padding: 20px;
+        box-shadow: 0 0 40px rgba(168, 85, 247, .18), 0 20px 50px rgba(0, 0, 0, .6); transform: translateY(14px) scale(.97); transition: transform .3s cubic-bezier(.2, 1.2, .4, 1); }
+    #sls-modal.open .sls-win { transform: none; }
+    #sls-modal .sls-x { position: absolute; top: 14px; right: 14px; color: #94a3b8; padding: 4px; cursor: pointer; }
+    #sls-modal .sls-hd { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid rgba(168, 85, 247, .3); padding-bottom: 12px; margin-bottom: 12px; }
+    #sls-modal .sls-hd .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: #c084fc; background: rgba(88, 28, 135, .35); border: 1px solid rgba(168, 85, 247, .4); }
+    #sls-modal .sls-hd .ic svg { width: 22px; height: 22px; filter: drop-shadow(0 0 6px #c084fc); }
+    #sls-modal .sls-hd .ic .eye { fill: #f5e8ff; }
+    #sls-modal .sls-hd small { display: block; font-size: 10px; font-weight: 800; letter-spacing: .2em; color: #c084fc; text-transform: uppercase; }
+    #sls-modal .sls-hd h3 { font-size: 17px; font-weight: 900; color: #fff; letter-spacing: .1em; text-transform: uppercase; }
+    #sls-modal .sls-tip { font-size: 9px; font-weight: 800; letter-spacing: .16em; color: #94a3b8; text-transform: uppercase; text-align: center; margin-bottom: 10px; }
+    #sls-modal #shadow-army-grid { padding-top: 0 !important; }
+    .sls-locked { margin-top: 14px; }
+    .sls-locked h4 { font-size: 9px; font-weight: 900; letter-spacing: .22em; color: #64748b; text-transform: uppercase; margin-bottom: 8px; }
+    .sls-locked .row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    body.sls-open #slk-host { display: none !important; }
+    .sls-locked .lk { border: 1px dashed rgba(100, 116, 139, .4); border-radius: 12px; padding: 10px 4px 8px; text-align: center; color: #475569; background: rgba(2, 6, 12, .45); }
+    .sls-locked .lk i { font-size: 16px; display: block; margin-bottom: 4px; filter: grayscale(1); opacity: .6; }
+    .sls-locked .lk span { font-size: 9px; font-weight: 900; letter-spacing: .08em; }
+    .sls-locked .lk.next { border-color: rgba(192, 132, 252, .45); color: #a78bfa; }
+</style>
+<script>
+(function () {
+    if (window.__sls) return; window.__sls = true;
+    var FIG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.6c-3.5 0-5.9 2.7-5.9 6.3v2.1c0 1.3-.5 2.5-1.4 3.3L3.6 14.4c1.5.6 2.6 1.8 2.9 3.4l.9 4.6h9.2l.9-4.6c.3-1.6 1.4-2.8 2.9-3.4l-1.1-1.1c-.9-.8-1.4-2-1.4-3.3V7.9c0-3.6-2.4-6.3-5.9-6.3z"/>' +
+        '<ellipse cx="12" cy="9.2" rx="3.3" ry="3.7" fill="#070b14"/><ellipse class="eye" cx="10.6" cy="9.6" rx=".85" ry=".6"/><ellipse class="eye" cx="13.4" cy="9.6" rx=".85" ry=".6"/></svg>';
+    function S() { return window.appState || {}; }
+    function db() { try { return SHADOWS_DB; } catch (e) { return []; } }
+    function unlockedList() { var lv = S().playerLevel || 1; return db().filter(function (s) { return lv >= s.reqLevel; }); }
+    var btn, modal;
+
+    function sync() {
+        if (!btn) return;
+        var un = unlockedList(), on = un.length > 0;
+        btn.classList.toggle('off', !on);
+        var eq = on && db().filter(function (s) { return s.id === S().equippedShadow; })[0];
+        btn.title = on ? 'Shadow Army' + (eq ? ' · ' + eq.name + ' equipped' : '') : 'Shadow Army · first extraction at Lv. 5';
+        btn.setAttribute('aria-label', btn.title);
+        // dot: a shadow has risen that you haven't looked at yet
+        var seen = +localStorage.getItem('sl_shadows_seen') || 0;
+        var dot = btn.querySelector('.dot');
+        if (on && un.length > seen) { if (!dot) { dot = document.createElement('span'); dot.className = 'dot'; btn.appendChild(dot); } }
+        else if (dot) dot.remove();
+    }
+
+    function lockedRoster() {
+        var box = document.getElementById('sls-locked'); if (!box) return;
+        var lv = S().playerLevel || 1, locked = db().filter(function (s) { return lv < s.reqLevel; });
+        if (!locked.length) { box.innerHTML = ''; return; }
+        box.innerHTML = '<h4>Awaiting extraction</h4><div class="row">' + locked.map(function (s, i) {
+            return '<div class="lk' + (i === 0 ? ' next' : '') + '"><i class="fa-solid ' + s.icon + '"></i><span>LV. ' + s.reqLevel + '</span></div>';
+        }).join('') + '</div>';
+    }
+
+    function open() {
+        if (!modal) return;
+        try { renderShadows(); } catch (e) {}
+        lockedRoster();
+        modal.classList.add('open'); document.body.classList.add('sls-open');
+        try { localStorage.setItem('sl_shadows_seen', String(unlockedList().length)); } catch (e) {}
+        sync();
+    }
+    function close() { if (modal) modal.classList.remove('open'); document.body.classList.remove('sls-open'); }
+
+    function build() {
+        if (document.getElementById('sls-btn')) return;
+        var loot = document.querySelector('header [onclick="openInventoryModal()"]'); if (!loot) return;
+        btn = document.createElement('button'); btn.type = 'button'; btn.id = 'sls-btn';
+        btn.className = loot.className.replace(/text-amber-\d+/g, '');
+        btn.innerHTML = FIG; btn.addEventListener('click', open);
+        loot.parentNode.insertBefore(btn, loot.nextSibling);
+
+        modal = document.createElement('div'); modal.id = 'sls-modal';
+        modal.innerHTML = '<div class="sls-win" role="dialog" aria-label="Shadow Army"><button type="button" class="sls-x" aria-label="Close"><i class="fa-solid fa-xmark text-lg"></i></button>' +
+            '<div class="sls-hd"><div class="ic">' + FIG + '</div><div><small>[ Necromancy ]</small><h3>Shadow Army</h3></div></div>' +
+            '<p class="sls-tip">Tap a shadow to equip it and receive its buff</p><div class="sls-slot"></div><div class="sls-locked" id="sls-locked"></div></div>';
+        document.body.appendChild(modal);
+        modal.addEventListener('click', function (e) { if (e.target === modal || e.target.closest('.sls-x')) close(); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+
+        // move the army grid out of the old tab, then drop the tab and its nav button
+        var grid = document.getElementById('shadow-army-grid');
+        if (grid) modal.querySelector('.sls-slot').appendChild(grid);
+        var tab = document.getElementById('tab-shadows'); if (tab) tab.remove();
+        var nb = document.getElementById('nav-btn-shadows');
+        if (nb) { var row = nb.parentElement; nb.remove(); if (row) { row.classList.remove('grid-cols-5'); row.classList.add('grid-cols-4'); row.style.gridTemplateColumns = 'repeat(4, minmax(0, 1fr))'; } }
+    }
+
+    function wrap(name, make) { var fn = window[name]; if (typeof fn !== 'function' || fn.__sls) return; var w = make(fn); Object.keys(fn).forEach(function (k) { w[k] = fn[k]; }); w.__sls = true; window[name] = w; }
+    function init() {
+        build(); sync();
+        // anything that still asks for the old tab opens the Shadow Army instead
+        wrap('switchTab', function (fn) { return function (t) { if (t === 'shadows') { open(); return; } return fn.apply(this, arguments); }; });
+        wrap('renderPlayerHUD', function (fn) { return function () { var r = fn.apply(this, arguments); try { sync(); } catch (e) {} return r; }; });
+        wrap('equipShadow', function (fn) { return function () { var r = fn.apply(this, arguments); try { sync(); lockedRoster(); } catch (e) {} return r; }; });
+    }
+    window.SLShadows = { open: open, close: close, sync: sync };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+
     <!-- ============================================================
          SOLO LEVELING — MOBILE-SAFE RENDERING
          Phones (iOS Safari in particular) break down when dozens of
@@ -11756,6 +11833,8 @@
            February → HEARTBOUND  (rose crimson + cupid gold, rising hearts, rose petals)
            March    → VERNAL      (periwinkle + fresh mint, spring showers, ripples, rainbow, crocuses)
            April    → BLOOMTIDE   (spring lime + sakura pink, cherry blossoms, butterflies, sunbeams)
+           July 1–7 → LIBERTY     (flag red + star blue, waving stripes, star canton, falling star sparkles, rockets & red-white-blue fireworks)
+                       then July 8–31 → SOLSTICE
            July     → SOLSTICE    (sun yellow + ocean teal, sun rays, water caustics, fireflies, fireworks)
            August   → STARFALL    (summer-night fuchsia + meteor gold, Perseid meteors, twinkling stars, milky way, dunes)
          They appear as a special tile under Aura Resonance in the Hunter
@@ -11919,6 +11998,28 @@
         .aura-star .shadow-\[0_0_20px_rgba\(56\,189\,248\,0\.15\)\] { box-shadow: 0 0 20px rgba(232, 121, 249, 0.15) !important; }
         .aura-star .shadow-\[0_0_30px_rgba\(56\,189\,248\,0\.3\)\] { box-shadow: 0 0 30px rgba(232, 121, 249, 0.3) !important; }
         .aura-star .selection\:bg-system-neon *::selection { background-color: #e879f9 !important; }
+        body.aura-lib { --sl-neon:#f87171; --sl-accent:#3b82f6; }
+        .aura-lib .text-system-neon { color: #f87171 !important; }
+        .aura-lib .border-system-neon { border-color: #f87171 !important; }
+        .aura-lib .bg-system-neon { background-color: #f87171 !important; }
+        .aura-lib .to-system-neon { --tw-gradient-to: #f87171 !important; }
+        .aura-lib .from-system-neon { --tw-gradient-from: #f87171 !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important; }
+        .aura-lib .via-system-accent { --tw-gradient-stops: var(--tw-gradient-from), #3b82f6, var(--tw-gradient-to) !important; }
+        .aura-lib .text-system-glow { color: #fef2f2 !important; text-shadow: 0 0 8px #f87171 !important; }
+        .aura-lib .text-sky-400 { color: #dc2626 !important; }
+        .aura-lib .text-sky-300 { color: #fca5a5 !important; }
+        .aura-lib .bg-sky-500 { background-color: #dc2626 !important; }
+        .aura-lib .border-sky-500\/50 { border-color: rgba(220, 38, 38, 0.5) !important; }
+        .aura-lib .hover\:border-sky-400:hover { border-color: #f87171 !important; }
+        .aura-lib .text-cyan-400 { color: #93c5fd !important; }
+        .aura-lib .text-cyan-300 { color: #bfdbfe !important; }
+        .aura-lib .bg-cyan-900\/50 { background-color: rgba(30, 58, 138, 0.5) !important; }
+        .aura-lib .border-cyan-700\/50 { border-color: rgba(37, 99, 235, 0.5) !important; }
+        .aura-lib .border-cyan-200\/40 { border-color: rgba(248, 113, 113, 0.4) !important; }
+        .aura-lib .shadow-\[0_0_8px_\#38bdf8\] { box-shadow: 0 0 8px #f87171 !important; }
+        .aura-lib .shadow-\[0_0_20px_rgba\(56\,189\,248\,0\.15\)\] { box-shadow: 0 0 20px rgba(248, 113, 113, 0.15) !important; }
+        .aura-lib .shadow-\[0_0_30px_rgba\(56\,189\,248\,0\.3\)\] { box-shadow: 0 0 30px rgba(248, 113, 113, 0.3) !important; }
+        .aura-lib .selection\:bg-system-neon *::selection { background-color: #f87171 !important; }
         body.aura-yule { --sl-neon:#34d399; --sl-accent:#f43f5e; }
         .aura-yule .text-system-neon { color: #34d399 !important; }
         .aura-yule .border-system-neon { border-color: #34d399 !important; }
@@ -11958,6 +12059,8 @@
         body.aura-rain #sl-season-fx.rain { opacity: .85; }
         body.aura-star .ss-l.star { opacity: 1; }
         body.aura-star #sl-season-fx.star { opacity: .9; }
+        body.aura-lib .ss-l.lib { opacity: 1; }
+        body.aura-lib #sl-season-fx.lib { opacity: .95; }
         body.aura-fall .ss-l.fall { opacity: 1; }
         body.aura-fall #sl-season-fx.fall { opacity: .9; }
         body[data-sl-gate] .ss-l { opacity: 0 !important; }
@@ -12098,6 +12201,37 @@
             transform: rotate(var(--r)) translateX(0); animation: ss-burst 1.5s cubic-bezier(.15, .7, .3, 1) forwards; }
         .ss-l .fw::after { content: ''; position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; border-radius: 50%;
             background: radial-gradient(circle, rgba(255, 255, 255, .7), transparent 65%); animation: ss-flash .6s ease-out forwards; }
+        /* LIBERTY (July 1–7) */
+        .ss-l .navy { left: 0; right: 0; top: 0; height: 60%; background: radial-gradient(ellipse 90% 70% at 20% 0%, rgba(30, 64, 175, .32), transparent 70%), linear-gradient(180deg, rgba(15, 23, 72, .35), transparent); }
+        .ss-l .canton { left: -24px; top: 5%; width: 170px; height: 118px; border-radius: 10px; background: rgba(37, 99, 235, .16);
+            -webkit-mask: radial-gradient(ellipse at 40% 45%, #000 40%, transparent 75%); mask: radial-gradient(ellipse at 40% 45%, #000 40%, transparent 75%);
+            transform-origin: 0 50%; animation: ss-wave 6s ease-in-out infinite alternate; }
+        .ss-l .canton b { position: absolute; left: var(--x); top: var(--y); width: 7px; height: 7px; background: #f8fafc;
+            clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            animation: ss-tw var(--d) ease-in-out infinite alternate; animation-delay: var(--dl); }
+        .ss-l .stripes { left: -12%; right: -12%; bottom: -4%; height: 48%; opacity: .55; transform-origin: 0 100%;
+            background: repeating-linear-gradient(180deg, rgba(239, 68, 68, .2) 0 16px, rgba(248, 250, 252, .06) 16px 32px);
+            -webkit-mask: linear-gradient(0deg, #000 15%, transparent 92%); mask: linear-gradient(0deg, #000 15%, transparent 92%);
+            animation: ss-wave 7s ease-in-out infinite alternate; }
+        .ss-l .stripes::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 0, rgba(255, 255, 255, .07) 20%, transparent 40%, rgba(0, 0, 0, .15) 60%, transparent 80%);
+            background-size: 220% 100%; animation: ss-ripple 6s linear infinite; }
+        .ss-l .tw2 { left: var(--x); top: var(--y); width: var(--z); height: var(--z); border-radius: 50%; background: var(--c); box-shadow: 0 0 6px var(--c);
+            animation: ss-tw var(--d) ease-in-out infinite alternate; animation-delay: var(--dl); }
+        .ss-l .spk { top: -16px; left: var(--x); animation: ss-fall var(--d) linear infinite; animation-delay: var(--dl); }
+        .ss-l .spk i { display: block; width: var(--z); height: var(--z); background: var(--c); opacity: var(--o);
+            clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            animation: ss-spk var(--sw) ease-in-out infinite alternate; }
+        .ss-l .rk { left: var(--x); bottom: 0; width: 2px; height: 30px; border-radius: 2px; background: linear-gradient(0deg, transparent, rgba(255, 237, 213, .5) 40%, #fff);
+            box-shadow: 0 -2px 8px #fde68a; animation: ss-rk var(--t) cubic-bezier(.25, .6, .4, 1) forwards; }
+        .ss-l .fw.big i { width: 3.5px; height: 3.5px; }
+        .ss-l .fw .g { position: absolute; left: 0; top: 0; width: 2px; height: 2px; border-radius: 50%; background: #fff; box-shadow: 0 0 4px #fff;
+            transform: translate(var(--gx), var(--gy)); opacity: 0; animation: ss-crackle .5s steps(2) .75s 3; }
+        @keyframes ss-wave { from { transform: skewY(-1.6deg) scaleY(.97); } to { transform: skewY(1.6deg) scaleY(1.03); } }
+        @keyframes ss-ripple { from { background-position: 100% 0; } to { background-position: -120% 0; } }
+        @keyframes ss-tw { from { opacity: .25; transform: scale(.7); } to { opacity: 1; transform: scale(1.15); } }
+        @keyframes ss-spk { from { transform: translateX(-12px) rotate(0deg) scale(.85); } to { transform: translateX(12px) rotate(160deg) scale(1.1); } }
+        @keyframes ss-rk { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(var(--ty)); opacity: 0; } }
+        @keyframes ss-crackle { 0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 0; } }
         @keyframes ss-rot { to { transform: rotate(360deg); } }
         @keyframes ss-caustic { from { background-position: 0 0, 0 0; } to { background-position: 0 0, 90px 46px; } }
         @keyframes ss-blinkf { from { filter: brightness(.6); } to { filter: brightness(1.5); } }
@@ -12126,6 +12260,7 @@
         .slss-sec.rain { --sc: #a5b4fc; --sc2: #6ee7b7; }
         .slss-sec.fall { --sc: #f0b86e; --sc2: #ef4444; }
         .slss-sec.star { --sc: #e879f9; --sc2: #fcd34d; }
+        .slss-sec.lib { --sc: #f87171; --sc2: #60a5fa; }
         .slss-tile { position: relative; width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 6px; cursor: pointer; overflow: hidden;
             text-align: left; font-family: inherit; color: inherit;
             border: 1px solid color-mix(in srgb, var(--sc) 50%, transparent);
@@ -12221,7 +12356,7 @@
             #slso, #slso *, #slso > .slss-fx { animation: none !important; }
             #slso > .slss-fx { display: none; }
             .ss-l *, .slss-tile::before, .slss-motif, .slss-fx i { animation: none !important; }
-            .ss-l .bat, .ss-l .wisp, .ss-l .flake, .ss-l .hrt, .ss-l .petal, .ss-l .ffly, .ss-l .fw, .ss-l .sak, .ss-l .bfly, .ss-l .leaf, .ss-l .gust, .ss-l .drop, .ss-l .ripple, .ss-l .meteor, .ss-l .mote, .slss-fx { display: none; }
+            .ss-l .bat, .ss-l .wisp, .ss-l .flake, .ss-l .hrt, .ss-l .petal, .ss-l .ffly, .ss-l .fw, .ss-l .sak, .ss-l .bfly, .ss-l .leaf, .ss-l .gust, .ss-l .drop, .ss-l .ripple, .ss-l .meteor, .ss-l .mote, .ss-l .spk, .ss-l .rk, .slss-fx { display: none; }
         }
     </style>
     <script>
@@ -12274,7 +12409,16 @@
             '<path d="M38 12a20 20 0 1 0 14 34A16 16 0 0 1 38 12z" fill="url(#slss-stg)" stroke="#fdf4ff" stroke-width="1"/>' +
             '<path d="M58 4L30 30" stroke="url(#slss-stt)" stroke-width="3" stroke-linecap="round"/><circle cx="58" cy="4" r="3" fill="#fffbeb"/>' +
             '<g fill="#fcd34d"><path d="M50 30l1.4 3.2 3.2 1.4-3.2 1.4L50 39.2l-1.4-3.2-3.2-1.4 3.2-1.4z"/><path d="M14 10l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1z"/><circle cx="56" cy="50" r="1.4"/><circle cx="8" cy="34" r="1.2"/></g></svg>';
+        function starPts(cx, cy, R, r) { var p = []; for (var i = 0; i < 10; i++) { var a = Math.PI / 5 * i - Math.PI / 2, d = i % 2 ? r : R; p.push((cx + d * Math.cos(a)).toFixed(1) + ' ' + (cy + d * Math.sin(a)).toFixed(1)); } return 'M' + p.join('L') + 'z'; }
+        var LIBC = ['#ef4444', '#f8fafc', '#3b82f6'];
+        var LIBERTY = '<svg viewBox="0 0 64 64"><defs><linearGradient id="slss-lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#bfdbfe"/></linearGradient></defs>' +
+            '<g stroke-width="2.4" stroke-linecap="round">' + Array.apply(null, Array(16)).map(function (_, i) { var a = i * 22.5, c = LIBC[i % 3], L = i % 2 ? 26 : 30;
+                return '<g transform="rotate(' + a + ' 32 32)"><path d="M32 ' + (32 - 17) + 'V' + (32 - L + 4) + '" stroke="' + c + '"/><circle cx="32" cy="' + (32 - L + 1) + '" r="1.7" fill="' + c + '"/></g>'; }).join('') + '</g>' +
+            '<path d="' + starPts(32, 33, 14, 5.8) + '" fill="url(#slss-lg)" stroke="#2563eb" stroke-width="1.6" stroke-linejoin="round"/>' +
+            '<path d="' + starPts(32, 33, 6, 2.5) + '" fill="#ef4444"/></svg>';
         var SEASONS = {
+            lib: { month: 6, days: [1, 7], name: 'Liberty', motif: LIBERTY, cls: 'lib', label: 'July 1–7',
+                desc: 'Independence week. Red, white &amp; blue mana. Rockets climb, stripes wave and the sky bursts in stars.' },
             star: { month: 7, name: 'Starfall', motif: SHOOT, cls: 'star', label: 'August',
                 desc: 'Warm summer-night mana. Meteors streak across the sky and stardust rises from the dunes.' },
             rain: { month: 2, name: 'Vernal', motif: RAINCLOUD, cls: 'rain', label: 'March',
@@ -12292,11 +12436,17 @@
             yule: { month: 11, name: 'Yuletide', motif: FLAKE, cls: 'yule', label: 'December',
                 desc: 'Evergreen mana laced with holly red. Snow falls beneath a winter aurora.' }
         };
-        var forced = null;
+        var forced = null, forcedDay = null;
         function month() { return forced !== null ? forced : new Date().getMonth(); }
-        function activeSeason() { for (var k in SEASONS) if (SEASONS[k].month === month()) return k; return null; }
+        function day() { return forcedDay !== null ? forcedDay : new Date().getDate(); }
+        // a resonance is available in its month; one with a day window (e.g. July 1–7) only on those days
+        function available(k) { var X = SEASONS[k]; if (!X || X.month !== month()) return false; return !X.days || (day() >= X.days[0] && day() <= X.days[1]); }
+        // short day-window events take priority over the month-long resonance they sit inside
+        function activeSeason() { var best = null; for (var k in SEASONS) if (available(k) && (!best || SEASONS[k].days)) best = k; return best; }
         function isSeasonal(a) { return !!SEASONS[a]; }
-        function daysLeft() { var d = new Date(), end = new Date(d.getFullYear(), month() + 1, 0); return Math.max(0, end.getDate() - d.getDate()) + 1; }
+        function daysLeft(k) {
+            var X = SEASONS[k || activeSeason()]; if (X && X.days) return Math.max(1, X.days[1] - day() + 1);
+            var d = new Date(), end = new Date(d.getFullYear(), month() + 1, 0); return Math.max(0, end.getDate() - day()) + 1; }
         function seenKey(k) { return 'sl_season_seen_' + k + '_' + new Date().getFullYear(); }
 
         /* ---------- ambient layer ---------- */
@@ -12352,6 +12502,13 @@
                     '<i style="--z:' + rnd(6, 11).toFixed(0) + 'px;--o:' + rnd(.55, .95).toFixed(2) + ';--sw:' + rnd(4, 8).toFixed(1) + 's"></i></div>';
                 var BC = ['#f9a8d4', '#a3e635', '#fef9c3', '#c4b5fd'];
                 for (var bf = 0; bf < 4; bf++) { var bc = BC[bf % BC.length]; fx += '<div class="bfly" style="--c:' + bc + ';--d:' + rnd(18, 30).toFixed(1) + 's;--dl:-' + rnd(0, 30).toFixed(1) + 's;--y0:' + rnd(10, 70).toFixed(0) + 'vh">' + bflySvg(bc) + '</div>'; }
+            } else if (a === 'lib') {
+                h += '<div class="navy"></div><div class="stripes"></div><div class="canton">';
+                for (var cs = 0; cs < 15; cs++) h += '<b style="--x:' + (14 + (cs % 5) * 26 + (Math.floor(cs / 5) % 2) * 13) + 'px;--y:' + (16 + Math.floor(cs / 5) * 28) + 'px;--d:' + rnd(1.8, 3.6).toFixed(1) + 's;--dl:-' + rnd(0, 3.6).toFixed(1) + 's"></b>';
+                h += '</div>';
+                for (var t2 = 0; t2 < 22; t2++) h += '<div class="tw2" style="--x:' + rnd(0, 100).toFixed(1) + '%;--y:' + rnd(0, 55).toFixed(1) + '%;--z:' + rnd(1.2, 2.6).toFixed(1) + 'px;--c:' + LIBC[t2 % 3] + ';--d:' + rnd(2, 5).toFixed(1) + 's;--dl:-' + rnd(0, 5).toFixed(1) + 's"></div>';
+                for (var sp2 = 0; sp2 < 18; sp2++) fx += '<div class="spk" style="--x:' + rnd(0, 100).toFixed(1) + '%;--d:' + rnd(10, 18).toFixed(1) + 's;--dl:-' + rnd(0, 18).toFixed(1) + 's">' +
+                    '<i style="--z:' + rnd(6, 12).toFixed(0) + 'px;--c:' + LIBC[sp2 % 3] + ';--o:' + rnd(.5, .9).toFixed(2) + ';--sw:' + rnd(2.5, 5).toFixed(1) + 's"></i></div>';
             } else if (a === 'sun') {
                 h += '<div class="rays"></div><div class="sunglow"></div><div class="tide"></div>';
                 for (var ff = 0; ff < 14; ff++) fx += '<div class="ffly" style="--x:' + rnd(0, 98).toFixed(1) + '%;--z:' + rnd(2.5, 4.5).toFixed(1) + 'px;--d:' + rnd(14, 24).toFixed(1) + 's;--dl:-' + rnd(0, 24).toFixed(1) + 's;--dx:' + rnd(-70, 70).toFixed(0) + 'px"></div>';
@@ -12380,11 +12537,36 @@
             if (!fxl || !b || !b.classList.contains('aura-sun') || document.hidden || b.hasAttribute('data-sl-gate')) return;
             if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
             var fw = document.createElement('div'), c = FW_COL[(Math.random() * FW_COL.length) | 0], c2 = FW_COL[(Math.random() * FW_COL.length) | 0], n = 18, len = rnd(45, 85), sp = '';
+            fw.className = 'fw';
             for (var i = 0; i < n; i++) sp += '<i style="--r:' + (i * 360 / n + rnd(-4, 4)).toFixed(0) + 'deg;--len:' + (len * rnd(.8, 1.1)).toFixed(0) + 'px;--c:' + (i % 3 ? c : c2) + '"></i>';
             fw.className = 'fw'; fw.style.left = rnd(12, 88).toFixed(0) + '%'; fw.style.top = rnd(14, 46).toFixed(0) + '%'; fw.innerHTML = sp;
             fxl.appendChild(fw); setTimeout(function () { fw.remove(); }, 1700);
         }
         (function fwLoop() { setTimeout(function () { firework(); if (Math.random() < .35) setTimeout(firework, 350); fwLoop(); }, rnd(3500, 7500)); })();
+
+        /* ---------- Liberty: rockets climb, then burst red / white / blue with crackle ---------- */
+        var LIB_SCHEMES = [['#ef4444', '#fca5a5'], ['#f8fafc', '#e2e8f0'], ['#3b82f6', '#93c5fd'], ['#ef4444', '#f8fafc', '#3b82f6'], ['#f8fafc', '#3b82f6'], ['#ef4444', '#f8fafc']];
+        function libOn() { var b = document.getElementById('body-container'); return b && b.classList.contains('aura-lib') && !document.hidden && !b.hasAttribute('data-sl-gate') &&
+            !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+        function libRocket() {
+            var fxl = document.getElementById('sl-season-fx'); if (!fxl || !libOn()) return;
+            var x = rnd(10, 90), y = rnd(10, 42), t = rnd(.75, 1.05), H = window.innerHeight || 700;
+            var rk = document.createElement('div'); rk.className = 'rk';
+            rk.style.cssText = '--x:' + x.toFixed(1) + '%;--t:' + t.toFixed(2) + 's;--ty:-' + Math.round(H * (1 - y / 100) - 30) + 'px';
+            fxl.appendChild(rk); setTimeout(function () { rk.remove(); libBurst(x, y); }, t * 1000 - 40);
+        }
+        function libBurst(x, y) {
+            var fxl = document.getElementById('sl-season-fx'); if (!fxl || !libOn()) return;
+            var sc = LIB_SCHEMES[(Math.random() * LIB_SCHEMES.length) | 0], n = 24, len = rnd(60, 105), sp = '';
+            for (var i = 0; i < n; i++) sp += '<i style="--r:' + (i * 360 / n + rnd(-3, 3)).toFixed(0) + 'deg;--len:' + (len * rnd(.85, 1.08)).toFixed(0) + 'px;--c:' + sc[i % sc.length] + '"></i>';
+            for (var j = 0; j < 12; j++) sp += '<i style="--r:' + (j * 30 + 15).toFixed(0) + 'deg;--len:' + (len * .5).toFixed(0) + 'px;--c:' + sc[(j + 1) % sc.length] + '"></i>';
+            for (var g = 0; g < 10; g++) { var a = rnd(0, 6.283), d = len * rnd(.55, 1); sp += '<b class="g" style="--gx:' + (Math.cos(a) * d).toFixed(0) + 'px;--gy:' + (Math.sin(a) * d + 16).toFixed(0) + 'px"></b>'; }
+            var fw = document.createElement('div'); fw.className = 'fw big'; fw.style.left = x.toFixed(1) + '%'; fw.style.top = y.toFixed(1) + '%'; fw.innerHTML = sp;
+            fxl.appendChild(fw); setTimeout(function () { fw.remove(); }, 2400);
+        }
+        (function libLoop() { setTimeout(function () {
+            if (libOn()) { libRocket(); var r = Math.random(); if (r < .55) setTimeout(libRocket, rnd(250, 600)); if (r < .2) setTimeout(libRocket, rnd(700, 1100)); }
+            libLoop(); }, rnd(1800, 4200)); })();
 
         /* ---------- Hunter Hub tile ---------- */
         function decorateHub() {
@@ -12393,7 +12575,7 @@
             if (!k || !grid) return;
             var sec0 = grid.closest('.slh-sec'), SS = SEASONS[k], on = (window.appState || {}).activeAura === k;
             var isNew = !localStorage.getItem(seenKey(k)), dl = daysLeft();
-            var fx = ''; for (var i = 0; i < 12; i++) fx += '<i style="--x:' + rnd(0, 100).toFixed(0) + '%;--d:' + rnd(3, 6).toFixed(1) + 's;--dl:-' + rnd(0, 6).toFixed(1) + 's;--c:' + (k === 'star' ? (i % 3 ? '#f0abfc' : '#fcd34d') : k === 'rain' ? (i % 3 ? '#c7d2fe' : '#6ee7b7') : k === 'fall' ? ['#dc2626', '#f2a65a', '#f59e0b'][i % 3] : k === 'bloom' ? (i % 3 ? '#f9a8d4' : '#a3e635') : k === 'sun' ? (i % 3 ? '#fde047' : '#22d3ee') : k === 'heart' ? (i % 3 ? '#fb7185' : '#fbbf24') : (i % 3 ? '#fb923c' : '#c084fc')) + '"></i>';
+            var fx = ''; for (var i = 0; i < 12; i++) fx += '<i style="--x:' + rnd(0, 100).toFixed(0) + '%;--d:' + rnd(3, 6).toFixed(1) + 's;--dl:-' + rnd(0, 6).toFixed(1) + 's;--c:' + (k === 'lib' ? LIBC[i % 3] : k === 'star' ? (i % 3 ? '#f0abfc' : '#fcd34d') : k === 'rain' ? (i % 3 ? '#c7d2fe' : '#6ee7b7') : k === 'fall' ? ['#dc2626', '#f2a65a', '#f59e0b'][i % 3] : k === 'bloom' ? (i % 3 ? '#f9a8d4' : '#a3e635') : k === 'sun' ? (i % 3 ? '#fde047' : '#22d3ee') : k === 'heart' ? (i % 3 ? '#fb7185' : '#fbbf24') : (i % 3 ? '#fb923c' : '#c084fc')) + '"></i>';
             var sec = document.createElement('div');
             sec.className = 'slh-sec slss-sec ' + SS.cls;
             sec.innerHTML = '<div class="slh-label"><span>SEASONAL RESONANCE</span><span><em>LIMITED</em> · ' + (dl === 1 ? 'LAST DAY' : 'FADES IN ' + dl + ' DAYS') + '</span></div>' +
@@ -12411,7 +12593,7 @@
         /* ---------- expiry: fade back to the previous aura ---------- */
         function expire() {
             var S = window.appState; if (!S || !isSeasonal(S.activeAura)) return;
-            if (SEASONS[S.activeAura].month === month()) return;
+            if (available(S.activeAura)) return;
             var prev = S.preSeasonAura && !isSeasonal(S.preSeasonAura) ? S.preSeasonAura : 'default';
             var name = SEASONS[S.activeAura].name;
             S.activeAura = prev; delete S.preSeasonAura;
@@ -12427,8 +12609,8 @@
            received (and nothing else is on screen), a full-page overview of the
            seasonal resonances is shown once per season per year, and the hunter
            chooses whether to enable it. */
-        var MC = { star: '#e879f9', heart: '#fb7185', rain: '#a5b4fc', bloom: '#a3e635', sun: '#fde047', hallow: '#fb923c', fall: '#f0b86e', yule: '#34d399' };
-        var MC2 = { star: '#fcd34d', heart: '#fbbf24', rain: '#6ee7b7', bloom: '#f9a8d4', sun: '#22d3ee', hallow: '#a855f7', fall: '#ef4444', yule: '#f43f5e' };
+        var MC = { lib: '#f87171', star: '#e879f9', heart: '#fb7185', rain: '#a5b4fc', bloom: '#a3e635', sun: '#fde047', hallow: '#fb923c', fall: '#f0b86e', yule: '#34d399' };
+        var MC2 = { lib: '#60a5fa', star: '#fcd34d', heart: '#fbbf24', rain: '#6ee7b7', bloom: '#f9a8d4', sun: '#22d3ee', hallow: '#a855f7', fall: '#ef4444', yule: '#f43f5e' };
         var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
         function giftsReceived() {
             try { return localStorage.getItem('solo_leveling_starter_gifts_claimed') === 'true' && localStorage.getItem('solo_leveling_initialized'); } catch (e) { return false; }
@@ -12452,20 +12634,20 @@
             try { localStorage.setItem(autoKey(k), '1'); localStorage.setItem(seenKey(k), '1'); } catch (e) {}
             var SS = SEASONS[k], dl = daysLeft(), S = window.appState || {};
             var fx = ''; for (var i = 0; i < 26; i++) fx += '<i style="--x:' + rnd(0, 100).toFixed(0) + '%;--d:' + rnd(3, 6).toFixed(1) + 's;--dl:-' + rnd(0, 14).toFixed(1) + 's;--c:' + (i % 3 ? MC[k] : MC2[k]) + '"></i>';
-            var cal = Object.keys(SEASONS).sort(function (a, b) { return SEASONS[a].month - SEASONS[b].month; }).map(function (key) {
+            var cal = Object.keys(SEASONS).sort(function (a, b) { return (SEASONS[a].month - SEASONS[b].month) || ((SEASONS[a].days ? SEASONS[a].days[0] : 99) - (SEASONS[b].days ? SEASONS[b].days[0] : 99)); }).map(function (key) {
                 var X = SEASONS[key];
                 return '<div class="slso-m' + (key === k ? ' now' : '') + '" style="--mc:' + MC[key] + '"><div class="slss-motif">' + X.motif + '</div><div class="mo">' + X.label + '</div><div class="mn">' + X.name + '</div></div>';
             }).join('');
             var el = document.createElement('div');
             el.id = 'slso'; el.className = 'slss-sec ' + SS.cls; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Seasonal resonance');
             el.innerHTML = '<div class="slss-fx">' + fx + '</div><div class="slso-w">' +
-                '<div class="slso-top"><div class="k">System Notice</div><h2>Seasonal Resonance</h2><p>Limited auras awaken for one month each year. They re-theme the whole System with their own colours and ambient effects.</p></div>' +
+                '<div class="slso-top"><div class="k">System Notice</div><h2>Seasonal Resonance</h2><p>Limited auras awaken once each year, for a month or a special week. They re-theme the whole System with their own colours and ambient effects.</p></div>' +
                 '<div class="slso-hero"><div class="slss-motif">' + SS.motif + '</div>' +
                     '<div class="lbl">Now available · ' + SS.label + ' only</div><div class="nm">' + SS.name + '</div><div class="ds">' + SS.desc + '</div>' +
                     '<div class="slso-sw"><span><b style="--c:' + MC[k] + '"></b>Primary</span><span><b style="--c:' + MC2[k] + '"></b>Accent</span></div>' +
-                    '<div class="tm">' + (dl === 1 ? '<em>Last day</em> of ' + MONTHS[month()] : 'Fades in <em>' + dl + ' days</em>') + '</div></div>' +
+                    '<div class="tm">' + (dl === 1 ? '<em>Last day</em>' + (SS.days ? '' : ' of ' + MONTHS[month()]) : 'Fades in <em>' + dl + ' days</em>') + '</div></div>' +
                 '<div class="slso-sec"><div class="h"><span>Seasonal calendar</span><span>' + Object.keys(SEASONS).length + ' resonances</span></div><div class="slso-cal">' + cal + '</div></div>' +
-                '<div class="slso-note">Each one returns in its month. You can switch anytime in <b>Hunter Hub → Aura Resonance</b>. When the month ends your previous aura is restored.</div>' +
+                '<div class="slso-note">Each one returns in its season. You can switch anytime in <b>Hunter Hub → Aura Resonance</b>. When the month ends your previous aura is restored.</div>' +
                 '<div class="slso-act"><button type="button" class="slso-yes">Enable ' + SS.name + '</button><button type="button" class="slso-no">Keep current theme</button></div></div>';
             document.body.appendChild(el);
             function close() { el.classList.add('out'); setTimeout(function () { el.remove(); }, 400); }
@@ -12486,11 +12668,11 @@
         }
         function init() {
             wrap('applyTheme', function (fn) { return function () {
-                var b = document.getElementById('body-container'); if (b) b.classList.remove('aura-hallow', 'aura-yule', 'aura-heart', 'aura-sun', 'aura-bloom', 'aura-fall', 'aura-rain', 'aura-star');
+                var b = document.getElementById('body-container'); if (b) b.classList.remove('aura-hallow', 'aura-yule', 'aura-heart', 'aura-sun', 'aura-bloom', 'aura-fall', 'aura-rain', 'aura-star', 'aura-lib');
                 var r = fn.apply(this, arguments); try { buildLayer(); } catch (e) { console.warn('[SL Season]', e); } return r; }; });
             wrap('setAura', function (fn) { return function (a) {
                 var S = window.appState || {};
-                if (isSeasonal(a) && SEASONS[a].month !== month()) { try { showToast('THIS RESONANCE IS DORMANT UNTIL ITS SEASON'); } catch (e) {} return; }
+                if (isSeasonal(a) && !available(a)) { try { showToast('THIS RESONANCE IS DORMANT UNTIL ITS SEASON'); } catch (e) {} return; }
                 if (isSeasonal(a) && !isSeasonal(S.activeAura)) S.preSeasonAura = S.activeAura || 'default';
                 if (!isSeasonal(a)) delete S.preSeasonAura;
                 return fn.apply(this, arguments); }; });
@@ -12502,7 +12684,7 @@
             setInterval(autoSelect, 1000);
         }
         window.SLSeason = {
-            force: function (m) { forced = (m === null || m === undefined) ? null : m; expire(); autoSelect(); try { applyTheme(); } catch (e) {} },
+            force: function (m, d) { forced = (m === null || m === undefined) ? null : m; forcedDay = (d === null || d === undefined) ? null : d; expire(); autoSelect(); try { applyTheme(); } catch (e) {} },
             active: activeSeason, list: SEASONS, overview: function () { var k = activeSeason(); if (k) showOverview(k); }
         };
         if (document.readyState === 'complete') setTimeout(init, 0); else window.addEventListener('load', function () { setTimeout(init, 0); });
