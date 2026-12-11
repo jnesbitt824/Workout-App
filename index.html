@@ -10807,6 +10807,7 @@
     .slr-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s ease, opacity .3s ease; opacity: 0; }
     .slr-card.open .slr-body { grid-template-rows: 1fr; opacity: 1; }
     .slr-body > div { min-height: 0; overflow: hidden; }
+    .slr-hbox > #workout-history-list { padding-top: 2px; }
     .slr-card:not(.open) .slr-body * { pointer-events: none; }
     .slr-hd h3 { font-size: 12px; font-weight: 800; letter-spacing: .1em; color: var(--sl-neon, #38bdf8); text-transform: uppercase; }
     .slr-hd .tag { font-size: 8px; font-weight: 900; letter-spacing: .18em; text-transform: uppercase; color: var(--sl-neon, #38bdf8); padding: 2px 6px; border-radius: 4px;
@@ -10873,8 +10874,16 @@
         // drop the old drawer block (its ids now live on the Status tab)
         var old = document.querySelector('#profile-drawer #drawer-life-push'); old = old && old.closest('.space-y-2');
         if (old) old.parentNode.replaceChild(weekBlock(), old);
-        tab.appendChild(file); tab.appendChild(life);   // bottom of the Status page
-        [file, life].forEach(function (card) {
+        // legacy quests / gates / volume tiles: superseded by Lifetime Records (kept hidden so their ids still resolve)
+        var legacy = $('stat-total-quests'); legacy = legacy && legacy.closest('.grid');
+        if (legacy) { legacy.style.display = 'none'; legacy.setAttribute('aria-hidden', 'true'); }
+        // dungeon history log -> collapsible card at the very bottom
+        var hist = document.createElement('div'); hist.id = 'slr-hist'; hist.className = 'slr-card';
+        hist.innerHTML = '<div class="slr-hd" role="button" aria-expanded="false"><h3>Dungeon History Log</h3><span class="sum"></span><span class="tag">Recent clears</span><i class="fa-solid fa-chevron-down chev"></i></div><div class="slr-body"><div class="slr-hbox"></div></div>';
+        var list = $('workout-history-list');
+        if (list) { var oldCard = list.parentNode; hist.querySelector('.slr-hbox').appendChild(list); if (oldCard && oldCard !== tab) oldCard.style.display = 'none'; }
+        tab.appendChild(file); tab.appendChild(life); tab.appendChild(hist);   // bottom of the Status page
+        [file, life, hist].forEach(function (card) {
             var key = 'sl_status_open_' + card.id;
             var set = function (o) { card.classList.toggle('open', o); card.querySelector('.slr-hd').setAttribute('aria-expanded', o ? 'true' : 'false'); };
             set(localStorage.getItem(key) === '1');   // collapsed by default, remembers your choice
@@ -10898,6 +10907,8 @@
         var focus = (st.trainingFocus || []).map(function (g) { return g.charAt(0).toUpperCase() + g.slice(1); }).join(' + ') || 'Balanced';
         var trained = (st.completedDates || []).length;
         var fs = document.querySelector('#slr-file .sum'); if (fs) fs.textContent = 'Day ' + days + (cw ? ' · ' + cw + ' lbs' + (d ? ' (' + (d > 0 ? '+' : '') + d + ')' : '') : '');
+        var hs = document.querySelector('#slr-hist .sum'), hl = st.history || [];
+        if (hs) hs.textContent = hl.length ? hl.length + (hl.length === 1 ? ' clear' : ' clears') + ' · ' + fmtN(hl.reduce(function (a, h) { return a + (h.volume || 0); }, 0)) + ' vol' : 'No clears yet';
         var ls = document.querySelector('#slr-life .sum'), lr = st.lifetimeReps || {};
         if (ls) ls.textContent = fmtN((lr.pushups || 0) + (lr.pullups || 0) + (lr.squats || 0)) + ' reps · ' + (st.completedQuestsCount || 0) + ((st.completedQuestsCount === 1) ? ' quest' : ' quests');
         box.innerHTML =
@@ -10955,7 +10966,8 @@
             try { saveStateToStorage(); } catch (e) {} renderFile(); return r; }; });
         wrap('renderPlayerHUD', function (fn) { return function () { var r = fn.apply(this, arguments); try { renderWeek(); renderFile(); } catch (e) {} return r; }; });
         wrap('openProfileDrawer', function (fn) { return function () { var r = fn.apply(this, arguments); try { renderWeek(); } catch (e) {} return r; }; });
-        wrap('switchTab', function (fn) { return function (t) { var r = fn.apply(this, arguments); if (t === 'stats') try { renderFile(); } catch (e) {} return r; }; });
+        wrap('renderStatsSection', function (fn) { return function () { var r = fn.apply(this, arguments); try { renderFile(); } catch (e) {} return r; }; });
+        wrap('switchTab', function (fn) { return function (t) { var r = fn.apply(this, arguments); if (t === 'stats') try { if (typeof window.renderStatsSection === 'function') window.renderStatsSection(); else renderFile(); } catch (e) {} return r; }; });
         ensureStart(); buildStatus();
         if (fixToday()) try { renderDailyQuests(); } catch (e) {}
         try { renderPlayerHUD(); } catch (e) { renderWeek(); }
